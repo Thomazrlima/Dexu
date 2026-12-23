@@ -3,7 +3,7 @@ export type SpeciesRow=[string,number,number,number,number[],number]
 export interface BreedingData {source:string;hashes:Record<string,string>;species:Record<string,SpeciesRow>;eggMoves:Record<string,Record<string,number[]>>;moves:Record<string,string>}
 export type Sex='male'|'female'|'unknown'
 export type Item='none'|'everstone'|'destiny-knot'|'incense'
-export interface Parent {id:number;sex:Sex;item:Item;values:(number|null)[];moves:number[]}
+export interface Parent {id:number;sex:Sex;item:Item;values:(number|null)[];moves:number[];nature?:string}
 export const groupLabels=['','Monstro','Água 1','Inseto','Voador','Campo','Fada','Planta','Humanoide','Água 3','Mineral','Amorfo','Água 2','Ditto','Dragão','Não reproduz']
 export const statLabels=['PV','Ataque','Defesa','At. Esp.','Def. Esp.','Velocidade']
 export const dvLabels=['Ataque','Defesa','Especial','Velocidade']
@@ -58,7 +58,7 @@ export function inheritedEggMoves(data:BreedingData,game:GameId,child:number,a:P
  const donors=generation>=6?[a,b]:[a,b].filter(p=>p.sex==='male')
  return eggMovesFor(data,game,child).filter(m=>donors.some(p=>p.moves.includes(m)))
 }
-export const ivInheritanceCount=(game:GameId,knot:boolean):number|null=>games[game].generation>=6&&supportsBreeding(game)?(knot?5:3):null
+export const ivInheritanceCount=(game:GameId,knot:boolean):number|null=>supportsBreeding(game)&&(games[game].generation>=5||game==='heartgold'||game==='soulsilver')?(games[game].generation>=6&&knot?5:3):null
 /** Exact under uniform distinct inherited stats, parent independently chosen 50/50, random 0–31.
  * Does not model Power items, Hyper Training, shiny odds, RNG seeds or ability/nature. */
 export function ivTargetProbability(a:(number|null)[],b:(number|null)[],target:boolean[],inherited:number):number|null{
@@ -71,4 +71,15 @@ export function ivTargetProbability(a:(number|null)[],b:(number|null)[],target:b
   sum+=p;count++
  }
  return sum/count
+}
+
+export function natureHint(game:GameId,a:Parent,b:Parent):string{
+ const holders=[a,b].filter(p=>p.item==='everstone')
+ if(!holders.length)return 'Sem Everstone selecionada.'
+ if(games[game].generation>=6||game==='black-2'||game==='white-2'){
+  return holders.length===1?(holders[0].nature?'Natureza herdada: '+holders[0].nature+'.':'Informe a natureza original do portador para prever a herança.'):(holders.every(p=>p.nature)?'Natureza de um dos portadores, escolhida ao acaso: '+holders.map(x=>x.nature).join(' / ')+'.':'Ambos seguram Everstone; informe as naturezas originais.')
+ }
+ if(['ruby','sapphire','firered','leafgreen'].includes(game))return 'Everstone não transmite natureza nesta edição.'
+ if(game==='emerald'||['diamond','pearl','platinum'].includes(game))return 'Nesta edição, a fêmea ou Ditto com Everstone pode transmitir natureza; em Diamond, Pearl e Platinum, os pais também precisam ter o mesmo idioma. Não calculamos odds.'
+ return 'A Everstone pode transmitir a natureza de qualquer portador; não calculamos odds neste caso.'
 }
