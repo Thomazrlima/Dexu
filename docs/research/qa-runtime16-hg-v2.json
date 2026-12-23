@@ -1,0 +1,178 @@
+[
+  {
+    "id": "red",
+    "status": "pass",
+    "generation": 1,
+    "species": 138,
+    "variants": 138,
+    "eligibleVariants": 138,
+    "eligibleMovePairs": 3095,
+    "abilityCount": 0,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "blue",
+    "status": "pass",
+    "generation": 1,
+    "species": 138,
+    "variants": 138,
+    "eligibleVariants": 138,
+    "eligibleMovePairs": 3093,
+    "abilityCount": 0,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "yellow",
+    "status": "pass",
+    "generation": 1,
+    "species": 135,
+    "variants": 135,
+    "eligibleVariants": 135,
+    "eligibleMovePairs": 3080,
+    "abilityCount": 0,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "gold",
+    "status": "pass",
+    "generation": 2,
+    "species": 222,
+    "variants": 222,
+    "eligibleVariants": 222,
+    "eligibleMovePairs": 6187,
+    "abilityCount": 0,
+    "cutoff": "before-first-red"
+  },
+  {
+    "id": "silver",
+    "status": "pass",
+    "generation": 2,
+    "species": 222,
+    "variants": 222,
+    "eligibleVariants": 222,
+    "eligibleMovePairs": 6154,
+    "abilityCount": 0,
+    "cutoff": "before-first-red"
+  },
+  {
+    "id": "crystal",
+    "status": "pass",
+    "generation": 2,
+    "species": 222,
+    "variants": 222,
+    "eligibleVariants": 222,
+    "eligibleMovePairs": 6214,
+    "abilityCount": 0,
+    "cutoff": "before-first-red"
+  },
+  {
+    "id": "ruby",
+    "status": "pass",
+    "generation": 3,
+    "species": 187,
+    "variants": 187,
+    "eligibleVariants": 187,
+    "eligibleMovePairs": 6132,
+    "abilityCount": 76,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "sapphire",
+    "status": "pass",
+    "generation": 3,
+    "species": 187,
+    "variants": 187,
+    "eligibleVariants": 187,
+    "eligibleMovePairs": 6113,
+    "abilityCount": 76,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "emerald",
+    "status": "pass",
+    "generation": 3,
+    "species": 186,
+    "variants": 186,
+    "eligibleVariants": 186,
+    "eligibleMovePairs": 7108,
+    "abilityCount": 76,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "firered",
+    "status": "pass",
+    "generation": 3,
+    "species": 136,
+    "variants": 136,
+    "eligibleVariants": 136,
+    "eligibleMovePairs": 4716,
+    "abilityCount": 76,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "leafgreen",
+    "status": "pass",
+    "generation": 3,
+    "species": 136,
+    "variants": 136,
+    "eligibleVariants": 136,
+    "eligibleMovePairs": 4753,
+    "abilityCount": 76,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "diamond",
+    "status": "pass",
+    "generation": 4,
+    "species": 141,
+    "variants": 143,
+    "eligibleVariants": 143,
+    "eligibleMovePairs": 6372,
+    "abilityCount": 69,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "pearl",
+    "status": "pass",
+    "generation": 4,
+    "species": 141,
+    "variants": 143,
+    "eligibleVariants": 143,
+    "eligibleMovePairs": 6334,
+    "abilityCount": 66,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "platinum",
+    "status": "pass",
+    "generation": 4,
+    "species": 199,
+    "variants": 201,
+    "eligibleVariants": 201,
+    "eligibleMovePairs": 10205,
+    "abilityCount": 86,
+    "cutoff": "before-first-champion"
+  },
+  {
+    "id": "heartgold",
+    "status": "pass",
+    "generation": 4,
+    "species": 388,
+    "variants": 390,
+    "eligibleVariants": 390,
+    "eligibleMovePairs": 20713,
+    "abilityCount": 123,
+    "cutoff": "before-first-red"
+  },
+  {
+    "id": "soulsilver",
+    "status": "pass",
+    "generation": 4,
+    "species": 386,
+    "variants": 388,
+    "eligibleVariants": 388,
+    "eligibleMovePairs": 20937,
+    "abilityCount": 107,
+    "cutoff": "before-first-red"
+  }
+]

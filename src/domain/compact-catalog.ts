@@ -6,7 +6,7 @@ type CompactMove=[number,string,PokemonType|null,DamageCategory,number]
 type ObjectRecord=Record<string,unknown>
 export interface MachineAccess { verifiedNumbers:number[]; source:string; scope:string }
 export interface CompactCatalog {
- source:string; gameVersion:GameId; versionId:number; versionGroupId:number; versionGroup:string; generation:number; cutoff:string
+ source:string; catalogReviewRevision?:string; gameVersion:GameId; versionId:number; versionGroupId:number; versionGroup:string; generation:number; cutoff:string
  entries:Row[]; moves:CompactMove[]; abilities:[number,string][]; hmLoc:Record<string,string>
  rules:{excludedMachineNumbers?:number[]}; sources:Record<string,string|null>; machineAccess?:MachineAccess; breedingProofs?: Record<string,{nativeParent:number;nativeDitto?:number;nativeFather?:number;sourceRow:string;incense:string|null}>; eligibleMoveRelations?:Record<string,[number,number,number][]>; methodEvidence?:Record<string,{status?:string;source?:string;conditions?:string}>; tutorAccess?:{scope:string;source:string|null;verifiedMoveIds:number[];evidence:Record<string,{status:string;map:string;conditions:string;source:string}>}; eggAccess?:{scope:string;source:string;status:string;evidence:Record<string,{targetSpeciesId:number;moveId:number;motherSpeciesId:number;fatherSpeciesId:number;sharedEggGroups:string[];conditions:string;source:string}>}
 }
@@ -25,6 +25,7 @@ export function parseCompactCatalog(input:unknown,expectedGame:GameId):CompactCa
  for(const [key,value] of Object.entries({gameVersion:game.id,versionId:game.versionId,versionGroup:game.versionGroup,versionGroupId:game.versionGroupId,generation:game.generation,cutoff:game.cutoff}))
   if(raw[key]!==value)throw new Error('Catálogo incompatível: '+key)
  if(!nonempty(raw.source)||!Array.isArray(raw.entries)||!Array.isArray(raw.moves)||!Array.isArray(raw.abilities))throw new Error('Catálogo incompleto.')
+ if(raw.catalogReviewRevision!==undefined&&(typeof raw.catalogReviewRevision!=='string'||!/^[a-z0-9-]{1,64}$/.test(raw.catalogReviewRevision)))throw new Error('Revisão de catálogo inválida.')
  const sources=object(raw.sources,'Fontes')
  if(!validUrl(sources.pokeapi))throw new Error('Fonte histórica ausente.')
  const seenIds=new Set<number>(),seenSlugs=new Set<string>(),moves=new Map<number,CompactMove>(),abilities=new Set<number>()
@@ -64,7 +65,7 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
  const s=parseCompactCatalog(input,expectedGame),game=gameRules(expectedGame),audited=options.auditSnapshot===true
  if(audited&&!nonempty(options.reviewedAt))throw new Error('Catálogo exige data de revisão antes da ativação.')
  const checkedAt=options.reviewedAt??'não revisado; snapshot de compatibilidade'
- const data:AuditDataset={manifest:{datasetVersion:expectedGame+'-'+s.source+'-conservative-v1',schemaVersion:1,gameVersion:expectedGame,versionGroup:s.versionGroup,generation:game.generation,cutoff:game.cutoff,auditedAt:checkedAt,sample:audited?'Catálogo de campanha com opções individuais e golpes de acesso conservador. Métodos e combinações não comprovados continuam pendentes.':'Snapshot de compatibilidade ainda não autorizado; nenhum time habilitado.',exclusions:['origem externa à versão','transferência externa','eventos','conteúdo depois do marco da campanha','recursos simultâneos não comprovados']},
+ const data:AuditDataset={manifest:{datasetVersion:expectedGame+'-'+s.source+'-conservative-v1'+(s.catalogReviewRevision?'-'+s.catalogReviewRevision:''),schemaVersion:1,gameVersion:expectedGame,versionGroup:s.versionGroup,generation:game.generation,cutoff:game.cutoff,auditedAt:checkedAt,sample:audited?'Catálogo de campanha com opções individuais e golpes de acesso conservador. Métodos e combinações não comprovados continuam pendentes.':'Snapshot de compatibilidade ainda não autorizado; nenhum time habilitado.',exclusions:['origem externa à versão','transferência externa','eventos','conteúdo depois do marco da campanha','recursos simultâneos não comprovados']},
  evidence:[],species:[],variants:[],acquisitions:[],variantDecisions:[],abilities:[],abilityDecisions:[],abilityEffects:[],moves:[],learnset:[],moveDecisions:[],typeChart:historicalTypeChartFor(game.generation)}
  const evMap=new Map<string,Evidence>()
  function evidence(id:string,reference:string,locator:string,conclusion:string,conditions:string,origin='PokéAPI / fonte de catálogo'){
