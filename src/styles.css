@@ -1567,3 +1567,13 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .global-game-links a .game-watermark{z-index:-1;left:auto;right:0;bottom:-18px;width:92px;height:92px;opacity:.18}
 .global-game-links a .game-emblem{width:80px;height:80px}
 @media(max-width:650px){.game-watermark{width:122px;height:122px;bottom:-9px}.game-watermark .game-emblem{width:118px;height:118px}.home-new .game-bg{background-position:left}}
+
+/* Atmospheric motifs instead of line icons: blur only the decorative layer,
+   never the native Pokémon sprite, text, link focus ring or controls. */
+.home-new .game-watermark{opacity:.16;filter:blur(2.6px);transform:scale(1.09)}
+.home-new .game-watermark .game-emblem{stroke-width:3}
+.global-game-links a .game-watermark{opacity:.12;filter:blur(2px)}
+.home-new .upcoming-game.game-crystal .game-bg{background:radial-gradient(ellipse at 17% 43%,#74c8d6 0%,#2e879f 35%,var(--card-back,var(--game-bg)) 75%)}
+.home-new .game-crystal .game-watermark{display:none}
+.home-new .upcoming-game.game-crystal .game-bg::before{display:block;content:'';position:absolute;inset:-30% 36% -35% -9%;width:auto;height:auto;clip-path:none;border-radius:0;background:conic-gradient(from 37deg at 33% 43%,#dbf8f04f 0deg 52deg,#397ca11a 53deg 102deg,#9aebf643 103deg 141deg,#3b87b74d 142deg 222deg,#e7fcff68 223deg 264deg,#2b729a40 265deg 360deg);filter:blur(7px);opacity:.8}
+.home-new .upcoming-game.game-crystal .game-bg::after{display:block;content:'';position:absolute;inset:-25% auto -20% 12%;width:38%;height:auto;clip-path:none;border-radius:0;background:linear-gradient(117deg,transparent 25%,#defbff57 40%,transparent 49%,#c4f5ff28 64%,transparent 76%);transform:rotate(-12deg);filter:blur(8px);opacity:.62}
