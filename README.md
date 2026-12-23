@@ -6,24 +6,23 @@
 
 # Planeje um time que faça sentido para a sua jornada
 
-Dexu é o lugar para transformar uma ideia de time em um plano de campanha claro, válido e seu.
+Dexu é um planejador de equipes Pokémon para quem prefere construir o próprio time e conferir as possibilidades da campanha antes de jogar. Reúne as **38 versões principais das gerações I–IX**, incluindo Legends: Z-A, e uma **Pokédex Nacional de 1.025 espécies**.
 
-Escolha seus Pokémon, descubra como obtê-los, monte seus golpes e veja o que o time realmente oferece. Tudo pensado para quem quer voltar a uma aventura clássica sem abrir várias abas para conferir se cada escolha é possível.
+<p align="center">
+  <a href="#como-usar">Como usar</a> · <a href="#trinta-e-oito-jogos-o-contexto-de-cada-jornada">Jogos</a> · <a href="#desenvolvimento">Desenvolvimento</a>
+</p>
 
-## Mais do que montar um time
+## Como usar
 
-Um bom time começa muito antes da batalha. Ele precisa caber no jogo que você está jogando, no momento da campanha em que você está e nas possibilidades que o jogo realmente oferece.
+| Etapa | Ferramenta |
+| :--- | :--- |
+| **1. Escolher o jogo** | Cada edição tem seu próprio catálogo de campanha, com regras históricas de obtenção, tipos e golpes. |
+| **2. Explorar a Pokédex** | Consulte espécies, variantes, atributos e a descrição por versão. Restrinja a consulta aos Pokémon comprovadamente obtíveis se quiser planejar a campanha. |
+| **3. Montar o time** | Combine até seis Pokémon, habilidades quando aplicáveis e quatro golpes por membro. |
+| **4. Analisar a cobertura** | Compare tipos cobertos, fraquezas, resistências, imunidades e recursos de campo quando o jogo os utiliza. |
+| **5. Guardar e exportar** | Meus Times reúne suas equipes neste navegador; a ficha pode ser impressa ou salva em PDF. |
 
-O Dexu ajuda você a:
-
-- **Encontrar escolhas possíveis** para a sua versão e para o momento da campanha.
-- **Entender como obter cada Pokémon**, incluindo condições importantes de horário, local, evolução e reprodução.
-- **Escolher habilidades e golpes elegíveis** sem depender de suposições ou listas genéricas.
-- **Visualizar a cobertura do time** e perceber o impacto de cada troca de golpe.
-- **Equilibrar ataque e defesa** com explicações que mostram de onde cada vantagem vem.
-- **Planejar as capacidades de campo** que os golpes escolhidos levam para a aventura.
-
-O resultado não é uma nota automática nem uma receita pronta. É uma visão honesta das possibilidades para você tomar decisões melhores.
+O resultado não é uma nota automática nem uma receita pronta. É uma ferramenta para comparar escolhas e planejar a jornada.
 
 ## Trinta e oito jogos, o contexto de cada jornada
 
@@ -39,9 +38,14 @@ O resultado não é uma nota automática nem uma receita pronta. É uma visão h
 | VIII | Sword, Shield, Brilliant Diamond, Shining Pearl, Legends: Arceus | Antes do primeiro Campeão ou do desfecho da história, conforme o jogo |
 | IX | Scarlet, Violet, Legends: Z-A | Antes do primeiro desfecho da história, sem DLC |
 
-A Pokédex nacional reúne as **1.025 espécies das gerações I–IX** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém a Pokédex Nacional ou o elenco compatível auditado da edição, quando não existe Pokédex Nacional no próprio jogo, sem confundir essa lista com a Pokédex regional ou a campanha; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica. As 38 edições disponíveis têm cobertura das linhas de descrição correspondentes à sua época. Em edições futuras, resumos ainda em preparação exibem a indicação de indisponibilidade, em vez de reutilizar texto de outro jogo.
+A Pokédex nacional reúne as **1.025 espécies das gerações I–IX** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém a Pokédex Nacional ou o elenco compatível auditado da edição, quando não existe Pokédex Nacional no próprio jogo, sem confundir essa lista com a Pokédex regional ou a campanha; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica. Se uma descrição específica não tiver fonte verificada, a interface indica sua indisponibilidade, em vez de reutilizar o texto de outra versão.
+
+<details>
+<summary><strong>Fidelidade visual e regras históricas</strong></summary>
 
 A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos. Em Sun e Moon, o fallback identificado é o ícone da geração VII, pois o modelo específico da edição não foi verificado. Ultra Sun/Moon e Let’s Go usam modelos GIF do próprio grupo quando disponíveis, carregados sob intenção ou detalhe, com ícones estáticos para movimento reduzido. Na geração VIII, os renders WebP derivados dos arquivos de cada edição são carregados apenas sob intenção ou no detalhe; o ícone estático nativo é o padrão da lista. Scarlet e Violet incluem o índice regional e a espécie adicional Perrserker comprovada na campanha; Z-A inclui o índice regional comprovado, sem presumir compatibilidade de outras espécies. Os renders WebP da geração IX seguem a mesma política de carga sob intenção. Legends: Arceus e Legends: Z-A usam catálogo e regras próprias; a cobertura exibe tipos base e não simula ordem de ações, Agile/Strong, dano ou atributos.
+
+</details>
 
 ## Seu time, do seu jeito
 
@@ -59,9 +63,35 @@ O Dexu acompanha o jeito como as pessoas realmente jogam: testando combinações
 
 ## Desenvolvimento
 
-`npm ci` instala as dependências. Use `npm run dev` para iniciar, `npm run typecheck` para conferir tipos, `npm run test:data` para auditar fontes e `npm test` para executar os testes do navegador. O CI audita dependências e dados, compila e testa automaticamente cada PR e a main; os testes do navegador executam o build real em um servidor de teste restrito ao localhost.
+Aplicação web em React, TypeScript e Vite. Os times são armazenados em IndexedDB por jogo, sem conta ou servidor de dados. As fontes e descrições auditadas integram o build.
 
-[Arquitetura multijogo e fontes de dados](docs/research/domain-multijogo.md) · [Interface e sprites originais](docs/research/ui-multijogo.md).
+Com Node.js e npm instalados:
+
+```sh
+git clone https://github.com/Thomazrlima/Dexu.git
+cd Dexu
+npm ci
+npm run dev
+```
+
+Abra o endereço local exibido pelo Vite. Não há demonstração pública hospedada confirmada.
+
+| Comando | Verificação |
+| :--- | :--- |
+| `npm run typecheck` | Tipos TypeScript |
+| `npm run test:data` | Proveniência e consistência dos catálogos e descrições |
+| `npm run build` | Build de produção |
+| `npm test` | Testes Playwright no navegador; requer Chromium/Chrome de acordo com a configuração do projeto |
+
+O [CI no GitHub](https://github.com/Thomazrlima/Dexu/actions) audita dependências e dados, compila e testa cada PR e a main. Os testes usam o build real em um servidor restrito ao localhost.
+
+Os documentos [domínio multijogo](docs/research/domain-multijogo.md) e [interface e sprites](docs/research/ui-multijogo.md) registram a base histórica das gerações I–IV, não a quantidade atual de jogos. A tabela de versões acima representa o escopo atual.
+
+### Limites da ferramenta
+
+- Elegibilidade individual comprovada não garante que quatro golpes ou recursos mutuamente exclusivos coexistam em um único save.
+- Não são presumidos métodos sem evidência, transferências, eventos, DLCs ou conteúdo pós-campanha. A cobertura não é um simulador completo de batalhas.
+- O projeto não lê nem altera o save de um jogo real.
 
 Dexu é um projeto de fãs, não afiliado a Nintendo, Game Freak ou The Pokémon Company. Marcas e sprites pertencem aos respectivos titulares. 
 
