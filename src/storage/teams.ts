@@ -3,6 +3,13 @@ import type { Team } from '../domain/team'
 const databaseName = 'dexu-soulsilver'
 const storeName = 'teams'
 
+export class TeamConflictError extends Error {
+  constructor() {
+    super('Este time foi alterado em outra aba. Sua edição local foi preservada.')
+    this.name = 'TeamConflictError'
+  }
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1)
@@ -45,10 +52,12 @@ export async function saveTeam(team: Team): Promise<Team> {
     const tx = db.transaction(storeName, 'readwrite')
     const store = tx.objectStore(storeName)
     let saved: Team | undefined
+    let conflict = false
     const request = store.get(team.id)
     request.onsuccess = () => {
       const existing = request.result as Team | undefined
       if ((existing?.revision ?? 0) !== team.revision) {
+        conflict = true
         tx.abort()
         return
       }
@@ -61,7 +70,7 @@ export async function saveTeam(team: Team): Promise<Team> {
     }
     tx.onabort = () => {
       db.close()
-      reject(new Error('O Time mudou em outra aba ou a gravação falhou. Sua edição continua nesta aba.'))
+      reject(conflict ? new TeamConflictError() : new Error('A gravação falhou. Sua edição continua nesta aba.'))
     }
     tx.onerror = () => {
       db.close()
