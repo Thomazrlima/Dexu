@@ -96,3 +96,10 @@ test('HMs selecionados expõem capacidades de campo sem inferir progresso', () =
   expect(analysis.field.present).toEqual([{ capability: 'Cortar', moveName: 'Cut', variantName: 'Chikorita' }])
   expect(analysis.field.absent).toContain('Surfar')
 })
+
+test('golpes de protótipo sem prova não aparecem como elegíveis', () => {
+  expect(moveOptions(soulSilverDataset,'vulpix').some(x=>x.move.id==='energy-ball')).toBe(false)
+  expect(moveOptions(soulSilverDataset,'togepi').some(x=>x.move.id==='aura-sphere')).toBe(false)
+  expect(moveOptions(soulSilverDataset,'lapras').some(x=>x.move.id==='surf')).toBe(true)
+  expect(moveOptions(soulSilverDataset,'feraligatr').some(x=>x.move.id==='waterfall')).toBe(true)
+})

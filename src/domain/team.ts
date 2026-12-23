@@ -25,6 +25,7 @@ export type TeamIntent =
   | { type: 'change-variant'; memberId: string; variantId: string }
   | { type: 'choose-ability'; memberId: string; abilityId: string | null }
   | { type: 'toggle-move'; memberId: string; moveId: string }
+  | { type: 'replace-move'; memberId: string; currentMoveId: string; moveId: string }
 
 export interface AnalyzedMember {
   id: string
@@ -63,21 +64,6 @@ export interface TeamAnalysis {
   partial: boolean
 }
 
-type PrototypeMove = { id: string; name: string; type: PokemonType; category: 'physical' | 'special' }
-
-const prototypeMoves: Record<string, PrototypeMove[]> = {
-  chikorita: [{ id: 'vine-whip', name: 'Vine Whip', type: 'grass', category: 'physical' }, { id: 'body-slam', name: 'Body Slam', type: 'normal', category: 'physical' }],
-  hoothoot: [{ id: 'confusion', name: 'Confusion', type: 'psychic', category: 'special' }, { id: 'air-slash', name: 'Air Slash', type: 'flying', category: 'special' }],
-  wooper: [{ id: 'water-gun', name: 'Water Gun', type: 'water', category: 'special' }],
-  geodude: [{ id: 'rock-throw', name: 'Rock Throw', type: 'rock', category: 'physical' }, { id: 'magnitude', name: 'Magnitude', type: 'ground', category: 'physical' }, { id: 'rock-slide', name: 'Rock Slide', type: 'rock', category: 'physical' }, { id: 'earthquake', name: 'Earthquake', type: 'ground', category: 'physical' }],
-  vulpix: [{ id: 'flamethrower', name: 'Flamethrower', type: 'fire', category: 'special' }, { id: 'fire-blast', name: 'Fire Blast', type: 'fire', category: 'special' }, { id: 'energy-ball', name: 'Energy Ball', type: 'grass', category: 'special' }],
-  eevee: [{ id: 'quick-attack', name: 'Quick Attack', type: 'normal', category: 'physical' }, { id: 'tackle', name: 'Tackle', type: 'normal', category: 'physical' }],
-  espeon: [{ id: 'confusion', name: 'Confusion', type: 'psychic', category: 'special' }, { id: 'psybeam', name: 'Psybeam', type: 'psychic', category: 'special' }, { id: 'psychic', name: 'Psychic', type: 'psychic', category: 'special' }],
-  togepi: [{ id: 'extrasensory', name: 'Extrasensory', type: 'psychic', category: 'special' }, { id: 'ancient-power', name: 'Ancient Power', type: 'rock', category: 'special' }, { id: 'aura-sphere', name: 'Aura Sphere', type: 'fighting', category: 'special' }, { id: 'psychic', name: 'Psychic', type: 'psychic', category: 'special' }],
-  lapras: [{ id: 'water-gun', name: 'Water Gun', type: 'water', category: 'special' }, { id: 'ice-beam', name: 'Ice Beam', type: 'ice', category: 'special' }, { id: 'surf', name: 'Surf', type: 'water', category: 'special' }, { id: 'thunderbolt', name: 'Thunderbolt', type: 'electric', category: 'special' }],
-  golem: [{ id: 'rock-throw', name: 'Rock Throw', type: 'rock', category: 'physical' }, { id: 'earthquake', name: 'Earthquake', type: 'ground', category: 'physical' }, { id: 'stone-edge', name: 'Stone Edge', type: 'rock', category: 'physical' }, { id: 'fire-punch', name: 'Fire Punch', type: 'fire', category: 'physical' }],
-}
-
 export function createTeam(name: string, dataset: AuditDataset): Team {
   const now = new Date().toISOString()
   return {
@@ -87,31 +73,56 @@ export function createTeam(name: string, dataset: AuditDataset): Team {
   }
 }
 
+// The resolved data is immutable in the reader. Cache reference lookups per dataset
+// so the expanded catalogue does not scan the full learnset for every coverage cell.
+const indexByDataset = new WeakMap<AuditDataset, {
+  variants: Map<string, AuditDataset['variants'][number]>
+  paths: Map<string, AuditDataset['acquisitions'][number]>
+  moves: Map<string, AuditDataset['moves'][number]>
+  learnset: Map<string, AuditDataset['learnset'][number]>
+  abilities: Map<string, AuditDataset['abilities'][number]>
+  moveOptions: Map<string, {decision: AuditDataset['moveDecisions'][number]; move: AuditDataset['moves'][number]; relations: AuditDataset['learnset']}[]>
+}>()
+function indexFor(dataset: AuditDataset) {
+  let cache = indexByDataset.get(dataset)
+  if (!cache) {
+    cache = {
+      variants: new Map(dataset.variants.map(v=>[v.id,v])),
+      paths: new Map(dataset.acquisitions.map(v=>[v.id,v])),
+      moves: new Map(dataset.moves.map(v=>[v.id,v])),
+      learnset: new Map(dataset.learnset.map(v=>[v.id,v])),
+      abilities: new Map(dataset.abilities.map(v=>[v.id,v])),
+      moveOptions: new Map(),
+    }
+    for (const decision of dataset.moveDecisions) {
+      if(decision.status!=='eligible')continue
+      const list=cache.moveOptions.get(decision.variantId)??[]
+      list.push({decision,move:cache.moves.get(decision.moveId)!,relations:decision.learnsetIds.map(id=>cache!.learnset.get(id)!)})
+      cache.moveOptions.set(decision.variantId,list)
+    }
+    indexByDataset.set(dataset,cache)
+  }
+  return cache
+}
+
 export function variantOptions(dataset: AuditDataset) {
-  return dataset.variantDecisions.filter((decision) => decision.status === 'eligible').map((decision) => {
-    const variant = dataset.variants.find((item) => item.id === decision.variantId)!
-    const paths = dataset.acquisitions.filter((path) => decision.acquisitionIds.includes(path.id))
-    return { variant, paths, reason: decision.reason }
-  })
+  const cache=indexFor(dataset)
+  return dataset.variantDecisions.filter((decision) => decision.status === 'eligible').map((decision) => ({
+    variant: cache.variants.get(decision.variantId)!,
+    paths: decision.acquisitionIds.map(id=>cache.paths.get(id)!),
+    reason: decision.reason,
+  }))
 }
 
 export function abilityOptions(dataset: AuditDataset, variantId: string) {
+  const cache=indexFor(dataset)
   return dataset.abilityDecisions.filter((decision) => decision.variantId === variantId && decision.status === 'eligible').map((decision) => ({
-    decision, ability: dataset.abilities.find((ability) => ability.id === decision.abilityId)!,
+    decision, ability: cache.abilities.get(decision.abilityId)!,
   }))
 }
 
 export function moveOptions(dataset: AuditDataset, variantId: string) {
-  const audited = dataset.moveDecisions.filter((decision) => decision.variantId === variantId && decision.status === 'eligible').map((decision) => ({
-    decision, move: dataset.moves.find((move) => move.id === decision.moveId)!,
-    relations: dataset.learnset.filter((relation) => decision.learnsetIds.includes(relation.id)),
-  }))
-  const supplements = (prototypeMoves[variantId] ?? []).filter((move) => !audited.some((item) => item.move.id === move.id)).map((move) => ({
-    decision: { variantId, moveId: move.id, status: 'eligible' as const, learnsetIds: [], evidenceIds: [], conditions: 'Disponível no moveset do protótipo.' },
-    move,
-    relations: [{ id: `${variantId}-${move.id}-prototype`, variantId, moveId: move.id, method: 'level-up' as const, conditions: 'Moveset de protótipo.', versionGroup: 'heartgold-soulsilver', availableBeforeRed: true, evidenceIds: [], methodEvidenceIds: [] }],
-  }))
-  return [...audited, ...supplements]
+  return indexFor(dataset).moveOptions.get(variantId)??[]
 }
 
 export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent): Team {
@@ -140,6 +151,12 @@ export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent
         throw new Error('Habilidade não comprovada para esta variante na campanha.')
       }
       member.abilityId = intent.abilityId
+    } else if (intent.type === 'replace-move') {
+      const slot = member.moveIds.indexOf(intent.currentMoveId)
+      if (slot < 0) throw new Error('Golpe antigo não encontrado no membro.')
+      if (!moveOptions(dataset, member.variantId).some(({ move }) => move.id === intent.moveId)) throw new Error('Golpe indisponível para esta variante.')
+      if (member.moveIds.some((id,index) => index !== slot && id === intent.moveId)) throw new Error('Golpe já está no moveset.')
+      member.moveIds[slot] = intent.moveId
     } else if (intent.type === 'toggle-move') {
       const existing = member.moveIds.indexOf(intent.moveId)
       if (existing >= 0) member.moveIds.splice(existing, 1)
