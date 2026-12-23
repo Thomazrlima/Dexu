@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from 'react'
 import {games,isGameId,type GameId} from './domain/games'
 import {boxLayout,boxPages,planSpecies,type BoxMode,type BoxSort,type BoxSpecies} from './domain/boxes'
-import {uiGames,spriteUrl,fallbackSprite,generationNumber} from './ui-games'
+import {uiGames,spriteUrl,fallbackSprite} from './ui-games'
 import {listCaptures,type CaptureRecord} from './storage/captures'
 import {auditDataset} from './domain/dataset'
 import {variantOptions} from './domain/team'
