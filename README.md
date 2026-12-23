@@ -25,17 +25,22 @@ O Dexu ajuda você a:
 
 O resultado não é uma nota automática nem uma receita pronta. É uma visão honesta das possibilidades para você tomar decisões melhores.
 
-## SoulSilver, com o contexto certo
+## Dezesseis jogos, o contexto de cada jornada
 
-O primeiro capítulo do Dexu é dedicado a **Pokémon SoulSilver**, considerando a jornada por Johto e Kanto até antes do primeiro confronto com Red.
+| Geração | Versões internacionais | Recorte da campanha |
+|---|---|---|
+| I | Red, Blue, Yellow | Antes do primeiro Campeão |
+| II | Gold, Silver, Crystal | Antes do primeiro confronto com Red |
+| III | Ruby, Sapphire, Emerald, FireRed, LeafGreen | Antes do primeiro Campeão |
+| IV | Diamond, Pearl, Platinum, HeartGold, SoulSilver | Antes do primeiro Campeão ou de Red, conforme o jogo |
 
-Esse recorte importa. Um Pokémon pode existir na Pokédex e ainda não ser uma opção para o seu time. Um golpe pode ser compatível e ainda não estar disponível no momento da campanha. O Dexu separa essas situações para que você saiba o que está escolhendo e por quê.
+A Pokédex nacional reúne as **493 espécies das gerações I–IV** e permite filtrar por geração, tipo ou versão. A Pokédex de uma campanha é diferente: mostra apenas os candidatos com obtenção comprovada para aquela versão e recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. A interface identifica condições e limitações de cada catálogo.
 
-Você poderá explorar a Pokédex regional, conhecer o catálogo de candidatos verificados e levar suas descobertas para o Team Builder.
+A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações dos sprites são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido.
 
 ## Seu time, do seu jeito
 
-Crie times de zero a seis membros, repita espécies quando isso fizer parte da sua ideia e configure cada membro com sua variante, habilidade e até quatro golpes.
+Crie times de zero a seis membros, repita espécies quando isso fizer parte da sua ideia e configure cada membro com sua variante, habilidade quando aplicável e até quatro golpes.
 
 À medida que você constrói, a análise acompanha suas decisões. O time pode estar incompleto sem deixar de ser útil: você já consegue enxergar caminhos, lacunas e possibilidades desde o primeiro membro.
 
@@ -43,9 +48,17 @@ Se uma informação for corrigida no futuro, suas escolhas não desaparecem. Ela
 
 ## Feito para jogar e rejogar
 
-Seus times ficam organizados para você retomar a aventura quando quiser. Dê nomes às suas ideias, abra versões diferentes do mesmo plano, duplique uma base promissora e mantenha suas descobertas por perto.
+Seus times ficam organizados para você retomar a aventura quando quiser. Dê nomes às suas ideias, abra seus times de qualquer versão na biblioteca global e exporte uma ficha para impressão ou PDF. Os dados ficam separados por jogo neste navegador, sem converter automaticamente os times.
 
 O Dexu acompanha o jeito como as pessoas realmente jogam: testando combinações, mudando de ideia e encontrando uma nova solução no caminho.
+
+## Desenvolvimento
+
+`npm ci` instala as dependências. Use `npm run dev` para iniciar, `npm run typecheck` para conferir tipos, `npm run test:data` para auditar fontes e `npm test` para executar os testes do navegador. O CI valida dados, compila e testa automaticamente cada PR e a main.
+
+[Arquitetura multijogo e fontes de dados](docs/research/domain-multijogo.md) · [Interface e sprites originais](docs/research/ui-multijogo.md).
+
+Dexu é um projeto de fãs, não afiliado a Nintendo, Game Freak ou The Pokémon Company. Marcas e sprites pertencem aos respectivos titulares. 
 
 ## Uma promessa simples
 

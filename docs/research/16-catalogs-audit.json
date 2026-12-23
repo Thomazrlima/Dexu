@@ -1,0 +1,674 @@
+{
+  "reviewedAt": "2026-12-23",
+  "sourceRevision": "acf7a9d3a061c6865648e8dc6ce970ae664962fc",
+  "spriteRevision": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+  "nationalSpecies": 493,
+  "independentChecks": [
+    "All 16 compact raw learnset rows equal pinned version-group pokemon_moves.csv rows; no unknown move IDs.",
+    "All historical species types, ordinary ability slots, and nonconditional move types match pinned source.",
+    "All explicit Gen III/Sinnoh eligible method rows have direct compatibility; machine, tutor, egg rows require their own access evidence.",
+    "All 16 sprite manifests cover the cartridge-era candidates; original animation files are hash-matched for hero mascots."
+  ],
+  "limitations": [
+    "Campaign candidates individually obtainable; simultaneous mutually exclusive starters/fossils/trades/TM resource constraints and joint four-move legality are not guaranteed.",
+    "Unverified pairs stay out of usable set. Raw relations count is not eligible move count.",
+    "Runtime counts captured at review, before planned HeartGold proof expansion; future audit may expand with evidence.",
+    "No imports, events or post-cutoff access claimed; some specialist breeding/tutors/alternate forms remain deliberately unverified.",
+    "Some ability effects and conditional damage formulas unmodelled; no simulator of full battle mechanics.",
+    "Legacy SoulSilver dictionary contains 18 unreferenced Shadow Move definitions; no legal learnset references them and no runtime editor can select them. New HeartGold removed those unused definitions."
+  ],
+  "games": [
+    {
+      "game": "red",
+      "versionId": 1,
+      "generation": 1,
+      "versionGroupId": 1,
+      "cutoff": "before-first-champion",
+      "speciesCount": 138,
+      "variantCount": 138,
+      "compatibilityRows": 3750,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 3095,
+      "runtimeUnverifiedPairsAtReview": 393,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "npcTrades": "https://github.com/pret/pokered/blob/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7/data/events/trades.asm",
+        "mechanics": "https://github.com/pret/pokered",
+        "sprites": "https://github.com/PokeAPI/sprites/tree/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-i/red-blue",
+        "machines": "https://github.com/pret/pokered/tree/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7"
+      },
+      "mascot": 6,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "40803610d674326578368870e6987aaff47e17d6",
+        "localGitBlob": "40803610d674326578368870e6987aaff47e17d6",
+        "canvas": [
+          96,
+          96
+        ],
+        "visibleBounds": [
+          20,
+          21,
+          75,
+          76
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "blue",
+      "versionId": 2,
+      "generation": 1,
+      "versionGroupId": 1,
+      "cutoff": "before-first-champion",
+      "speciesCount": 138,
+      "variantCount": 138,
+      "compatibilityRows": 3739,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 3093,
+      "runtimeUnverifiedPairsAtReview": 389,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "npcTrades": "https://github.com/pret/pokered/blob/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7/data/events/trades.asm",
+        "mechanics": "https://github.com/pret/pokered",
+        "sprites": "https://github.com/PokeAPI/sprites/tree/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-i/red-blue",
+        "machines": "https://github.com/pret/pokered/tree/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7"
+      },
+      "mascot": 9,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "a5ac39bb6c1e25ab01618ebc6548ccb8d97d8b36",
+        "localGitBlob": "a5ac39bb6c1e25ab01618ebc6548ccb8d97d8b36",
+        "canvas": [
+          96,
+          96
+        ],
+        "visibleBounds": [
+          21,
+          22,
+          75,
+          76
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "yellow",
+      "versionId": 3,
+      "generation": 1,
+      "versionGroupId": 2,
+      "cutoff": "before-first-champion",
+      "speciesCount": 135,
+      "variantCount": 135,
+      "compatibilityRows": 3718,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 3080,
+      "runtimeUnverifiedPairsAtReview": 390,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "npcTrades": "https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/events/trades.asm",
+        "mechanics": "https://github.com/pret/pokeyellow",
+        "sprites": "https://github.com/PokeAPI/sprites/tree/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-i/yellow",
+        "machines": "https://github.com/pret/pokeyellow/tree/b452f2ab07185075140061c5084ab866d5e4a794"
+      },
+      "mascot": 25,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "3cadb6c65967c09285502107a34574733b902757",
+        "localGitBlob": "3cadb6c65967c09285502107a34574733b902757",
+        "canvas": [
+          96,
+          96
+        ],
+        "visibleBounds": [
+          29,
+          28,
+          68,
+          68
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "gold",
+      "versionId": 4,
+      "generation": 2,
+      "versionGroupId": 3,
+      "cutoff": "before-first-red",
+      "speciesCount": 222,
+      "variantCount": 222,
+      "compatibilityRows": 7947,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 6187,
+      "runtimeUnverifiedPairsAtReview": 1374,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "bugContest": "https://github.com/pret/pokegold/blob/c44dc94067075f80e4d890cb06687440c9f34ce0/data/wild/bug_contest_mons.asm",
+        "machines": "https://www.serebii.net/gs/tmhm.shtml",
+        "timeCapsule": "https://www.serebii.net/gs/timecapsule.shtml",
+        "tutors": null,
+        "mechanics": "https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/constants/type_constants.asm",
+        "release": "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/",
+        "breeding": "https://github.com/pret/pokegold/blob/c44dc94067075f80e4d890cb06687440c9f34ce0/engine/pokemon/breeding.asm"
+      },
+      "mascot": 250,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "abdc1ba1093d65b38d3cad4aa65b7409988759ac",
+        "localGitBlob": "480c8f001860e5f54e877a73b35184ae43fac027",
+        "canvas": [
+          55,
+          56
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          55,
+          56
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "silver",
+      "versionId": 5,
+      "generation": 2,
+      "versionGroupId": 3,
+      "cutoff": "before-first-red",
+      "speciesCount": 222,
+      "variantCount": 222,
+      "compatibilityRows": 7903,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 6154,
+      "runtimeUnverifiedPairsAtReview": 1364,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "bugContest": "https://github.com/pret/pokegold/blob/c44dc94067075f80e4d890cb06687440c9f34ce0/data/wild/bug_contest_mons.asm",
+        "machines": "https://www.serebii.net/gs/tmhm.shtml",
+        "timeCapsule": "https://www.serebii.net/gs/timecapsule.shtml",
+        "tutors": null,
+        "mechanics": "https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/constants/type_constants.asm",
+        "release": "https://www.pokemon.com/uk/pokemon-video-games/pokemon-gold-version-and-pokemon-silver-version/",
+        "breeding": "https://github.com/pret/pokegold/blob/c44dc94067075f80e4d890cb06687440c9f34ce0/engine/pokemon/breeding.asm"
+      },
+      "mascot": 249,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "538b1b8c9eb59279eccf59a7bee67b1a2301d622",
+        "localGitBlob": "50488577c4e1c7c552ef6cd46efd2b63d9fc3a47",
+        "canvas": [
+          56,
+          50
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          56,
+          50
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "crystal",
+      "versionId": 6,
+      "generation": 2,
+      "versionGroupId": 4,
+      "cutoff": "before-first-red",
+      "speciesCount": 222,
+      "variantCount": 222,
+      "compatibilityRows": 8126,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 6214,
+      "runtimeUnverifiedPairsAtReview": 1510,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "bugContest": "https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/data/wild/bug_contest_mons.asm",
+        "machines": "https://www.serebii.net/gs/tmhm.shtml",
+        "timeCapsule": "https://www.serebii.net/gs/timecapsule.shtml",
+        "tutors": "https://www.serebii.net/crystal/movetutor.shtml",
+        "mechanics": "https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/constants/type_constants.asm",
+        "release": "https://www.pokemon.co.jp/game/other/gbc-crystal/"
+      },
+      "mascot": 245,
+      "animation": "GIF",
+      "originalMascotAnimationFrames": 19,
+      "staticHero": {
+        "sourceGitBlob": "cac8c582a8ddb3f9d780572683fbcf5578712cdd",
+        "localGitBlob": "527a0daeb6f3b2eea9f173acc9bdd9644fbfe862",
+        "canvas": [
+          56,
+          54
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          56,
+          54
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "ruby",
+      "versionId": 7,
+      "generation": 3,
+      "versionGroupId": 5,
+      "cutoff": "before-first-champion",
+      "speciesCount": 187,
+      "variantCount": 187,
+      "compatibilityRows": 6646,
+      "explicitEligibleRows": 6517,
+      "runtimeEligiblePairsAtReview": 6132,
+      "runtimeUnverifiedPairsAtReview": 127,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "encounters": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/wild_encounters.json",
+        "evolution": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/evolution.h",
+        "stats": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/base_stats.h",
+        "learnsets": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/level_up_learnsets.h",
+        "machines": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/data/maps",
+        "tutors": null
+      },
+      "mascot": 383,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "2e768694ff740573016bb354cf214e1227e6708f",
+        "localGitBlob": "2e768694ff740573016bb354cf214e1227e6708f",
+        "canvas": [
+          64,
+          64
+        ],
+        "visibleBounds": [
+          0,
+          3,
+          64,
+          63
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "sapphire",
+      "versionId": 8,
+      "generation": 3,
+      "versionGroupId": 5,
+      "cutoff": "before-first-champion",
+      "speciesCount": 187,
+      "variantCount": 187,
+      "compatibilityRows": 6637,
+      "explicitEligibleRows": 6496,
+      "runtimeEligiblePairsAtReview": 6113,
+      "runtimeUnverifiedPairsAtReview": 139,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "encounters": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/wild_encounters.json",
+        "evolution": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/evolution.h",
+        "stats": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/base_stats.h",
+        "learnsets": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/data/pokemon/level_up_learnsets.h",
+        "machines": "https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/data/maps",
+        "tutors": null
+      },
+      "mascot": 382,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "3b4b8e0935c0f5b032e4dbd0ed137acf77640423",
+        "localGitBlob": "3b4b8e0935c0f5b032e4dbd0ed137acf77640423",
+        "canvas": [
+          64,
+          64
+        ],
+        "visibleBounds": [
+          0,
+          7,
+          64,
+          60
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "emerald",
+      "versionId": 9,
+      "generation": 3,
+      "versionGroupId": 6,
+      "cutoff": "before-first-champion",
+      "speciesCount": 186,
+      "variantCount": 186,
+      "compatibilityRows": 9146,
+      "explicitEligibleRows": 7570,
+      "runtimeEligiblePairsAtReview": 7108,
+      "runtimeUnverifiedPairsAtReview": 1426,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "encounters": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/wild_encounters.json",
+        "evolution": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/pokemon/evolution.h",
+        "stats": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/pokemon/species_info.h",
+        "learnsets": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/pokemon/level_up_learnsets.h",
+        "machines": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/data/maps",
+        "tutors": "https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/src/data/pokemon/tutor_learnsets.h"
+      },
+      "mascot": 384,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 42,
+      "staticHero": {
+        "sourceGitBlob": "f53fb266eda370ab666d4be246bb957df90662eb",
+        "localGitBlob": "69b6eae8ed8a828d2ab9122d4c12e72cc2e6e540",
+        "canvas": [
+          62,
+          64
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          62,
+          64
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "firered",
+      "versionId": 10,
+      "generation": 3,
+      "versionGroupId": 7,
+      "cutoff": "before-first-champion",
+      "speciesCount": 136,
+      "variantCount": 136,
+      "compatibilityRows": 5637,
+      "explicitEligibleRows": 4956,
+      "runtimeEligiblePairsAtReview": 4716,
+      "runtimeUnverifiedPairsAtReview": 618,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "encounters": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/wild_encounters.json",
+        "evolution": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/evolution.h",
+        "stats": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/species_info.h",
+        "learnsets": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/level_up_learnsets.h",
+        "machines": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps",
+        "tutors": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/tutor_learnsets.h"
+      },
+      "mascot": 6,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "68653c55bd9d6d8c5dc6699e72192bfabd31fe63",
+        "localGitBlob": "68653c55bd9d6d8c5dc6699e72192bfabd31fe63",
+        "canvas": [
+          64,
+          64
+        ],
+        "visibleBounds": [
+          0,
+          1,
+          64,
+          63
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "leafgreen",
+      "versionId": 11,
+      "generation": 3,
+      "versionGroupId": 7,
+      "cutoff": "before-first-champion",
+      "speciesCount": 136,
+      "variantCount": 136,
+      "compatibilityRows": 5674,
+      "explicitEligibleRows": 4998,
+      "runtimeEligiblePairsAtReview": 4753,
+      "runtimeUnverifiedPairsAtReview": 612,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "encounters": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/wild_encounters.json",
+        "evolution": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/evolution.h",
+        "stats": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/species_info.h",
+        "learnsets": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/level_up_learnsets.h",
+        "machines": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/data/maps",
+        "tutors": "https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/data/pokemon/tutor_learnsets.h"
+      },
+      "mascot": 3,
+      "animation": "static",
+      "originalMascotAnimationFrames": null,
+      "staticHero": {
+        "sourceGitBlob": "8f0521e2656bc42a36208efb368e3224153e0ad2",
+        "localGitBlob": "8f0521e2656bc42a36208efb368e3224153e0ad2",
+        "canvas": [
+          64,
+          64
+        ],
+        "visibleBounds": [
+          3,
+          6,
+          62,
+          60
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "diamond",
+      "versionId": 12,
+      "generation": 4,
+      "versionGroupId": 8,
+      "cutoff": "before-first-champion",
+      "speciesCount": 141,
+      "variantCount": 143,
+      "compatibilityRows": 7275,
+      "explicitEligibleRows": 6752,
+      "runtimeEligiblePairsAtReview": 6372,
+      "runtimeUnverifiedPairsAtReview": 466,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "machines": "https://bulbapedia.bulbagarden.net/wiki/List_of_TM_and_HM_locations_in_Generation_IV",
+        "fossils": "https://bulbapedia.bulbagarden.net/wiki/Fossil",
+        "breeding": "https://www.smogon.com/ingame/guides/breeding_guide_part2",
+        "items": "https://www.pokemon-france.com/en/guides/diamond-pearl-platinum/evolutions/",
+        "beauty": "https://bulbapedia.bulbagarden.net/wiki/Poffin_House",
+        "wurmple": "https://bulbapedia.bulbagarden.net/wiki/Wurmple_(Pok%C3%A9mon)",
+        "victoryRoad": "https://bulbapedia.bulbagarden.net/wiki/Victory_Road_(Sinnoh)",
+        "tutors": "https://www.serebii.net/diamondpearl/tutor.shtml",
+        "moveReminder": "https://bulbapedia.bulbagarden.net/wiki/Move_Reminder",
+        "route212": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Platinum/Part_10",
+        "release": "https://www.pokemon.co.jp/game/ds/dp/",
+        "incense": "https://www.smogon.com/ingame/guides/breeding_guide_part2"
+      },
+      "mascot": 483,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 33,
+      "staticHero": {
+        "sourceGitBlob": "47a6d3dd498907e1dfa755eb1657ec8877c3fc63",
+        "localGitBlob": "47a6d3dd498907e1dfa755eb1657ec8877c3fc63",
+        "canvas": [
+          80,
+          80
+        ],
+        "visibleBounds": [
+          3,
+          1,
+          76,
+          80
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "pearl",
+      "versionId": 13,
+      "generation": 4,
+      "versionGroupId": 8,
+      "cutoff": "before-first-champion",
+      "speciesCount": 141,
+      "variantCount": 143,
+      "compatibilityRows": 7229,
+      "explicitEligibleRows": 6719,
+      "runtimeEligiblePairsAtReview": 6334,
+      "runtimeUnverifiedPairsAtReview": 460,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "machines": "https://bulbapedia.bulbagarden.net/wiki/List_of_TM_and_HM_locations_in_Generation_IV",
+        "fossils": "https://bulbapedia.bulbagarden.net/wiki/Fossil",
+        "breeding": "https://www.smogon.com/ingame/guides/breeding_guide_part2",
+        "items": "https://www.pokemon-france.com/en/guides/diamond-pearl-platinum/evolutions/",
+        "beauty": "https://bulbapedia.bulbagarden.net/wiki/Poffin_House",
+        "wurmple": "https://bulbapedia.bulbagarden.net/wiki/Wurmple_(Pok%C3%A9mon)",
+        "victoryRoad": "https://bulbapedia.bulbagarden.net/wiki/Victory_Road_(Sinnoh)",
+        "tutors": "https://www.serebii.net/diamondpearl/tutor.shtml",
+        "moveReminder": "https://bulbapedia.bulbagarden.net/wiki/Move_Reminder",
+        "route212": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Platinum/Part_10",
+        "release": "https://www.pokemon.co.jp/game/ds/dp/",
+        "incense": "https://www.smogon.com/ingame/guides/breeding_guide_part2"
+      },
+      "mascot": 484,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 32,
+      "staticHero": {
+        "sourceGitBlob": "006c517bbb8c3eaa25202d80b431441a2a2be940",
+        "localGitBlob": "006c517bbb8c3eaa25202d80b431441a2a2be940",
+        "canvas": [
+          80,
+          80
+        ],
+        "visibleBounds": [
+          1,
+          11,
+          79,
+          78
+        ],
+        "transform": "none"
+      }
+    },
+    {
+      "game": "platinum",
+      "versionId": 14,
+      "generation": 4,
+      "versionGroupId": 9,
+      "cutoff": "before-first-champion",
+      "speciesCount": 199,
+      "variantCount": 201,
+      "compatibilityRows": 12235,
+      "explicitEligibleRows": 10909,
+      "runtimeEligiblePairsAtReview": 10205,
+      "runtimeUnverifiedPairsAtReview": 1084,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "machines": "https://bulbapedia.bulbagarden.net/wiki/List_of_TM_and_HM_locations_in_Generation_IV",
+        "fossils": "https://bulbapedia.bulbagarden.net/wiki/Fossil",
+        "breeding": "https://www.smogon.com/ingame/guides/breeding_guide_part2",
+        "items": "https://www.pokemon-france.com/en/guides/diamond-pearl-platinum/evolutions/",
+        "beauty": "https://bulbapedia.bulbagarden.net/wiki/Poffin_House",
+        "wurmple": "https://bulbapedia.bulbagarden.net/wiki/Wurmple_(Pok%C3%A9mon)",
+        "victoryRoad": "https://bulbapedia.bulbagarden.net/wiki/Victory_Road_(Sinnoh)",
+        "tutors": "https://www.serebii.net/platinum/movetutors.shtml",
+        "moveReminder": "https://bulbapedia.bulbagarden.net/wiki/Move_Reminder",
+        "route212": "https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Platinum/Part_10",
+        "release": "https://www.pokemon.co.jp/game/ds/platinum/",
+        "incense": "https://www.smogon.com/ingame/guides/breeding_guide_part2"
+      },
+      "mascot": 487,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 41,
+      "staticHero": {
+        "sourceGitBlob": "341b0c111234c1ef7352784a29a0c09a3f1c4229",
+        "localGitBlob": "b170e2cf5fb5b900fb19d8c5dc928af711723ea8",
+        "canvas": [
+          80,
+          78
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          80,
+          78
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "heartgold",
+      "versionId": 15,
+      "generation": 4,
+      "versionGroupId": 10,
+      "cutoff": "before-first-red",
+      "speciesCount": 388,
+      "variantCount": 390,
+      "compatibilityRows": 24224,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 15085,
+      "runtimeUnverifiedPairsAtReview": 7087,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv",
+        "bugContest": null,
+        "machines": "https://www.serebii.net/heartgoldsoulsilver/tmhm.shtml",
+        "timeCapsule": null,
+        "tutors": "https://www.serebii.net/heartgoldsoulsilver/movetutors.shtml",
+        "mechanics": "https://github.com/smogon/pokemon-showdown/blob/master/data/mods/gen4/abilities.ts",
+        "release": "https://www.pokemon.co.jp/game/ds/hgss/",
+        "breeding": "https://www.psypokes.com/dpphgss/breeding.php",
+        "incense": "https://www.serebii.net/heartgoldsoulsilver/items.shtml",
+        "ceruleanGate": "https://www.serebii.net/pokearth/kanto/4th/ceruleancave.shtml"
+      },
+      "mascot": 250,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 40,
+      "staticHero": {
+        "sourceGitBlob": "dc719b5bdd456840436a9d1394d2f939215e92bc",
+        "localGitBlob": "789de3d68134b298ac233a38f6dd836b6c7f207a",
+        "canvas": [
+          80,
+          80
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          80,
+          80
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      }
+    },
+    {
+      "game": "soulsilver",
+      "versionId": 16,
+      "generation": 4,
+      "versionGroupId": 10,
+      "cutoff": "before-first-red",
+      "speciesCount": 386,
+      "variantCount": 388,
+      "compatibilityRows": 24104,
+      "explicitEligibleRows": null,
+      "runtimeEligiblePairsAtReview": 20937,
+      "runtimeUnverifiedPairsAtReview": 1137,
+      "source": {
+        "pokeapi": "https://github.com/PokeAPI/pokeapi/tree/acf7a9d3a061c6865648e8dc6ce970ae664962fc/data/v2/csv"
+      },
+      "mascot": 249,
+      "animation": "APNG",
+      "originalMascotAnimationFrames": 51,
+      "staticHero": {
+        "sourceGitBlob": "a814b7088b2ee466a50b82857884e2c4974709c0",
+        "localGitBlob": "470f45bcca50ec314133f20f70192f4b36e6e2a9",
+        "canvas": [
+          80,
+          76
+        ],
+        "visibleBounds": [
+          0,
+          0,
+          80,
+          76
+        ],
+        "transform": "transparent-padding crop/re-encode; visible RGBA independently checked"
+      },
+      "legacyUnreferencedShadowDefinitions": 18
+    }
+  ]
+}

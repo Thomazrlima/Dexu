@@ -35,12 +35,18 @@ jobs:
         run: npm ci
       - name: Conferir tipos TypeScript
         run: npm run typecheck
+      - name: Auditar proveniência dos catálogos
+        run: npm run test:data
       - name: Validar catálogo e compilar
         run: npm run build
       - name: Instalar navegador Playwright
         run: npx playwright install --with-deps chromium
-      - name: Executar todos os testes
-        run: npm test -- --workers=1
+      # Separate browser processes reduce long-run memory growth; Playwright shards
+      # automatically cover new test files rather than maintaining an allowlist.
+      - name: Executar testes (1/2)
+        run: npm test -- --workers=1 --shard=1/2
+      - name: Executar testes (2/2)
+        run: npm test -- --workers=1 --shard=2/2
       - name: Artefatos de diagnóstico em falhas
         if: failure() && !cancelled()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

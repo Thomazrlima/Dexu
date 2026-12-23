@@ -1,6 +1,7 @@
-import { types, type AuditDataset, type PokemonType } from './dataset'
+import { type AuditDataset, type PokemonType } from './dataset'
+import { gameRules, games, typesForGame, hasConventionalTypeCoverage, validateMemberMechanics, type GameId, type MemberMechanics } from './games'
 
-export interface TeamMember {
+export interface TeamMember extends MemberMechanics {
   id: string
   variantId: string
   abilityId: string | null
@@ -10,7 +11,7 @@ export interface TeamMember {
 export interface Team {
   id: string
   name: string
-  gameVersion: 'soulsilver'
+  gameVersion: GameId
   createdAt: string
   updatedAt: string
   revision: number
@@ -33,8 +34,9 @@ export interface AnalyzedMember {
   variantName: string
   variantValid: boolean
   variantReason: string
-  ability: { id: string | null; status: 'valid' | 'invalid' | 'missing'; reason: string; effect: string }
+  ability: { id: string | null; status: 'valid' | 'invalid' | 'missing' | 'not-applicable'; reason: string; effect: string }
   moves: { id: string; name: string; status: 'valid' | 'invalid'; reason: string }[]
+  mechanicsErrors?: string[]
   natural: Record<PokemonType, number> | null
 }
 
@@ -62,12 +64,14 @@ export interface TeamAnalysis {
   defense: DefenseRow[]
   field: { present: { capability: string; moveName: string; variantName: string }[]; absent: string[] }
   partial: boolean
+  campaignWarnings?:string[]
 }
 
 export function createTeam(name: string, dataset: AuditDataset): Team {
+  if(name.trim().length>60)throw new Error('Nome do Time deve ter até 60 caracteres.')
   const now = new Date().toISOString()
   return {
-    id: crypto.randomUUID(), name: name.trim() || 'Meu time', gameVersion: 'soulsilver',
+    id: crypto.randomUUID(), name: name.trim() || 'Meu time', gameVersion: dataset.manifest.gameVersion,
     createdAt: now, updatedAt: now, revision: 0,
     datasetVersion: dataset.manifest.datasetVersion, members: [],
   }
@@ -115,6 +119,7 @@ export function variantOptions(dataset: AuditDataset) {
 }
 
 export function abilityOptions(dataset: AuditDataset, variantId: string) {
+  if(!gameRules(dataset.manifest.gameVersion).hasAbilities)return []
   const cache=indexFor(dataset)
   return dataset.abilityDecisions.filter((decision) => decision.variantId === variantId && decision.status === 'eligible').map((decision) => ({
     decision, ability: cache.abilities.get(decision.abilityId)!,
@@ -125,7 +130,12 @@ export function moveOptions(dataset: AuditDataset, variantId: string) {
   return indexFor(dataset).moveOptions.get(variantId)??[]
 }
 
+function assertSameGame(team:Team,dataset:AuditDataset):void {
+ if(team.gameVersion!==dataset.manifest.gameVersion)throw new Error('Time e catálogo pertencem a jogos diferentes.')
+}
 export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent): Team {
+  assertSameGame(team,dataset)
+
   const members = team.members.map((member) => ({ ...member, moveIds: [...member.moveIds] }))
   let name = team.name
   if (intent.type === 'rename') {
@@ -147,6 +157,7 @@ export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent
       if (!variantOptions(dataset).some(({ variant }) => variant.id === intent.variantId)) throw new Error('Variante não elegível ou fora da amostra auditada.')
       member.variantId = intent.variantId
     } else if (intent.type === 'choose-ability') {
+      if(!gameRules(team.gameVersion).hasAbilities&&intent.abilityId!==null)throw new Error('Este jogo não tem habilidades.')
       if (intent.abilityId !== null && !abilityOptions(dataset, member.variantId).some(({ ability }) => ability.id === intent.abilityId)) {
         throw new Error('Habilidade não comprovada para esta variante na campanha.')
       }
@@ -171,12 +182,19 @@ export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent
 }
 
 export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
+  assertSameGame(team,dataset)
+  const rules=gameRules(team.gameVersion),types=typesForGame(team.gameVersion)
+
   const members: AnalyzedMember[] = team.members.map((member) => {
     const variant = dataset.variants.find((item) => item.id === member.variantId)
     const decision = dataset.variantDecisions.find((item) => item.variantId === member.variantId)
     const variantValid = Boolean(variant && decision?.status === 'eligible')
     const abilityDecision = dataset.abilityDecisions.find((item) => item.variantId === member.variantId && item.abilityId === member.abilityId)
-    const ability = member.abilityId === null
+    const ability = !rules.hasAbilities
+      ? member.abilityId==null
+        ? {id:null,status:'not-applicable' as const,reason:'Este jogo não possui habilidades.',effect:'Apenas tipagem natural.'}
+        : {id:member.abilityId,status:'invalid' as const,reason:'Habilidade inexistente neste jogo; remova a seleção antiga.',effect:'Não calculada.'}
+      : member.abilityId === null
       ? { id: null, status: 'missing' as const, reason: 'Habilidade ainda não escolhida.', effect: 'Contribuição da habilidade pendente.' }
       : !variantValid || abilityDecision?.status !== 'eligible'
         ? { id: member.abilityId, status: 'invalid' as const, reason: `Habilidade antiga não comprovada para ${variant?.name ?? 'esta variante'}; escolha outra ou remova.`, effect: 'Não calculada.' }
@@ -189,7 +207,9 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
     const natural = variantValid && variant ? Object.fromEntries(types.map((attack) => [
       attack, variant.types.reduce((factor, defense) => factor * dataset.typeChart[attack][defense], 1),
     ])) as Record<PokemonType, number> : null
-    return { id: member.id, variantId: member.variantId, variantName: variant?.name ?? member.variantId, variantValid, variantReason: decision?.reason ?? 'Variante sem prova no dataset atual.', ability, moves, natural }
+    let mechanicsErrors: string[]=[]
+    try { validateMemberMechanics(team.gameVersion, member) } catch (e) { mechanicsErrors=[e instanceof Error?e.message:'Configuração de geração inválida.'] }
+    return { mechanicsErrors, id: member.id, variantId: member.variantId, variantName: variant?.name ?? member.variantId, variantValid, variantReason: decision?.reason ?? 'Variante sem prova no dataset atual.', ability, moves, natural }
   })
 
   const offense: OffenseRow[] = types.map((type) => ({
@@ -198,7 +218,7 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
       if (!member.variantValid) return []
       const contributing = member.moves.filter((selected) => selected.status === 'valid').flatMap((selected) => {
         const move = moveOptions(dataset, member.variantId).find((item) => item.move.id === selected.id)?.move
-        return move && move.category !== 'status' && move.type && dataset.typeChart[move.type][type] > 1 ? [move.name] : []
+        return move && hasConventionalTypeCoverage(team.gameVersion,move) && move.type && dataset.typeChart[move.type][type] > 1 ? [move.name] : []
       })
       return contributing.length ? [{ memberId: member.id, variantName: member.variantName, moves: contributing }] : []
     }),
@@ -212,9 +232,11 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
       const effect = member.ability.status === 'valid' ? dataset.abilityEffects.find((item) => item.abilityId === selectedAbility) : undefined
       let combined: number | null = null
       let effectText = member.ability.effect
-      if (!effect || effect.kind === 'none' || (effect.kind !== 'unknown' && effect.type !== type)) combined = natural
+      if(!rules.hasAbilities&&member.ability.status==='not-applicable')combined=natural
+      else if (!effect || effect.kind === 'none' || (effect.kind !== 'unknown' && effect.type !== type)) combined = natural
       else if (effect?.kind === 'immune') combined = 0
       else if (effect?.kind === 'reduce' && effect.factor !== undefined) combined = natural * effect.factor
+      if(rules.hasAbilities&&member.ability.status!=='valid')combined=null
       if (!effect || effect.kind === 'unknown') effectText = member.ability.status === 'valid' ? 'Efeito por tipo desconhecido.' : member.ability.reason
       const immunityOrigin = natural === 0 ? 'natural' as const : combined === 0 ? 'ability' as const : null
       return [{ memberId: member.id, variantName: member.variantName, natural, effect: effectText, combined, immunityOrigin }]
@@ -232,10 +254,7 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
       members: entries,
     }
   })
-  const fieldMoves = [
-    { moveId: 'cut', capability: 'Cortar' },
-    { moveId: 'surf', capability: 'Surfar' },
-  ]
+  const fieldMoves = games[team.gameVersion].fieldMoves
   const present = fieldMoves.flatMap(({ moveId, capability }) => members.flatMap((member) => {
     const selected = team.members.find((item) => item.id === member.id)?.moveIds.includes(moveId)
     const option = moveOptions(dataset, member.variantId).find((item) => item.move.id === moveId)
@@ -245,9 +264,16 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
   return {
     members, offense, defense,
     field,
-    partial: team.members.length < 6 || members.some((member) =>
-      !member.variantValid ||
-      member.ability.status !== 'valid' ||
+    campaignWarnings: [
+      ...(team.members.some(m=>m.moveIds.length>4||new Set(m.moveIds).size!==m.moveIds.length)?['Moveset fora do limite de quatro golpes distintos.']:[]),
+      ...members.flatMap(m=>m.mechanicsErrors??[]),
+      ...(new Set(team.members.map(m=>m.id)).size!==team.members.length?['IDs duplicados de membros do time.']:[]),
+      ...(team.members.length>6?['Time fora do limite de seis membros.']:[]),
+      'Cobertura e elegibilidade individual não garantem que todos os recursos consumíveis, escolhas exclusivas ou etapas coexistam no mesmo save.'
+    ],
+    partial: team.members.length !== 6 || new Set(team.members.map(m=>m.id)).size!==team.members.length || team.members.some(m=>m.moveIds.length>4||new Set(m.moveIds).size!==m.moveIds.length) || members.some((member) =>
+      Boolean(member.mechanicsErrors?.length) || !member.variantValid ||
+      (member.ability.status !== 'valid'&&member.ability.status!=='not-applicable') ||
       member.moves.length === 0 ||
       member.moves.some((move) => move.status !== 'valid')) ||
       defense.some((row) => row.partial),
