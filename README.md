@@ -24,6 +24,25 @@ Dexu é um planejador de equipes Pokémon para quem prefere construir o próprio
 
 O resultado não é uma nota automática nem uma receita pronta. É uma ferramenta para comparar escolhas e planejar a jornada.
 
+## Uma prévia do Dexu
+
+<p align="center">
+  <img src="docs/screenshots/johto.png" alt="Filtro por geração com os jogos Gold, Silver e Crystal" width="800">
+  <br><sub>Seleção de edição · Johto</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/alola.png" alt="Seleção dos jogos de Alola e Let's Go Pikachu e Eevee" width="800">
+  <br><sub>Seleção de edição · Geração VII</sub>
+</p>
+
+<details>
+<summary><strong>Ver uma ficha de time exportada</strong></summary>
+
+<img src="docs/screenshots/ficha-za.png" alt="Ficha ilustrada de uma equipe em Legends Z-A, com tipos, golpes e análise de cobertura" width="650">
+
+</details>
+
 ## Trinta e oito jogos, o contexto de cada jornada
 
 | Geração | Versões internacionais | Recorte da campanha |
