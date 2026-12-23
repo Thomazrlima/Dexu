@@ -503,7 +503,7 @@ export function TeamBuilderPage({ id }: { id: string }) {
         </form> : <div className="team-name-line"><h1>{team.name}</h1><button type="button" className="icon-button" aria-label="Editar nome do time" disabled={!dataset} onClick={() => {setNameDraft(team.name); setIsRenaming(true)}}><Icon name="edit"/></button></div>}
 
       </div>
-      <div className="builder-status">{dataset&&<button type="button" className="export-team" onClick={()=>{const title=document.title;document.title="Dexu - "+team.name+" - "+activeGame.name;window.print();document.title=title}}>Imprimir / salvar PDF</button>}<span role="status" aria-live="polite" data-save-state={conflict||saveStatus==='Não salvo'?'error':navigating||saveStatus==='Salvando…'?'pending':'saved'}>{navigating?'Salvando antes de sair…':saveStatus || 'Pronto para editar'}</span></div>
+      <div className="builder-status">{dataset&&<button type="button" className="export-team" onClick={async()=>{const images=Array.from(document.querySelectorAll<HTMLImageElement>(".print-team img"));await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise<void>(resolve=>window.setTimeout(resolve,1800))]);const title=document.title;document.title="Dexu - "+team.name+" - "+activeGame.name;try{window.print()}finally{document.title=title}}}>Imprimir / salvar PDF</button>}<span role="status" aria-live="polite" data-save-state={conflict||saveStatus==='Não salvo'?'error':navigating||saveStatus==='Salvando…'?'pending':'saved'}>{navigating?'Salvando antes de sair…':saveStatus || 'Pronto para editar'}</span></div>
     </div>
     {datasetError && <DataNotice error={datasetError} retry={retry}/>}
     {navigationError&&<p role="alert" className="navigation-note">{navigationError}</p>}

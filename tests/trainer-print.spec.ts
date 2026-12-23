@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+
+for (const game of ['red','legends-za']) test('trainer PDF: '+game+' portraits and historical fields',async({page})=>{
+ await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())
+ await page.goto('/'+game)
+ await page.getByRole('button',{name:'Criar time'}).click()
+ await page.getByRole('button',{name:'Selecionar slot vazio 1'}).click()
+ const picker=page.getByRole('dialog',{name:'Escolha um Pokémon'})
+ await picker.getByRole('searchbox').fill('Pikachu')
+ await picker.getByRole('button',{name:'Escolher #025 Pikachu',exact:true}).click()
+ await page.emulateMedia({media:'print'})
+ const sheet=page.getByRole('article',{name:'Ficha para PDF'})
+ await expect(sheet).toBeVisible()
+ await expect(sheet.locator('.pdf-member')).toHaveCount(6)
+ await expect(sheet.locator('.pdf-number').first()).toContainText('025')
+ await expect(sheet.locator('.pdf-types').first()).toContainText('Elétrico')
+ await expect(sheet.locator('.pdf-portrait img')).toHaveAttribute('src',new RegExp(game==='red'?'generation-i/red-blue':'generation-ix/legends-za/icons'))
+ await expect(sheet.locator('.pdf-portrait img')).toBeHidden()
+ await expect(sheet.locator('.pdf-portrait-fallback')).toHaveText('P')
+ await expect(sheet.locator('.pdf-member-data li')).toHaveCount(4)
+ await expect(sheet).not.toContainText('Habilidade:')
+})
