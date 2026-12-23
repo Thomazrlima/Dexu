@@ -1,0 +1,5 @@
+.pokedex-tools-nav{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--shell-line,#355064);margin:4px 0 18px;flex-wrap:wrap}
+.pokedex-tools-nav a{display:block;color:var(--shell-muted,#a5bdce);text-decoration:none;padding:12px 2px 10px;font-weight:700;font-size:.92rem;border-bottom:3px solid transparent;margin-bottom:-1px}
+.pokedex-tools-nav a[aria-current=page]{color:var(--shell-ink,#f9f5ec);border-color:#efa686}
+.pokedex-tools-nav a:focus-visible{outline:2px solid #efa686;outline-offset:3px;border-radius:2px}
+@media(max-width:480px){.pokedex-tools-nav{gap:14px}.pokedex-tools-nav a{font-size:.82rem;min-height:44px}}
