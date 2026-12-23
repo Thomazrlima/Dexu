@@ -58,7 +58,8 @@ test('filtro global usa tipos históricos e exclui tipos inexistentes em Red',as
 test('home mobile mantém os 38 jogos e sprites nítidos sem overflow',async({page})=>{
  await page.setViewportSize({width:375,height:812})
  await page.goto('/')
- await expect(page.locator('.upcoming-game')).toHaveCount(37)
+ await page.getByRole('button',{name:'Todas as gerações'}).click()
+    await expect(page.locator('.upcoming-game')).toHaveCount(37)
  await expect(page.locator('.game-red img')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
