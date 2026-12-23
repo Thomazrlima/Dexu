@@ -3,6 +3,7 @@ import { auditDataset } from './src/domain/dataset'
 import { availableGameIds,datasetForGame,datasetPath } from './src/data/game-datasets'
 
 export default defineConfig({
+ server:{host:'127.0.0.1'}, // Development only; never publish this server.
  plugins:[{
   name:'audited-game-catalogs',
   buildStart(){for(const id of availableGameIds) auditDataset(datasetForGame(id),id)},
