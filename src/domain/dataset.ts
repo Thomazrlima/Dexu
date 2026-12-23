@@ -130,6 +130,10 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
   const evidence = unique(rows(data.evidence, 'evidências'), (row) => string(row.id, 'evidência'), 'evidências')
   for (const row of evidence.values()) {
     for (const field of ['origin', 'reference', 'locator', 'checkedAt', 'conclusion', 'conditions']) string(row[field], `evidência ${field}`)
+    // Reference URLs are rendered as clickable links. Reject unsafe schemes and credentials.
+    let url: URL
+    try { url = new URL(row.reference as string) } catch { throw new Error('URL de evidência inválida.') }
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('URL de evidência deve usar HTTPS sem credenciais.')
   }
   const species = unique(rows(data.species, 'espécies'), (row) => String(row.id), 'espécies')
   const variants = unique(rows(data.variants, 'variantes'), (row) => string(row.id, 'variante'), 'variantes')

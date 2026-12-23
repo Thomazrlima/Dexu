@@ -102,3 +102,44 @@ test('IndexedDB isolado por versão, biblioteca global agrega sem converter',asy
  await page.locator(`a[href="/blue/times/${id}"]`).click();await expect(page.getByRole('heading',{name:'Azul',exact:true})).toBeVisible()
  await page.goto('/soulsilver/times/'+id);await expect(page.getByText('Time não encontrado neste navegador.')).toBeVisible()
 })
+
+test('um registro inválido não impede consultar ou abrir os times válidos',async({page})=>{
+ await page.goto('/')
+ const ids=await page.evaluate(async()=>{
+  const now=new Date().toISOString(),good=crypto.randomUUID(),bad=crypto.randomUUID()
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('dexu-red',1);req.onupgradeneeded=()=>req.result.createObjectStore('teams',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+  await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');const store=tx.objectStore('teams');const base={gameVersion:'red',createdAt:now,updatedAt:now,revision:1,datasetVersion:'fixture',members:[]};store.put({...base,id:good,name:'Time íntegro'});store.put({...base,id:bad,name:'Time inválido',members:null,updatedAt:42});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})
+  return {good,bad}
+ })
+ await page.goto('/times')
+ await expect(page.locator('.global-team-list li')).toHaveCount(1)
+ await expect(page.getByText('Time íntegro',{exact:true})).toBeVisible()
+ await page.locator('a[href="/red/times/'+ids.good+'"]').click()
+ await expect(page.getByRole('heading',{name:'Time íntegro',exact:true})).toBeVisible()
+ await page.goto('/red/times/'+ids.bad)
+ await expect(page.getByRole('alert')).toContainText('dados originais foram preservados')
+ const original=await page.evaluate(async id=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('dexu-red',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return new Promise((resolve,reject)=>{const tx=db.transaction('teams','readonly'),req=tx.objectStore('teams').get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})},ids.bad)
+ expect(original).toMatchObject({id:ids.bad,members:null,updatedAt:42})
+})
+
+test('times SoulSilver do formato original permanecem disponíveis e editáveis',async({page})=>{
+ await page.goto('/')
+ const team=await page.evaluate(async()=>{
+  const now='2026-09-26T12:00:00.000Z',id=crypto.randomUUID()
+  // Fields and datasetVersion from the original SoulSilver v1 schema; no contentScope.
+  const value={id,name:'Time de 2026',gameVersion:'soulsilver',createdAt:now,updatedAt:now,revision:5,datasetVersion:'soulsilver-sample-2026.09.26-1',members:[{id:crypto.randomUUID(),variantId:'chikorita',abilityId:null,moveIds:['vine-whip']}]}
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('dexu-soulsilver',1);req.onupgradeneeded=()=>req.result.createObjectStore('teams',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+  await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');tx.objectStore('teams').put(value);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})
+  return value
+ })
+ await page.goto('/times')
+ await expect(page.locator('.global-team-list li')).toContainText('Time de 2026')
+ await page.locator('a[href="/soulsilver/times/'+team.id+'"]').click()
+ await expect(page.getByRole('heading',{name:'Time de 2026',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Editar nome do time'}).click()
+ await page.getByRole('textbox',{name:'Nome do time'}).fill('Time legado revisado')
+ await page.getByRole('button',{name:'Salvar nome'}).click()
+ await expect(page.getByText('Salvo neste navegador')).toBeVisible()
+ const stored=await page.evaluate(async id=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('dexu-soulsilver',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return new Promise((resolve,reject)=>{const tx=db.transaction('teams','readonly'),req=tx.objectStore('teams').get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})},team.id)
+ expect(stored).toMatchObject({id:team.id,name:'Time legado revisado',createdAt:team.createdAt,revision:6,members:team.members})
+})

@@ -64,3 +64,11 @@ test('catálogo de campanha inclui centenas de Pokémon, sem liberar origem exte
   expect(data.variants.some(v=>v.types.includes('fairy' as never))).toBe(false)
   expect(data.moveDecisions.filter(d=>d.status==='eligible').every(d=>d.learnsetIds.length>0&&d.evidenceIds.length>0)).toBe(true)
 })
+
+test('evidência clicável rejeita esquemas inseguros e credenciais', () => {
+  for(const reference of ['javascript:void(0)','data:text/plain,teste','http://example.org','https://user:pass@example.org','not-a-url']) {
+    const unsafe=structuredClone(soulSilverDataset)
+    unsafe.evidence[0].reference=reference
+    expect(()=>auditDataset(unsafe)).toThrow(/URL de evidência/)
+  }
+})
