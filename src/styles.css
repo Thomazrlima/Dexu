@@ -1548,3 +1548,16 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .home-feature:is(.feature-game-legends-arceus,.feature-game-legends-za) .hero-lugia picture{border-radius:50%;overflow:hidden;isolation:isolate;width:min(72%,260px);aspect-ratio:1;background:#d9e3e8}
 .home-feature:is(.feature-game-legends-arceus,.feature-game-legends-za) .hero-lugia img{width:110%;height:110%;object-fit:cover;object-position:center 42%;image-rendering:auto}
 @media(max-width:480px){.home-feature .feature-text h2 span{font-size:clamp(28px,10vw,43px)}.home-feature:is(.feature-game-legends-arceus,.feature-game-legends-za) .hero-lugia picture{max-width:168px}.home-new .upcoming-title>span{max-width:45%;text-align:right}}
+
+.game-library-controls{grid-template-columns:minmax(0,1fr) minmax(245px,1fr);align-items:stretch}
+.game-collection-select{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:3px;border:1px solid #456178;background:#172f43;border-radius:13px;padding:6px 13px;color:#a8c1d0;font-size:11px;font-weight:650}
+.game-collection-select select{appearance:auto;display:block;max-width:100%;border:0;background:#172f43;color:#f8f5ea;font:inherit;font-size:14px;font-weight:650;padding:2px 4px 3px 0;min-height:30px;cursor:pointer}
+.game-collection-select:focus-within{border-color:#ff826e;outline:2px solid #ff826e55}
+.game-art.game-emblem-wrap{color:#fff9e9;filter:drop-shadow(0 2px 2px #142d4b66)}
+.game-emblem{width:62px;height:62px;display:block;flex:none}
+.global-game-links .game-emblem{width:42px;height:42px;margin-inline:6px}
+@media(max-width:650px){.game-library-controls{grid-template-columns:1fr}.game-emblem{width:54px;height:54px}.game-collection-select select{font-size:13px}}
+@media screen{
+ .catalogue-page .catalog-portrait:has(.sprite-frame:is([data-game=legends-arceus],[data-game=legends-za]))>span:first-child{display:none}
+ .catalogue-page .catalog-portrait .sprite-frame:is([data-game=legends-arceus],[data-game=legends-za]){box-shadow:inset 0 0 0 6px #fff2dd60}
+}
