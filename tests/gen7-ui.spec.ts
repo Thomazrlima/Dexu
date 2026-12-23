@@ -5,13 +5,13 @@ import {variantOptions} from '../src/domain/team'
 const alola=['sun','moon','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee'] as const
 test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 test('Gen VII six exact versions, regional membership separate, LGPE mechanics',()=>{
- expect(availableGameIds).toHaveLength(30);for(const id of alola)expect(availableGameIds).toContain(id)
- expect(availableGameIds.every(id=>games[id].generation<=7)).toBeTruthy()
+ expect(availableGameIds).toHaveLength(35);for(const id of alola)expect(availableGameIds).toContain(id)
+ expect(availableGameIds.every(id=>games[id].generation<=8)).toBeTruthy()
  for(const [id,n] of [['sun',302],['moon',302],['ultra-sun',403],['ultra-moon',403],['lets-go-pikachu',153],['lets-go-eevee',153]] as const)expect(datasetForGame(id)!.versionDex?.speciesIds).toHaveLength(n)
  expect(gameRules('lets-go-pikachu').hasAbilities).toBeFalsy();expect(gameRules('lets-go-eevee').hasHMs).toBeFalsy()
 })
 test('Dex global 809, Sun 802, Ultra Sun 807 and LGPE only 153 compatible',async({page})=>{
- await page.setViewportSize({width:393,height:852});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(809)
+ await page.setViewportSize({width:393,height:852});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(905)
  await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Sun Geração VII',exact:true}).click();await expect(page.locator('.collection-grid button')).toHaveCount(802)
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();const eligible=new Set(variantOptions(datasetForGame('sun')!).map(x=>x.variant.speciesId));await expect(page.locator('.collection-grid button')).toHaveCount(eligible.size)
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).uncheck();await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Ultra Sun Geração VII',exact:true}).click();await expect(page.locator('.collection-grid button')).toHaveCount(807)

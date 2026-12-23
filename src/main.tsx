@@ -94,7 +94,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-      {selectedGame&&!availabilityReady?<main id='conteudo' className='page-shell'><p role='status'>Verificando o catálogo…</p></main>:selectedGame ? <SoulSilverPage path={window.location.pathname} theme={theme} onToggleTheme={toggleTheme} /> : page==='/times'||page==='/pokedex'?<VersionPortal section={page} theme={theme} onToggleTheme={toggleTheme}/>:page==='/' ? <EntryPage theme={theme} onToggleTheme={toggleTheme}/> : <><SiteHeader theme={theme} onToggleTheme={toggleTheme}/><main id='conteudo' className='page-shell'><h1>Área não encontrada</h1><a href='/'>Voltar aos jogos</a></main></>}
+      {!availabilityReady?<main id='conteudo' className='page-shell'><p role='status'>Verificando o catálogo…</p></main>:selectedGame ? <SoulSilverPage path={window.location.pathname} theme={theme} onToggleTheme={toggleTheme} /> : page==='/times'||page==='/pokedex'?<VersionPortal section={page} theme={theme} onToggleTheme={toggleTheme}/>:page==='/' ? <EntryPage theme={theme} onToggleTheme={toggleTheme}/> : <><SiteHeader theme={theme} onToggleTheme={toggleTheme}/><main id='conteudo' className='page-shell'><h1>Área não encontrada</h1><a href='/'>Voltar aos jogos</a></main></>}
     </>
   )
 }

@@ -1,14 +1,17 @@
-import {auditDataset,type AuditDataset,type Evidence,type MoveMethod,type PokemonType} from './dataset'
+import {auditDataset,validateBaseStatsTuple,validateEvYieldTuple,type SixStats,type AuditDataset,type Evidence,type MoveMethod,type PokemonType} from './dataset'
 import {damageCategory,gameRules,requireGameId,typesForGame,isSpeciesAllowedByGame,isBattleOnlyVariantSlug,type DlcId,type DamageCategory,type GameId} from './games'
 import {historicalTypeChartFor} from './historical-types'
 import {validateVersionDex,validateContentScope,validateNativeEvidence,isContentAllowed,type VersionDex,type ContentScope,type NativeEvidence} from './version-scope'
 type Row=[number,string,string,PokemonType[],[string,string,string,number?],number[],[number,number,number][]]
 type CompactMove=[number,string,PokemonType|null,DamageCategory,number]
 type ObjectRecord=Record<string,unknown>
+interface RawSpeciesStats {baseStats:SixStats;evYield?:SixStats}
+interface RawStatsEvidence {source:string;sourceRevision?:string;blobSHA?:string;rowCount?:number;statsOrder?:string[];verification?:string;personalTableRowByVariant?:Record<string,number>}
 export interface MachineAccess { verifiedNumbers:number[]; source:string; scope:string }
 export interface CompactCatalog {
  source:string; catalogReviewRevision?:string; gameVersion:GameId; versionId:number; versionGroupId:number; versionGroup:string; generation:number; cutoff:string
  entries:Row[]; moves:CompactMove[]; abilities:[number,string][]; hmLoc:Record<string,string>
+ speciesStats?:Record<string,RawSpeciesStats>;statsEvidence?:RawStatsEvidence;
  versionDex?:VersionDex; contentScope?:ContentScope; formSpeciesIds?:Record<string,number>; acquisitionEvidence?:Record<string,NativeEvidence>; variantContent?:Record<string,DlcId>; moveContent?:Record<string,DlcId>; hiddenAbilitySlots?:[number,number][]; hiddenAbilityProofs?:Record<string,NativeEvidence>; alternateAbilitySlots?:[number,number][]; alternateAbilityProofs?:Record<string,NativeEvidence>; moveMachines?:Record<string,{kind:'tm'|'tr';number:number;acquisition?:NativeEvidence}>; specialAdapterProof?:NativeEvidence;
  rules:{excludedMachineNumbers?:number[];abilitySystem?:'normal-slots-only'|'normal-and-proven-hidden'|'none'}; sources:Record<string,string|null>; machineAccess?:MachineAccess; breedingProofs?: Record<string,{nativeParent:number;nativeDitto?:number;nativeFather?:number;sourceRow:string;incense:string|null}>; eligibleMoveRelations?:Record<string,[number,number,number][]>; methodEvidence?:Record<string,{status?:string;source?:string;conditions?:string}>; tutorAccess?:{scope:string;source:string|null;verifiedMoveIds:number[];evidence:Record<string,{status:string;map:string;conditions:string;source:string}>}; eggAccess?:{scope:string;source:string;status:string;evidence:Record<string,{targetSpeciesId:number;moveId:number;motherSpeciesId:number;fatherSpeciesId:number;sharedEggGroups:string[];conditions:string;source:string}>}
 }
@@ -19,6 +22,8 @@ export interface CompactAdapterOptions {
  formSpeciesIds?:Record<number,number>
  /** Special Legends gameplay requires separate review and proof, not a conventional League adapter. */
  specialAdapterApproved?:boolean
+ /** Opt-in after per-version stat provenance review; never alter a frozen legacy dataset silently. */
+ includeVerifiedStats?:boolean
 }
 const object=(x:unknown,label:string):ObjectRecord=>{if(x===null||typeof x!=='object'||Array.isArray(x))throw new Error(label+' inválido.');return x as ObjectRecord}
 const nonempty=(x:unknown):x is string=>typeof x==='string'&&x.trim().length>0
@@ -59,6 +64,8 @@ export function parseCompactCatalog(input:unknown,expectedGame:GameId):CompactCa
  for(const row of raw.entries)if(row[4][3]!==undefined&&!seenIds.has(row[4][3]))throw new Error('Origem evolutiva órfã.')
  const hmLoc=object(raw.hmLoc,'Locais de HM')
  for(const val of Object.values(hmLoc))if(!nonempty(val))throw new Error('Local de HM inválido.')
+ if(raw.speciesStats!==undefined){const table=object(raw.speciesStats,'Atributos base');for(const [k,val] of Object.entries(table)){if(!/^[1-9]\d*$/.test(k))throw new Error('ID de atributos inválido.');const r=object(val,'Atributos base');if(!validateBaseStatsTuple(r.baseStats))throw new Error('Atributos base inválidos.');if(game.id==='legends-arceus'&&Object.hasOwn(r,'evYield'))throw new Error('Legends: Arceus não tem rendimento de EV; omita este campo.');if(r.evYield!==undefined&&!validateEvYieldTuple(r.evYield))throw new Error('Rendimento de EV inválido.')}}
+ if(raw.statsEvidence!==undefined){const proof=object(raw.statsEvidence,'Proveniência de atributos');if(!validUrl(proof.source)||(validUrl(sources.stats)&&proof.source!==sources.stats))throw new Error('Fonte de atributos incompatível.');if(proof.sourceRevision!==undefined&&(typeof proof.sourceRevision!=='string'||!/^[a-f0-9]{40}$/i.test(proof.sourceRevision)))throw new Error('Revisão de fonte de atributos inválida.');if(proof.blobSHA!==undefined&&(typeof proof.blobSHA!=='string'||!/^[a-f0-9]{40}$/i.test(proof.blobSHA)))throw new Error('Hash de tabela de atributos inválido.');if(proof.rowCount!==undefined&&(!Number.isInteger(proof.rowCount)||Number(proof.rowCount)<1))throw new Error('Tamanho da tabela de atributos inválido.');if(proof.statsOrder!==undefined&&JSON.stringify(proof.statsOrder)!==JSON.stringify(['hp','attack','defense','special-attack','special-defense','speed']))throw new Error('Ordem de atributos inválida.');if(proof.personalTableRowByVariant!==undefined){const rows=object(proof.personalTableRowByVariant,'Linhas de atributos');for(const [k,n] of Object.entries(rows))if(!seenIds.has(Number(k))||!Number.isInteger(n)||Number(n)<0||(Number.isInteger(proof.rowCount)&&Number(n)>=Number(proof.rowCount)))throw new Error('Linha de atributos inválida.')}}
  const rules=object(raw.rules,'Regras')
  const modern=game.generation>=5
  if(modern){
@@ -114,7 +121,10 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
   const base=isSpeciesAllowedByGame(expectedGame,id)?id:s.formSpeciesIds?.[String(id)]??options.formSpeciesIds?.[id]??(game.generation<5?(namedFormBases[slug]??s.entries.filter(x=>x[0]<=maxSpecies&&slug.startsWith(x[1]+'-')).sort((a,b)=>b[1].length-a[1].length)[0]?.[0]):undefined)
   if(!base||!isSpeciesAllowedByGame(expectedGame,base))throw new Error('Forma sem espécie histórica comprovada: '+slug)
   if(!data.species.some(x=>x.id===base))data.species.push({id:base,name:id===base?name:rowById.get(base)?.[2]??title(slug.split('-')[0])})
-  data.variants.push({id:slug,speciesId:base,...(game.generation>=5?{pokemonId:id}:{}),name,types})
+  const stat=s.speciesStats?.[String(id)],statsSource=s.statsEvidence?.source??s.sources.stats,tableRow=s.statsEvidence?.personalTableRowByVariant?.[String(id)]
+  const usableStats=audited&&options.includeVerifiedStats===true&&game.generation>=3&&stat&&validUrl(statsSource)&&(!s.statsEvidence?.rowCount||Number.isInteger(tableRow))
+  const stats=usableStats&&stat&&statsSource?{baseStats:stat.baseStats,...(game.statSystem==='iv-ev'&&stat.evYield!==undefined?{evYield:stat.evYield}:{}),evidenceIds:[evidence('stats-'+slug,statsSource,Number.isInteger(tableRow)?'Personal table row '+tableRow+'; Pokémon ID '+id:'Pokémon ID '+id+'; geração '+game.generation,'Atributos base históricos da forma desta versão.',s.statsEvidence?.verification??'Tabela histórica pinada; valores base da espécie/forma, não atributos calculados do exemplar.')] }:undefined
+  data.variants.push({id:slug,speciesId:base,...(game.generation>=5?{pokemonId:id}:{}),name,types,...(stats?{stats}:{})})
   const nativeProof=s.acquisitionEvidence?.[String(id)]
   const evidenceId=evidence('native-'+slug,nativeProof?.source??sourceForPath(r),(nativeProof?.locator??path[2])+'; versão '+s.versionId,path[0],nativeProof?.conditions??path[1])
   const acquisitionId='path-'+slug

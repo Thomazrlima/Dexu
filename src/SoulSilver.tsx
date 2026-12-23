@@ -18,6 +18,14 @@ function TypeBadge({ type }: { type: PokemonType }) {
   return <span className={`type-badge type-badge--${type}`}>{typeNames[type]}</span>
 }
 
+function BaseStats({dataset,variant}:{dataset:AuditDataset;variant:AuditDataset['variants'][number]}) {
+ const stats=variant.stats
+ if(!stats)return null
+ const labels=['PV','Ataque','Defesa','Atq. Esp.','Def. Esp.','Velocidade']
+ const evidence=dataset.evidence.find(item=>stats.evidenceIds.includes(item.id)&&item.reference.startsWith('https://'))
+ return <section className="base-stats" aria-label="Atributos base"><header><h3>Atributos base</h3><b>{stats.baseStats.reduce((sum,n)=>sum+n,0)} total</b></header><dl>{stats.baseStats.map((n,i)=><div key={i}><dt>{labels[i]}</dt><dd><span aria-hidden="true" className="stat-meter"><i style={{width:Math.min(100,n/255*100)+'%'}}/></span><b>{n}</b></dd></div>)}</dl><small>Valores base da variante nesta edição, não atributos calculados de batalha. {evidence&&<a href={evidence.reference} target="_blank" rel="noreferrer">Fonte auditada ↗</a>}</small></section>
+}
+
 function useAuditDataset() {
   const [result, setResult] = useState<{ dataset: AuditDataset | null; error: string | null }>({ dataset: null, error: null })
   const [attempt, setAttempt] = useState(0)
@@ -62,7 +70,7 @@ export function SoulSilverArea() {
   return <>
     <section className="game-landing" aria-labelledby="game-title">
       <div className="game-landing__hero" style={{'--game-bg':activeGame.background,'--game-accent':activeGame.accent} as React.CSSProperties}><div className="game-landing__copy"><span className="builder-context"><i aria-hidden="true"/> Geração {activeGame.generation} · {activeGame.name}</span><h1 id="game-title">{activeGame.name}</h1><p>Monte seu time para uma jornada em {activeGame.region}.</p><button type="button" className="game-feature__cta" onClick={startTeam} disabled={!dataset||creating}>Criar time <span aria-hidden="true">→</span></button></div><div className="game-landing__art"><span className="landing-decor"/><Sprite name={activeGame.name} id={activeGame.spriteId} animate/></div>
-      <dl className="game-landing__facts"><div><dt>Regiões</dt><dd>{activeGame.region}</dd></div><div><dt>Marco da campanha</dt><dd>{activeGame.id==="soulsilver"?"Antes do primeiro confronto com Red":activeGame.cutoff}</dd></div><div><dt>Catálogo verificado</dt><dd>{dataset?variantOptions(dataset).length:'—'} candidatos</dd></div></dl></div>
+      <dl className="game-landing__facts"><div><dt>Regiões</dt><dd>{activeGame.region}</dd></div><div><dt>Marco da campanha</dt><dd>{activeGame.id==="soulsilver"?"Antes do primeiro confronto com Red":activeGame.cutoff}</dd></div><div><dt>Catálogo verificado</dt><dd>{dataset?variantOptions(dataset).length:'—'} candidatos</dd></div>{generationNumber(activeGame.generation)>=7&&<div><dt>Exploração</dt><dd>{{ride:'Poké Ride','secret-techniques':'Técnicas Secretas','rotom-bike':'Rotom Bike',poketch:'Pokétch','ride-pokemon':'Pokémon de montaria','ride-paths':'Montaria e progressão','city-traversal':'Exploração urbana',hm:'HMs',none:'Sem HMs no moveset'}[gameRules(activeGame.id).fieldSystem]??'Sem HMs no moveset'}</dd></div>}</dl></div>
       {error&&<DataNotice error={error} retry={retry}/>}
       {!dataset&&!error&&<p role="status">Carregando catálogo auditado…</p>}
       {message&&<p role="alert">{message}</p>}
@@ -96,7 +104,7 @@ export function CampaignPokedexPage() {
       <div id="catalogo" className="collection-box"><header className="collection-toolbar"><label className="search-control"><Icon name="search"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nome ou número" aria-label="Buscar Pokémon no catálogo"/></label><FilterMenu label="Tipo" value={typeFilter} onChange={v=>setTypeFilter(v as PokemonType|'')} options={[{value:'',label:'Todos os tipos'},...availableTypes.map(type=>({value:type,label:typeNames[type],icon:<i className={'filter-dot type-badge--'+type}/> }))]}/></header>
       <div className="collection-grid" role="region" aria-label="Coleção de Pokémon">{options.map(({variant})=><button type="button" aria-pressed={selected?.variant.id===variant.id} key={variant.id} onClick={()=>{setSelectedId(variant.id);if(window.matchMedia("(max-width:760px)").matches)requestAnimationFrame(()=>document.getElementById("detalhe-pokemon")?.scrollIntoView({block:"start"}))}} aria-label={variant.name}><span className="dex-number">#{String(variant.speciesId).padStart(3,'0')}</span><Sprite name={variant.name} id={variant.pokemonId??variant.speciesId} lazy/><strong>{variant.name}</strong></button>)}</div>
       {options.length===0&&<p className="empty-result">Nenhum candidato encontrado.</p>}</div>
-      {selected&&<article id="detalhe-pokemon" className="collection-detail" aria-label={selected.variant.name}><div className="collection-detail__hero"><a className="collection-back" href="#catalogo">← Voltar à coleção</a><small>Nº {String(selected.variant.speciesId).padStart(3,'0')}</small><div className="catalog-portrait"><span/><Sprite name={selected.variant.name} id={selected.variant.pokemonId??selected.variant.speciesId} animate/></div><h2>{selected.variant.name}</h2><div className="type-tags">{selected.variant.types.map(type=><TypeBadge key={type} type={type}/>)}</div></div><div className="collection-detail__content">{['sun','moon'].includes(activeGame.id)&&<p className="sprite-source-note">{spriteLabel(activeGame)}</p>}<PokemonDescription id={selected.variant.speciesId} game={activeGame}/><h3>Obtenção</h3><AcquisitionSummary dataset={dataset} variantId={selected.variant.id}/>{gameRules(activeGame.id).hasAbilities&&<><h3>Habilidades disponíveis</h3>{abilityOptions(dataset,selected.variant.id).length?abilityOptions(dataset,selected.variant.id).map(({ability})=><p key={ability.id}>{ability.name}</p>):<p>Não verificadas neste catálogo.</p>}</>}</div></article>}
+      {selected&&<article id="detalhe-pokemon" className="collection-detail" aria-label={selected.variant.name}><div className="collection-detail__hero"><a className="collection-back" href="#catalogo">← Voltar à coleção</a><small>Nº {String(selected.variant.speciesId).padStart(3,'0')}</small><div className="catalog-portrait"><span/><Sprite name={selected.variant.name} id={selected.variant.pokemonId??selected.variant.speciesId} animate/></div><h2>{selected.variant.name}</h2><div className="type-tags">{selected.variant.types.map(type=><TypeBadge key={type} type={type}/>)}</div></div><div className="collection-detail__content">{['sun','moon'].includes(activeGame.id)&&<p className="sprite-source-note">{spriteLabel(activeGame)}</p>}<PokemonDescription id={selected.variant.speciesId} game={activeGame}/><BaseStats dataset={dataset} variant={selected.variant}/><h3>Obtenção</h3><AcquisitionSummary dataset={dataset} variantId={selected.variant.id}/>{gameRules(activeGame.id).hasAbilities&&<><h3>Habilidades disponíveis</h3>{abilityOptions(dataset,selected.variant.id).length?abilityOptions(dataset,selected.variant.id).map(({ability})=><p key={ability.id}>{ability.name}</p>):<p>Não verificadas neste catálogo.</p>}</>}</div></article>}
     </div>
   </section>
 }
@@ -138,7 +146,7 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 
 function Sprite({ name, id, label, lazy=false, animate=false }: { name: string; id?: number; label?: string; lazy?:boolean; animate?:boolean }) {
   const imageId = id===413 && name.includes('Sandy')?10004:id===413 && name.includes('Trash')?10005:id
-  return <span className="sprite-frame" data-game={activeGame.id}>
+  return <span className="sprite-frame" data-game={activeGame.id} title={spriteLabel(activeGame)}>
     <span className="sprite-fallback" aria-hidden="true">{name[0]?.toUpperCase()}</span>
     {id && <picture>{!lazy&&(generationNumber(activeGame.generation)<=6||animate)&&hasAnimatedSprite(activeGame,imageId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(activeGame,imageId!,true)}/>}<img key={imageId} src={spriteUrl(activeGame,imageId!)} alt={label ?? ''} loading={lazy?'lazy':'eager'} decoding="async" referrerPolicy="no-referrer" onError={(event) => { fallbackSprite(event.currentTarget) }} /></picture>}
   </span>
