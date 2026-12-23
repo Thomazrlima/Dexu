@@ -5,12 +5,12 @@ import {variantOptions,moveOptions} from '../src/domain/team'
 const eight=['sword','shield','brilliant-diamond','shining-pearl','legends-arceus'] as const
 test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',r=>r.abort())})
 test('Gen VIII native rules and exact stats, no EV yield or ability in PLA',()=>{
- expect(availableGameIds).toHaveLength(35);for(const id of eight){expect(availableGameIds).toContain(id);const d=datasetForGame(id)!;expect(d.variants.every(v=>v.stats?.baseStats.length===6&&v.stats.evidenceIds.length>0)).toBeTruthy()}
- expect(availableGameIds.every(id=>games[id].generation<=8)).toBeTruthy();expect(gameRules('legends-arceus').battleSystem).toBe('action-order');expect(gameRules('legends-arceus').hasAbilities).toBeFalsy();expect(datasetForGame('legends-arceus')!.variants.every(v=>!v.stats?.evYield)).toBeTruthy();expect(gameRules('brilliant-diamond').hasHMs).toBeFalsy()
+ expect(availableGameIds).toHaveLength(38);for(const id of eight){expect(availableGameIds).toContain(id);const d=datasetForGame(id)!;expect(d.variants.every(v=>v.stats?.baseStats.length===6&&v.stats.evidenceIds.length>0)).toBeTruthy()}
+ expect(availableGameIds.every(id=>games[id].generation<=9)).toBeTruthy();expect(gameRules('legends-arceus').battleSystem).toBe('action-order');expect(gameRules('legends-arceus').hasAbilities).toBeFalsy();expect(datasetForGame('legends-arceus')!.variants.every(v=>!v.stats?.evYield)).toBeTruthy();expect(gameRules('brilliant-diamond').hasHMs).toBeFalsy()
  const sword=datasetForGame('sword')!;expect(sword.learnset.some(r=>r.method==='tr'&&r.availableBeforeCutoff)).toBeTruthy()
 })
-test('905 global, version roster separate and searchable game selector on mobile',async({page})=>{
- await page.setViewportSize({width:393,height:852});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(905)
+test('1025 global, version roster separate and searchable game selector on mobile',async({page})=>{
+ await page.setViewportSize({width:393,height:852});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(1025)
  const choose=async(name:string)=>{await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('searchbox',{name:'Buscar jogo'}).fill(name);await page.getByRole('option',{name:new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' Geração VIII$')}).click()}
  await choose('Sword');await expect(page.locator('.collection-grid button')).toHaveCount(664);await expect(page.getByText(/DLC e transferências/)).toBeVisible();await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();await expect(page.locator('.collection-grid button')).toHaveCount(new Set(variantOptions(datasetForGame('sword')!).map(x=>x.variant.speciesId)).size)
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).uncheck();await choose('Brilliant Diamond');await expect(page.locator('.collection-grid button')).toHaveCount(493);await choose('Legends: Arceus');await expect(page.locator('.collection-grid button')).toHaveCount(242);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)

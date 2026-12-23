@@ -35,6 +35,9 @@ export const uiGames = [
   ['brilliant-diamond','Brilliant Diamond','VIII','Switch','Sinnoh','Liga Pokémon',483,'generation-viii/brilliant-diamond-shining-pearl/icons','#365779','#a9dce8'],
   ['shining-pearl','Shining Pearl','VIII','Switch','Sinnoh','Liga Pokémon',484,'generation-viii/brilliant-diamond-shining-pearl/icons','#765168','#e2b7df'],
   ['legends-arceus','Legends: Arceus','VIII','Switch','Hisui','Antes da conclusão da história',493,'generation-viii/legends-arceus/icons','#4e624c','#d7cda2'],
+  ['scarlet','Scarlet','IX','Switch','Paldea','Antes da conclusão da história',1007,'generation-ix/scarlet-violet/icons','#842d38','#e99c5c'],
+  ['violet','Violet','IX','Switch','Paldea','Antes da conclusão da história',1008,'generation-ix/scarlet-violet/icons','#443268','#b59be2'],
+  ['legends-za','Legends: Z-A','IX','Switch','Lumiose City','Antes da conclusão da história',10120,'generation-ix/legends-za/icons','#315950','#9ed08e'],
 ].map(([id,name,generation,platform,region,cutoff,spriteId,spriteFolder,background,accent])=>({
   id:String(id) as GameId,name:games[String(id) as GameId]?.name??String(name),generation:String(generation),platform:String(platform),region:String(region),cutoff:String(cutoff),spriteId:Number(spriteId),spriteFolder:String(spriteFolder),background:String(background),accent:String(accent)
 }))
@@ -50,7 +53,7 @@ export const activeGame = routeGame() ?? uiGames.find(game=>game.id==='soulsilve
 export const gamePath = (path='')=>'/'+activeGame.id+path
 const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/'
 const gifIds = new Set(['crystal','black','white','black-2','white-2','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee'])
-const webpIds = new Set(['sword','shield','brilliant-diamond','shining-pearl','legends-arceus'])
+const webpIds = new Set(['sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet','legends-za'])
 const animatedIds = new Set([...gifIds,...webpIds,'emerald','diamond','pearl','platinum','heartgold','soulsilver'])
 export const hasAnimatedSprite = (game:UiGame,id?:number)=>animatedIds.has(game.id)&&!((game.id==='ultra-sun'||game.id==='ultra-moon')&&(id===803||id===804))
 export const spriteLabel=(game:UiGame)=>game.id==='sun'||game.id==='moon'?'Ícone da Geração VII (modelo específico não verificado)':game.id==='ultra-sun'||game.id==='ultra-moon'?'GIF do grupo da edição; ícone Gen VII em movimento reduzido':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'Modelo e ícone do grupo Let’s Go':webpIds.has(game.id)?'Render derivado dos arquivos da edição; ícone nativo em movimento reduzido':undefined

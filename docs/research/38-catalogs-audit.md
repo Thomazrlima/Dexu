@@ -1,0 +1,19 @@
+# 38 edition-specific catalog audits
+
+This is the final data-quality cross-check over the sixteen historic versions and the twenty-two modern versions, using exact catalog-file SHA-256 hashes to detect accidental or unaudited revisions. The original 16-game source audit remains separately runnable. Modern source checks use frozen PokéAPI CSV revision `acf7a9d3a061c6865648e8dc6ce970ae664962fc` and original per-version/group asset inventory at `d7b009d97244ac1454f6ef44ed808ad5b9f8edab`.
+
+The modern audit checks source version/group/generation and exact form/species mapping, historical type list and ability slots, move compatibility row membership, historical move type and damage class, machine number/format and source proof, egg donor move and native parents (ORAS DexNav is a separate proof), tutor availability, hidden/alternate ability evidence, raw encounter row identifiers, and exact regional Dex lists. In ORAS Cosplay and LGPE partner gifts, the database's native encounter row uses the corresponding base species, with independently documented form identity. Sword/Shield native raw locator version IDs are also checked. For external ROM or guide evidence (e.g. BDSP, PLA, SV, ZA, selected ORAS rows), the locator is retained; this cross-check does not re-decode every external ROM slot. Earlier game-specific source audits document that work.
+
+The manifest's `eligibleRows` and `eligibleUniquePairs` count **snapshot proof-declared relations**, not runtime eligibility. The domain adapter may be stricter (e.g. when proof chains or method details are insufficient). No snapshot is automatically activated by this audit. It does not guarantee jointly legal teams or movesets, nor exhaustive campaign coverage; native candidate lists use version-specific cutoffs, and event, transfer, DLC and postgame content is separate or excluded.
+
+Regional Dex, available/display roster, National reference, and native campaign are separate scopes. In SV, Perrserker is a verified native candidate outside the 400 regional Dex IDs; campaign filtering must include it. PLA/ZA have separate mechanics; LGPE/PLA/ZA lack conventional ability/egg-move systems. Stat metadata is separately audited as six source-specific base values and EV yields, without claiming formula correctness from a snapshot alone. LGPE EV yield is intentionally zero; PLA and ZA use special mechanics. Independent personal-table byte checks confirmed Gen VI historical EV exceptions (Electrode, Delcatty, Beartic) and ZA-specific Meditite/Medicham attack values that differ from generic PokéAPI historical rows.
+
+Asset policy: Gen V original GIF; Gen VI original static group-model render; Sun/Moon GIFs are USUM cross-edition visual references, not verified original Sun/Moon assets. USUM has two variants without a confirmed GIF (Poipole and Naganadel), with static icons available. LGPE original group GIFs. VIII/IX use source-specific WebP model paths and static icons; avoid claiming animation without decoding, avoid cross-version fallback, respect reduced motion. Modern original-model asset presence is checked against audited inventories rather than bulk-copying binaries.
+
+## Reproduce
+
+`python scripts/audit-modern-catalogs.py --root . --csv <pinned CSV folder> --manifest docs/research/38-catalogs-audit.json`
+
+`node scripts/test-38-catalogs.mjs` (offline CI; run after all 38 game files, separate display rosters and sprite inventories have been integrated). Keep the existing legacy 16 source test and generation-specific domain/E2E tests. The portable integrity test checks exact snapshot fingerprints and source-proof structure; update the manifest only after rerunning the independent source audit on any intentional changes.
+
+Pokédex localized descriptions are validated separately; see `docs/data/modern-descriptions.md`. The 38-catalog audit does not reprocess or change the localized text.
