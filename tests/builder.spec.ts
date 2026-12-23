@@ -215,6 +215,9 @@ test('Catálogo expandido fecha sem deslocar a página nem perder foco do slot',
  await page.setViewportSize({width:1024,height:850})
  await start(page)
  const slot=page.getByRole('button',{name:'Selecionar slot vazio 1'})
+ // Before catalog validation the placeholder exists but is disabled. Measure the actual interactive layout.
+ await expect(slot).toBeEnabled()
+ await page.evaluate(()=>document.fonts.ready)
  await slot.scrollIntoViewIfNeeded()
  const before=await page.evaluate(()=>window.scrollY)
  await slot.click()
