@@ -2,6 +2,7 @@ import type {AuditDataset} from './domain/dataset'
 import {analyzeTeam,abilityOptions,moveOptions,type Team} from './domain/team'
 import {gameRules,games,campaignLabel} from './domain/games'
 import {uiGames,spriteUrl,generationNumber,type UiGame} from './ui-games'
+import logoUrl from '../assets/visuals/dexu-logo-cutout-to-dark.png'
 import './team-print.css'
 
 const typeNames:Record<string,string>={normal:'Normal',fighting:'Lutador',flying:'Voador',poison:'Venenoso',ground:'Terrestre',rock:'Pedra',bug:'Inseto',ghost:'Fantasma',steel:'Aço',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',psychic:'Psíquico',ice:'Gelo',dragon:'Dragão',dark:'Sombrio',fairy:'Fada'}
@@ -9,14 +10,14 @@ const typeNames:Record<string,string>={normal:'Normal',fighting:'Lutador',flying
 function PrintPortrait({game,id,name}:{game:UiGame;id?:number;name:string}){
  return <div className="pdf-portrait" data-icon={game.spriteFolder.endsWith('/icons')} data-pixel={generationNumber(game.generation)<=5}>
   <span className="pdf-portrait-fallback" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
-  {id&&<img src={spriteUrl(game,id)} alt={name} loading="eager" decoding="sync" referrerPolicy="no-referrer" onLoad={e=>{e.currentTarget.hidden=false}} onError={e=>{e.currentTarget.hidden=true}}/>}
+  {id&&<img src={spriteUrl(game,id)} alt={name} loading="eager" decoding="sync" hidden referrerPolicy="no-referrer" onLoad={e=>{e.currentTarget.hidden=false}} onError={e=>{e.currentTarget.hidden=true}}/>}
  </div>
 }
 export function TeamPrint({team,dataset}:{team:Team;dataset:AuditDataset}){
  const game=games[team.gameVersion],visual=uiGames.find(g=>g.id===team.gameVersion)!
  const analysis=analyzeTeam(team,dataset),rules=gameRules(game.id)
  return <article className="print-team dexu-trainer-sheet" aria-label="Ficha para PDF">
-  <header className="pdf-header"><div className="pdf-heading"><span className="pdf-brand">De<span>x</span>u <small>FICHA DE TREINADOR</small></span><h1>{team.name}</h1><p>{game.name} · {game.region} · Geração {game.generation}</p><p>{campaignLabel(game.id)}</p></div><div className="pdf-count"><b>{team.members.length}<small>/6</small></b><span>POKÉMON</span></div></header>
+  <header className="pdf-header"><div className="pdf-heading"><span className="pdf-brand"><img src={logoUrl} alt="Dexu" loading="eager" decoding="sync"/><small>FICHA DE TREINADOR</small></span><h1>{team.name}</h1><p>{game.name} · {game.region} · Geração {game.generation}</p><p>{campaignLabel(game.id)}</p></div><div className="pdf-count"><b>{team.members.length}<small>/6</small></b><span>POKÉMON</span></div></header>
   <h2>Formação <span>Equipe de campanha</span></h2>
   <div className="print-team-grid">{Array.from({length:6},(_,i)=>{const m=team.members[i];const variant=m&&dataset.variants.find(v=>v.id===m.variantId);return <section key={i} className={'pdf-member'+(!variant?' pdf-empty':'')}>
    <div className="pdf-member-identity">{variant&&m?<><PrintPortrait game={visual} id={variant.pokemonId??variant.speciesId} name={variant.name}/><div><div className="pdf-number">Nº {String(variant.speciesId).padStart(3,'0')} <span>· SLOT {String(i+1).padStart(2,'0')}</span></div><h3>{variant.name}</h3><div className="pdf-types">{variant.types.map(t=><span key={t} className={'type-badge type-badge--'+t}>{typeNames[t]??t}</span>)}</div></div></>:<><div className="pdf-portrait pdf-empty-portrait">+</div><div><div className="pdf-number">SLOT {String(i+1).padStart(2,'0')}</div><h3>Posição livre</h3><p>Sem Pokémon</p></div></>}</div>
