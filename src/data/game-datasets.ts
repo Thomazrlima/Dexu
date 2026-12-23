@@ -1,3 +1,11 @@
+import x from './pending/x.json' with {type:'json'}
+import y from './pending/y.json' with {type:'json'}
+import omegaRuby from './pending/omega-ruby.json' with {type:'json'}
+import alphaSapphire from './pending/alpha-sapphire.json' with {type:'json'}
+import black from './pending/black.json' with {type:'json'}
+import white from './pending/white.json' with {type:'json'}
+import black2 from './pending/black-2.json' with {type:'json'}
+import white2 from './pending/white-2.json' with {type:'json'}
 import diamond from './pending/diamond.json' with {type:'json'}
 import pearl from './pending/pearl.json' with {type:'json'}
 import platinum from './pending/platinum.json' with {type:'json'}
@@ -20,7 +28,7 @@ import { soulSilverDataset } from './soulsilver'
 /** Explicit allowlist. Never scan pending or compatibility-only snapshots at runtime.
  * Register new audited datasets here only after the game-specific review passes.
  */
-const registered:Partial<Record<GameId,()=>AuditDataset>>={diamond:()=>compactToAuditDataset(diamond,'diamond',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
+const registered:Partial<Record<GameId,()=>AuditDataset>>={x:()=>compactToAuditDataset(x,'x',{auditSnapshot:true,reviewedAt:'2026-12-23'}),y:()=>compactToAuditDataset(y,'y',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'omega-ruby':()=>compactToAuditDataset(omegaRuby,'omega-ruby',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'alpha-sapphire':()=>compactToAuditDataset(alphaSapphire,'alpha-sapphire',{auditSnapshot:true,reviewedAt:'2026-12-23'}),black:()=>compactToAuditDataset(black,'black',{auditSnapshot:true,reviewedAt:'2026-12-23'}),white:()=>compactToAuditDataset(white,'white',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'black-2':()=>compactToAuditDataset(black2,'black-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'white-2':()=>compactToAuditDataset(white2,'white-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),diamond:()=>compactToAuditDataset(diamond,'diamond',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 pearl:()=>compactToAuditDataset(pearl,'pearl',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 platinum:()=>compactToAuditDataset(platinum,'platinum',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 ruby:()=>compactToAuditDataset(ruby,'ruby',{auditSnapshot:true,reviewedAt:'2026-12-23'}),

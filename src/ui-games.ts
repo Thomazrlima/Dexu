@@ -16,21 +16,36 @@ export const uiGames = [
   ['platinum','Platinum','IV','DS','Sinnoh','Liga Pokémon',487,'generation-iv/platinum','#493f4d','#958088'],
   ['heartgold','HeartGold','IV','DS','Johto e Kanto','Antes de Red',250,'generation-iv/heartgold-soulsilver','#624a30','#b67c3c'],
   ['soulsilver','SoulSilver','IV','DS','Johto e Kanto','Antes de Red',249,'generation-iv/heartgold-soulsilver','#3d526a','#839cb4'],
+  ['black','Black','V','DS','Unova','Antes da conclusão da história',643,'generation-v/black-white','#242832','#bcbdc6'],
+  ['white','White','V','DS','Unova','Antes da conclusão da história',644,'generation-v/black-white','#555d64','#eeeeee'],
+  ['black-2','Black 2','V','DS','Unova','Liga Pokémon',10022,'generation-v/black-white','#293d55','#72c0df'],
+  ['white-2','White 2','V','DS','Unova','Liga Pokémon',10023,'generation-v/black-white','#584045','#eeb17b'],
+  ['x','X','VI','3DS','Kalos','Liga Pokémon',716,'generation-vi/x-y','#174867','#66c5d4'],
+  ['y','Y','VI','3DS','Kalos','Liga Pokémon',717,'generation-vi/x-y','#732c39','#dd6b65'],
+  ['omega-ruby','Omega Ruby','VI','3DS','Hoenn','Liga Pokémon',10078,'generation-vi/omega-ruby-alpha-sapphire','#7e3424','#f4a35a'],
+  ['alpha-sapphire','Alpha Sapphire','VI','3DS','Hoenn','Liga Pokémon',10077,'generation-vi/omega-ruby-alpha-sapphire','#245877','#62b9ec'],
 ].map(([id,name,generation,platform,region,cutoff,spriteId,spriteFolder,background,accent])=>({
   id:String(id) as GameId,name:String(name),generation:String(generation),platform:String(platform),region:String(region),cutoff:String(cutoff),spriteId:Number(spriteId),spriteFolder:String(spriteFolder),background:String(background),accent:String(accent)
 }))
 export type UiGame = typeof uiGames[number]
+export const generationLabels = ['I','II','III','IV','V','VI','VII','VIII','IX'] as const
+export const generationNumber=(roman:string)=>generationLabels.findIndex(label=>label===roman)+1
+export const orderedGenerations=(games:readonly UiGame[])=>[...new Set(games.map(game=>game.generation))].sort((a,b)=>generationNumber(a)-generationNumber(b))
+export const gameRouteSlug='[a-z0-9-]+'
+export const teamRoutePattern=new RegExp('^/'+gameRouteSlug+'/times/([a-f0-9-]+)$')
+export const pokedexRoutePattern=new RegExp('^/'+gameRouteSlug+'/pokedex$')
 export const routeGame = (path=window.location.pathname):UiGame|undefined => uiGames.find(game=>path.split('/')[1]===game.id)
 export const activeGame = routeGame() ?? uiGames.find(game=>game.id==='soulsilver')!
 export const gamePath = (path='')=>'/'+activeGame.id+path
 const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/'
-const animatedIds = new Set(['crystal','emerald','diamond','pearl','platinum','heartgold','soulsilver'])
+const gifIds = new Set(['crystal','black','white','black-2','white-2'])
+const animatedIds = new Set([...gifIds,'emerald','diamond','pearl','platinum','heartgold','soulsilver'])
 export const hasAnimatedSprite = (game:UiGame)=>animatedIds.has(game.id)
 export function spriteUrl(game:UiGame,id:number,animated=false){
   animated=animated&&hasAnimatedSprite(game)
-  if(id===game.spriteId)return '/sprites/versions/'+game.id+(animated?(game.id==='crystal'?'.gif':'.animated.png'):'.png')
+  if(id===game.spriteId)return '/sprites/versions/'+game.id+(animated?(gifIds.has(game.id)?'.gif':'.animated.png'):'.png')
   const folder=animated?(game.id==='crystal'?'generation-ii/crystal/animated':game.spriteFolder+'/animated'):game.spriteFolder
-  return spriteBase+folder+'/'+id+(animated&&game.id==='crystal'?'.gif':'.png')
+  return spriteBase+folder+'/'+id+(animated&&gifIds.has(game.id)?'.gif':'.png')
 }
 export function fallbackSprite(image:HTMLImageElement){
  const source=image.parentElement?.querySelector('source')

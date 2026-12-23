@@ -1,3 +1,4 @@
+import {generationLabels} from './ui-games'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 export interface FilterOption {value:string;label:string;icon?:ReactNode;detail?:string}
 export function FilterMenu({label,value,options,onChange}:{label:string;value:string;options:FilterOption[];onChange:(value:string)=>void}){
@@ -29,4 +30,4 @@ export function FilterMenu({label,value,options,onChange}:{label:string;value:st
  </div>
 }
 export function SearchIcon(){return <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>}
-export function GenerationTabs({value,onChange}:{value:string;onChange:(v:string)=>void}){return <div className="generation-segments" role="group" aria-label="Geração"><span>Geração</span>{['','1','2','3','4'].map((v,i)=><button key={v} type="button" aria-pressed={value===v} onClick={()=>onChange(v)} aria-label={v?'Geração '+v:'Todas as gerações'}>{['Todas','I','II','III','IV'][i]}</button>)}</div>}
+export function GenerationTabs({value,onChange,generations=[1,2,3,4]}:{value:string;onChange:(v:string)=>void;generations?:readonly number[]}){return <div className="generation-segments" role="group" aria-label="Geração"><span>Geração</span>{['',...generations.map(String)].map(v=><button key={v} type="button" aria-pressed={value===v} onClick={()=>onChange(v)} aria-label={v?'Geração '+v:'Todas as gerações'}>{v?generationLabels[Number(v)-1]:'Todas'}</button>)}</div>}

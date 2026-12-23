@@ -25,7 +25,7 @@ O Dexu ajuda você a:
 
 O resultado não é uma nota automática nem uma receita pronta. É uma visão honesta das possibilidades para você tomar decisões melhores.
 
-## Dezesseis jogos, o contexto de cada jornada
+## Vinte e quatro jogos, o contexto de cada jornada
 
 | Geração | Versões internacionais | Recorte da campanha |
 |---|---|---|
@@ -33,10 +33,12 @@ O resultado não é uma nota automática nem uma receita pronta. É uma visão h
 | II | Gold, Silver, Crystal | Antes do primeiro confronto com Red |
 | III | Ruby, Sapphire, Emerald, FireRed, LeafGreen | Antes do primeiro Campeão |
 | IV | Diamond, Pearl, Platinum, HeartGold, SoulSilver | Antes do primeiro Campeão ou de Red, conforme o jogo |
+| V | Black, White, Black 2, White 2 | Antes do desfecho da história (B/W) ou de Iris (B2/W2) |
+| VI | X, Y, Omega Ruby, Alpha Sapphire | Antes do primeiro Campeão |
 
-A Pokédex nacional reúne as **493 espécies das gerações I–IV** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém todas as espécies da Pokédex Nacional da edição; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica.
+A Pokédex nacional reúne as **721 espécies das gerações I–VI** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém todas as espécies da Pokédex Nacional da edição, sem confundir essa lista com a Pokédex regional ou a campanha; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica. As 24 edições disponíveis têm cobertura das linhas de descrição correspondentes à sua época. Em edições futuras, resumos ainda em preparação exibem a indicação de indisponibilidade, em vez de reutilizar texto de outro jogo.
 
-A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações dos sprites são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido.
+A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos.
 
 ## Seu time, do seu jeito
 
@@ -54,7 +56,7 @@ O Dexu acompanha o jeito como as pessoas realmente jogam: testando combinações
 
 ## Desenvolvimento
 
-`npm ci` instala as dependências. Use `npm run dev` para iniciar, `npm run typecheck` para conferir tipos, `npm run test:data` para auditar fontes e `npm test` para executar os testes do navegador. O CI valida dados, compila e testa automaticamente cada PR e a main.
+`npm ci` instala as dependências. Use `npm run dev` para iniciar, `npm run typecheck` para conferir tipos, `npm run test:data` para auditar fontes e `npm test` para executar os testes do navegador. O CI audita dependências e dados, compila e testa automaticamente cada PR e a main; os testes do navegador executam o build real em um servidor de teste restrito ao localhost.
 
 [Arquitetura multijogo e fontes de dados](docs/research/domain-multijogo.md) · [Interface e sprites originais](docs/research/ui-multijogo.md).
 

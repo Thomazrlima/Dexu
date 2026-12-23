@@ -7,7 +7,8 @@ export default defineConfig({
   testDir: './tests',
   use: { baseURL: 'http://127.0.0.1:4181', browserName: 'chromium', channel: executablePath || ci ? undefined : 'chrome', trace: ci ? 'retain-on-failure' : 'off', launchOptions: { executablePath: executablePath || undefined } },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4181',
+    command: env?.DEXU_PREBUILT === '1' ? 'node scripts/serve-test-build.mjs' : 'npm run build && node scripts/serve-test-build.mjs',
+    timeout: 120_000,
     url: 'http://127.0.0.1:4181',
     reuseExistingServer: false,
   },

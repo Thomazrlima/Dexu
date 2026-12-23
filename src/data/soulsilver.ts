@@ -1,6 +1,6 @@
 import type { AuditDataset, Evidence } from '../domain/dataset'
 import { extendCatalog } from './catalog'
-import { historicalTypeChart } from './type-chart'
+import { historicalTypeChartFor } from '../domain/historical-types'
 
 const checkedAt = '2026-09-26'
 const evidence = (
@@ -149,7 +149,7 @@ const sampleDataset = {
     { variantId: 'espeon', moveId: 'bite', status: 'eligible', learnsetIds: ['eevee-bite-espeon'], evidenceIds: ['eevee-moves', 'pre-bite', 'espeon'], conditions: 'Aprender no Eevee de Bill antes da evolução.' },
     { variantId: 'vulpix', moveId: 'ember', status: 'eligible', learnsetIds: ['vulpix-ember', 'vulpix-ember-reminder'], evidenceIds: ['vulpix-moves', 'reminder', 'route36'], conditions: 'Nível 1 ou Move Reminder em Blackthorn com Heart Scale.' },
   ],
-  typeChart: historicalTypeChart,
+  typeChart: historicalTypeChartFor(4),
 } satisfies AuditDataset
 
 export const soulSilverDataset = extendCatalog(sampleDataset)
