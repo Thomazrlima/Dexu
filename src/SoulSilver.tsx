@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { auditDataset, type AuditDataset, type PokemonType } from './domain/dataset'
 import { abilityOptions, analyzeTeam, changeTeam, createTeam, moveOptions, variantOptions, type Team, type TeamIntent } from './domain/team'
-import { getTeam, listTeams, saveTeam } from './storage/teams'
+import { getTeam, listTeams, saveTeam, TeamConflictError } from './storage/teams'
 
 const typeNames: Record<PokemonType, string> = {
   normal: 'Normal', fighting: 'Lutador', flying: 'Voador', poison: 'Venenoso', ground: 'Terrestre',
@@ -67,22 +67,28 @@ export function SoulSilverArea() {
   </>
 }
 
+function CatalogInfo({dataset}:{dataset:AuditDataset}){
+  return <details className="catalog-scope"><summary aria-label="Sobre o catálogo" title="Sobre o catálogo">i</summary><div><strong>Escopo do catálogo</strong><p>{dataset.manifest.sample}</p></div></details>
+}
+
 export function CampaignPokedexPage() {
   const {dataset,error,retry}=useAuditDataset()
   const [query,setQuery]=useState('')
+  const [typeFilter,setTypeFilter]=useState<PokemonType|''>('')
   const [selectedId,setSelectedId]=useState('')
   if(error)return <DataNotice error={error} retry={retry}/>
   if(!dataset)return <p role="status">Carregando Pokédex…</p>
   const candidates=variantOptions(dataset).sort((left,right)=>left.variant.speciesId-right.variant.speciesId)
-  const options=candidates.filter(({variant})=>variant.name.toLowerCase().includes(query.trim().toLowerCase())||String(variant.speciesId).padStart(3,'0').includes(query.replace(/^#/,'').trim()))
+  const availableTypes=Object.keys(typeNames).filter(type=>candidates.some(({variant})=>variant.types.includes(type as PokemonType))) as PokemonType[]
+  const options=candidates.filter(({variant})=>!typeFilter||variant.types.includes(typeFilter)).filter(({variant})=>variant.name.toLowerCase().includes(query.trim().toLowerCase())||String(variant.speciesId).padStart(3,'0').includes(query.replace(/^#/,'').trim()))
   const selected=options.find(({variant})=>variant.id===selectedId)??options[0]
   return <section className="campaign-pokedex" aria-labelledby="campaign-pokedex-title">
-    <div className="workspace__heading"><span className="builder-context">SoulSilver · Campanha</span><h1 id="campaign-pokedex-title">Pokédex da campanha</h1><p>{dataset.species.length} espécies elegíveis. {dataset.manifest.sample}</p></div>
+    <div className="catalog-title"><h1 id="campaign-pokedex-title">Pokédex</h1><div><span className="catalog-count" aria-live="polite">{options.length===candidates.length?`${candidates.length} opções`:`${options.length}/${candidates.length}`}</span><CatalogInfo dataset={dataset}/></div></div>
     <div className="collection-workspace">
-      <div id="catalogo" className="collection-box"><header className="collection-toolbar"><h2>Pokémon <small>{options.length}/{candidates.length}</small></h2><label className="search-control"><Icon name="search"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nome ou número" aria-label="Buscar Pokémon no catálogo"/></label></header>
-      <div className="collection-grid">{options.map(({variant})=><button type="button" aria-pressed={selected?.variant.id===variant.id} key={variant.id} onClick={()=>{setSelectedId(variant.id);if(window.matchMedia("(max-width:760px)").matches)requestAnimationFrame(()=>document.getElementById("detalhe-pokemon")?.scrollIntoView({block:"start"}))}} aria-label={variant.name}><span className="dex-number">#{String(variant.speciesId).padStart(3,'0')}</span><Sprite name={variant.name} id={variant.speciesId} lazy/><strong>{variant.name}</strong></button>)}</div>
+      <div id="catalogo" className="collection-box"><header className="collection-toolbar"><label className="search-control"><Icon name="search"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nome ou número" aria-label="Buscar Pokémon no catálogo"/></label><label className="catalog-type"><span>Tipo</span><select aria-label="Filtrar catálogo por tipo" value={typeFilter} onChange={event=>setTypeFilter(event.target.value as PokemonType|'')}><option value="">Todos</option>{availableTypes.map(type=><option key={type} value={type}>{typeNames[type]}</option>)}</select></label></header>
+      <div className="collection-grid" role="region" aria-label="Coleção de Pokémon">{options.map(({variant})=><button type="button" aria-pressed={selected?.variant.id===variant.id} key={variant.id} onClick={()=>{setSelectedId(variant.id);if(window.matchMedia("(max-width:760px)").matches)requestAnimationFrame(()=>document.getElementById("detalhe-pokemon")?.scrollIntoView({block:"start"}))}} aria-label={variant.name}><span className="dex-number">#{String(variant.speciesId).padStart(3,'0')}</span><Sprite name={variant.name} id={variant.speciesId} lazy/><strong>{variant.name}</strong></button>)}</div>
       {options.length===0&&<p className="empty-result">Nenhum candidato encontrado.</p>}</div>
-      {selected&&<article id="detalhe-pokemon" className="collection-detail" aria-label={selected.variant.name}><div className="collection-detail__hero"><small>#{String(selected.variant.speciesId).padStart(3,'0')}</small><Sprite name={selected.variant.name} id={selected.variant.speciesId}/><h2>{selected.variant.name}</h2><div className="type-tags">{selected.variant.types.map(type=><TypeBadge key={type} type={type}/>)}</div></div><div className="collection-detail__content"><a className="collection-back" href="#catalogo">← Voltar à coleção</a><h3>Obtenção</h3><AcquisitionSummary dataset={dataset} variantId={selected.variant.id}/><h3>Habilidades disponíveis</h3>{abilityOptions(dataset,selected.variant.id).map(({ability})=><p key={ability.id}>{ability.name}</p>)}</div></article>}
+      {selected&&<article id="detalhe-pokemon" className="collection-detail" aria-label={selected.variant.name}><div className="collection-detail__hero"><a className="collection-back" href="#catalogo">← Voltar à coleção</a><small>Nº {String(selected.variant.speciesId).padStart(3,'0')}</small><div className="catalog-portrait"><span/><Sprite name={selected.variant.name} id={selected.variant.speciesId}/></div><h2>{selected.variant.name}</h2><div className="type-tags">{selected.variant.types.map(type=><TypeBadge key={type} type={type}/>)}</div></div><div className="collection-detail__content"><h3>Obtenção</h3><AcquisitionSummary dataset={dataset} variantId={selected.variant.id}/><h3>Habilidades disponíveis</h3>{abilityOptions(dataset,selected.variant.id).length?abilityOptions(dataset,selected.variant.id).map(({ability})=><p key={ability.id}>{ability.name}</p>):<p>Não verificadas neste catálogo.</p>}</div></article>}
     </div>
   </section>
 }
@@ -159,18 +165,20 @@ function TeamStrip({ team, dataset, selectedSlot, onSelect }: { team: Team; data
 
 function Modal({ label, onClose, children, className = '' }: { label: string; onClose: () => void; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Capture before React commits/autofocus or native dialog focus can move the viewport.
+  const origin = useRef({left:window.scrollX,top:window.scrollY})
+  const previous = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null)
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const origin = {left:window.scrollX,top:window.scrollY}
     dialog.showModal()
+    dialog.querySelector<HTMLInputElement>('input[type=search]')?.focus({preventScroll:true})
     return () => {
       dialog.close()
-      if (previous?.isConnected) previous.focus({preventScroll:true})
+      if (previous.current?.isConnected) previous.current.focus({preventScroll:true})
       // Closing a long native dialog must not scroll its underlying team sheet.
-      window.scrollTo({...origin,behavior:'instant'})
-      requestAnimationFrame(() => window.scrollTo({...origin,behavior:'instant'}))
+      window.scrollTo({...origin.current,behavior:'instant'})
+      requestAnimationFrame(() => window.scrollTo({...origin.current,behavior:'instant'}))
     }
   }, [])
   return <dialog className={`dexu-dialog ${className}`} ref={ref} aria-label={label}
@@ -188,8 +196,8 @@ function PokedexDialog({ dataset, slot, onChoose, onClose }: { dataset: AuditDat
   const availableTypes=Object.keys(typeNames).filter(type=>options.some(({variant})=>variant.types.includes(type as PokemonType))) as PokemonType[]
   const filtered = options.filter(({variant})=>!typeFilter||variant.types.includes(typeFilter)).filter(({ variant }) => variant.name.toLowerCase().includes(query.trim().toLowerCase()) || String(variant.speciesId).padStart(3, '0').includes(query.replace(/^#/, '').trim()))
   return <Modal label="Escolha um Pokémon" onClose={onClose} className="pokedex-dialog">
-    <header className="dialog-heading"><div><span className="eyebrow">Pokédex da campanha · Slot {String(slot + 1).padStart(2, '0')}</span><h2>Escolha um Pokémon</h2><p>{options.length} candidatos elegíveis, em ordem de número nacional.</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar Pokédex"><Icon name="close" /></button></header>
-    <div className="picker-filters"><label className="search-control"><Icon name="search" /><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar nome ou número" aria-label="Buscar Pokémon" /></label><label className="picker-type"><span>Tipo</span><select value={typeFilter} onChange={event=>setTypeFilter(event.target.value as PokemonType|'')} aria-label="Filtrar por tipo"><option value="">Todos</option>{availableTypes.map(type=><option key={type} value={type}>{typeNames[type]}</option>)}</select></label></div>
+    <header className="dialog-heading pokemon-picker-heading"><h2>Pokédex</h2><span className="sr-only">Posição {slot+1}</span><div className="pokemon-picker-tools"><span className="catalog-count" aria-live="polite">{filtered.length}/{options.length}</span><CatalogInfo dataset={dataset}/><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar Pokédex"><Icon name="close" /></button></div></header>
+    <div className="picker-filters"><label className="search-control"><Icon name="search" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar nome ou número" aria-label="Buscar Pokémon" /></label><label className="picker-type"><span>Tipo</span><select value={typeFilter} onChange={event=>setTypeFilter(event.target.value as PokemonType|'')} aria-label="Filtrar por tipo"><option value="">Todos</option>{availableTypes.map(type=><option key={type} value={type}>{typeNames[type]}</option>)}</select></label></div>
     <div className="pokedex-dialog__grid collection-picker">{filtered.map(({ variant }) => <button type="button" key={variant.id} onClick={() => onChoose(variant.id)} aria-label={`Escolher #${String(variant.speciesId).padStart(3, '0')} ${variant.name}`}>
       <span className="pokedex-card__number">#{String(variant.speciesId).padStart(3, '0')}</span><Sprite name={variant.name} id={variant.speciesId} lazy/><strong>{variant.name}</strong><span className="type-tags">{variant.types.map((type) => <TypeBadge key={type} type={type} />)}</span>
     </button>)}</div>
@@ -234,7 +242,7 @@ function MoveSlots({ member, dataset, onEdit }: { member: Team['members'][number
     <p className="moveset__note">Somente golpes com acesso comprovado. Métodos que ainda precisam de revisão não aparecem nas opções.</p>
     {openSlot !== null && <Modal label={`Escolher golpe ${openSlot + 1}`} className="move-picker" onClose={() => setOpenSlot(null)}>
       <header className="dialog-heading"><div><span className="eyebrow">{pokemonName} · Golpe {openSlot+1}</span><h2>Escolher golpe</h2><p>{options.length} opções do catálogo atual</p></div><button type="button" className="icon-button" onClick={() => setOpenSlot(null)} aria-label="Fechar seletor de golpes"><Icon name="close" /></button></header>
-      <div className="move-filterbar"><label className="search-control"><Icon name="search" /><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar golpe" aria-label="Buscar golpe" /></label><div className="move-filters"><label><span>Tipo</span><select aria-label="Filtrar golpe por tipo" value={typeFilter} onChange={e=>setTypeFilter(e.target.value as PokemonType|'')}><option value="">Todos</option>{availableTypes.map(type=><option value={type} key={type}>{typeNames[type]}</option>)}</select></label><label><span>Categoria</span><select aria-label="Filtrar golpe por categoria" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value as typeof categoryFilter)}><option value="">Todas</option><option value="physical">Físico</option><option value="special">Especial</option><option value="status">Status</option></select></label><label><span>Ordenar</span><select aria-label="Ordenar golpes" value={order} onChange={e=>setOrder(e.target.value as typeof order)}><option value="name">Nome A–Z</option><option value="evidence">Auditados</option></select></label></div></div>
+      <div className="move-filterbar"><label className="search-control"><Icon name="search" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar golpe" aria-label="Buscar golpe" /></label><div className="move-filters"><label><span>Tipo</span><select aria-label="Filtrar golpe por tipo" value={typeFilter} onChange={e=>setTypeFilter(e.target.value as PokemonType|'')}><option value="">Todos</option>{availableTypes.map(type=><option value={type} key={type}>{typeNames[type]}</option>)}</select></label><label><span>Categoria</span><select aria-label="Filtrar golpe por categoria" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value as typeof categoryFilter)}><option value="">Todas</option><option value="physical">Físico</option><option value="special">Especial</option><option value="status">Status</option></select></label><label><span>Ordenar</span><select aria-label="Ordenar golpes" value={order} onChange={e=>setOrder(e.target.value as typeof order)}><option value="name">Nome A–Z</option><option value="evidence">Auditados</option></select></label></div></div>
       <div className="move-picker-table"><div className="move-picker-table__head" aria-hidden="true"><span>Golpe</span><span>Tipo</span><span>Categoria</span><span>Pot. / Prec. / PP</span><span>Obtenção</span><span/></div>
       <div className="move-picker__results">{filtered.map(({ move, relations, decision }) => {
         const selected=move.id===slots[openSlot]
@@ -260,7 +268,7 @@ function MemberCard({ member, index, dataset, onEdit, onChange, onRemove }: { me
   const siblings = variantOptions(dataset).filter(({ variant: item }) => item.speciesId === variant?.speciesId)
   const chooseAbility = (abilityId: string | null) => onEdit({ type: 'choose-ability', memberId: member.id, abilityId })
   return <article className="member-card" aria-label={`Editar ${analysis.variantName}, slot ${index + 1}`}>
-    <div className="member-portrait"><span className="portrait-number">Nº {String(variant?.speciesId??0).padStart(3,'0')}</span><div className="member-portrait__stage"><span className="portrait-orbit"/><Sprite name={analysis.variantName} id={variant?.speciesId}/></div><h3>{analysis.variantName}<small>{String(index+1).padStart(2,'0')}</small></h3><div className="portrait-types">{variant?.types.map(type=><TypeBadge type={type} key={type}/>)}</div><div className="portrait-tools"><button type="button" onClick={onChange} aria-label={`Trocar ${analysis.variantName}`}><Icon name="swap"/>Trocar</button><button type="button" onClick={onRemove} aria-label={`Remover ${analysis.variantName}`}><Icon name="trash"/>Remover</button></div></div><div className="member-data">
+    <div className="member-portrait"><a className="mobile-return" href="#formacao" onClick={event=>{event.preventDefault();const el=document.getElementById('formacao');el?.focus({preventScroll:true});el?.scrollIntoView({block:'start',behavior:'instant'})}}>← Voltar à formação</a><span className="portrait-number">Nº {String(variant?.speciesId??0).padStart(3,'0')}</span><div className="member-portrait__stage"><span className="portrait-orbit"/><Sprite name={analysis.variantName} id={variant?.speciesId}/></div><h3>{analysis.variantName}<small>{String(index+1).padStart(2,'0')}</small></h3><div className="portrait-types">{variant?.types.map(type=><TypeBadge type={type} key={type}/>)}</div><div className="portrait-tools"><button type="button" onClick={onChange} aria-label={`Trocar ${analysis.variantName}`}><Icon name="swap"/>Trocar</button><button type="button" onClick={onRemove} aria-label={`Remover ${analysis.variantName}`}><Icon name="trash"/>Remover</button></div></div><div className="member-data">
     {!analysis.variantValid && <p role="alert" className="validation-note">Variante inválida após revalidação: {analysis.variantReason}</p>}
     {siblings.length > 1 && <section className="variant-editor"><h4>Variante</h4><div className="ability-choices" role="group" aria-label="Variante">{siblings.map(({ variant: option }) => <button type="button" key={option.id} aria-pressed={member.variantId === option.id} onClick={() => onEdit({type: 'change-variant', memberId: member.id, variantId: option.id})}>{option.name}</button>)}</div></section>}
     <section className="ability-editor" aria-labelledby={`ability-${member.id}`}>
@@ -362,55 +370,130 @@ export function TeamBuilderPage({ id }: { id: string }) {
   const [removeMemberId,setRemoveMemberId]=useState<string|null>(null)
   const teamRef = useRef<Team | null>(null)
   const savedRevision = useRef(0)
-  const pending = useRef(Promise.resolve())
+  const pending = useRef<Promise<void>>(Promise.resolve())
   const changeNumber = useRef(0)
-  useEffect(() => { getTeam(id).then((loaded) => { if (loaded) { teamRef.current = loaded; savedRevision.current = loaded.revision; setTeam(loaded); setNameDraft(loaded.name) } else setStorageError('Time não encontrado neste navegador.') }).catch((cause: unknown) => setStorageError(cause instanceof Error ? cause.message : 'Falha ao abrir Time.')) }, [id])
+  const dirty = useRef(false)
+  const conflictRef = useRef(false)
+  const navigationPending = useRef(false)
+  const renameDraftRef = useRef(false)
+  const [conflict,setConflict]=useState(false)
+  const [navigationError,setNavigationError]=useState('')
+  const [recovering,setRecovering]=useState(false)
+  const [navigating,setNavigating]=useState(false)
+  function installSaved(loaded: Team) {
+    teamRef.current=loaded;savedRevision.current=loaded.revision;dirty.current=false;conflictRef.current=false;renameDraftRef.current=false
+    setTeam(loaded);setNameDraft(loaded.name);setIsRenaming(false);setSelectedSlot(slot=>Math.min(slot,loaded.members.length));setStorageError('');setConflict(false);setNavigationError('')
+  }
+  useEffect(() => { let active=true;getTeam(id).then((loaded) => { if(!active)return;if (loaded) installSaved(loaded);else setStorageError('Time não encontrado neste navegador.') }).catch((cause: unknown) => {if(active)setStorageError(cause instanceof Error ? cause.message : 'Falha ao abrir Time.')});return()=>{active=false} }, [id])
+  useEffect(()=>{renameDraftRef.current=Boolean(isRenaming&&nameDraft.trim()!==teamRef.current?.name)},[nameDraft,isRenaming])
+  useEffect(()=>{
+    function beforeUnload(event:BeforeUnloadEvent) {
+      if(dirty.current||renameDraftRef.current){event.preventDefault();event.returnValue=''}
+    }
+    async function followLink(url:string) {
+      if(navigationPending.current)return
+      if(renameDraftRef.current){setNavigationError('Salve ou cancele a edição do nome antes de sair.');return}
+      navigationPending.current=true;setNavigating(true)
+      // Always observe the latest queued write, even if another edit was queued while waiting.
+      let queue:Promise<void>
+      do {queue=pending.current;await queue} while(queue!==pending.current)
+      if(dirty.current||renameDraftRef.current){navigationPending.current=false;setNavigating(false);setNavigationError('Há alterações locais não salvas. Resolva a gravação ou salve uma cópia antes de sair.');return}
+      window.location.assign(url)
+    }
+    function intercept(event:MouseEvent) {
+      const anchor=(event.target as Element|null)?.closest('a[href]') as HTMLAnchorElement|null
+      if(!anchor||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||anchor.target==='_blank'||anchor.hasAttribute('download'))return
+      const url=new URL(anchor.href,window.location.href)
+      if(url.origin!==window.location.origin||url.pathname===window.location.pathname&&url.search===window.location.search)return
+      if(!dirty.current&&!renameDraftRef.current&&!navigationPending.current)return
+      event.preventDefault();void followLink(url.href)
+    }
+    window.addEventListener('beforeunload',beforeUnload);document.addEventListener('click',intercept,true)
+    return()=>{window.removeEventListener('beforeunload',beforeUnload);document.removeEventListener('click',intercept,true)}
+  },[])
+  function queueSave(next:Team){
+    dirty.current=true
+    const currentChange=++changeNumber.current
+    if(conflictRef.current){setSaveStatus('Não salvo');return}
+    setStorageError('');setNavigationError('');setSaveStatus('Salvando…')
+    pending.current=pending.current.catch(()=>undefined).then(async()=>{
+      if(conflictRef.current)return
+      try{
+        const saved=await saveTeam({...next,revision:savedRevision.current})
+        savedRevision.current=saved.revision
+        if(changeNumber.current===currentChange){dirty.current=false;teamRef.current=saved;setTeam(saved);setSaveStatus('Salvo neste navegador');setStorageError('');setNavigationError('')}
+      }catch(cause:unknown){
+        if(cause instanceof TeamConflictError){conflictRef.current=true;setConflict(true);setSaveStatus('Não salvo');setStorageError(cause.message)}
+        else if(changeNumber.current===currentChange){setSaveStatus('Não salvo');setStorageError(cause instanceof Error?cause.message:'Falha ao salvar.')}
+      }
+    })
+  }
   function edit(intent: TeamIntent) {
-    if (!dataset || !teamRef.current) return
+    if (!dataset || !teamRef.current || recovering || navigationPending.current) return false
     try {
       const next = changeTeam(teamRef.current, dataset, intent)
       teamRef.current = next
       setTeam(next)
       if (intent.type === 'add-member') setSelectedSlot(next.members.length - 1)
       if (intent.type === 'remove-member') setSelectedSlot((slot) => Math.min(slot, next.members.length))
-      setStorageError('')
-      setSaveStatus('Salvando…')
-      const currentChange = ++changeNumber.current
-      pending.current = pending.current.catch(() => undefined).then(async () => {
-        const saved = await saveTeam({ ...next, revision: savedRevision.current })
-        savedRevision.current = saved.revision
-        if (changeNumber.current === currentChange) { teamRef.current = saved; setTeam(saved); setSaveStatus('Salvo neste navegador') }
-      }).catch((cause: unknown) => {
-        if (changeNumber.current === currentChange) { setSaveStatus('Não salvo'); setStorageError(cause instanceof Error ? cause.message : 'Falha ao salvar.') }
-      })
-    } catch (cause) { setStorageError(cause instanceof Error ? cause.message : 'Escolha inválida.') }
+      queueSave(next);return true
+    } catch (cause) { setStorageError(cause instanceof Error ? cause.message : 'Escolha inválida.');return false }
+  }
+  async function recover(reload:boolean){
+    if(recovering||!teamRef.current)return
+    if(!reload&&renameDraftRef.current){setNavigationError('Salve ou cancele a edição do nome antes de criar uma cópia.');return}
+    setRecovering(true)
+    await pending.current
+    try{
+      if(reload){
+        const latest=await getTeam(id);if(!latest)throw new Error('O time original não está mais disponível.')
+        installSaved(latest);setSaveStatus('Versão salva recarregada')
+      }else{
+        // Fork local work into a new ID; do not touch the original record.
+        const original=teamRef.current
+        const now=new Date().toISOString()
+        const copy=await saveTeam({...original,id:crypto.randomUUID(),name:original.name.slice(0,51)+' (cópia)',createdAt:now,updatedAt:now,revision:0})
+        dirty.current=false;renameDraftRef.current=false;window.location.assign(`/soulsilver/times/${copy.id}`)
+      }
+    }catch(cause){setStorageError(cause instanceof Error?cause.message:'Falha na recuperação.')}
+    finally{setRecovering(false)}
+  }
+  function toSection(section:string,mobileOnly=false){
+    if(mobileOnly&&!window.matchMedia('(max-width:800px)').matches)return
+    // Native dialog cleanup restores the previous focus/scroll first.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const target=document.getElementById(section)
+      target?.focus({preventScroll:true})
+      target?.scrollIntoView({block:'start',behavior:'instant'})
+    }))
   }
   if (storageError && !team) return <p role="alert">{storageError} <a href="/soulsilver/times">Voltar aos Times salvos</a></p>
   if (!team) return <p role="status">Abrindo Time…</p>
   function commitName() {
-    if (nameDraft.trim() && nameDraft.trim() !== teamRef.current?.name) edit({ type: 'rename', name: nameDraft })
+    if (nameDraft.trim() && nameDraft.trim() !== teamRef.current?.name) { if(!edit({ type: 'rename', name: nameDraft }))return }
     else setNameDraft(teamRef.current?.name ?? '')
-    setIsRenaming(false)
+    renameDraftRef.current=false;setNavigationError('');setIsRenaming(false)
   }
   const selected = team.members[selectedSlot]
   return <div className="workspace builder-workspace">
     <div className="builder-heading">
       <div>
-        {isRenaming ? <form className="team-name-form" onSubmit={(event) => { event.preventDefault(); commitName() }} onKeyDown={(event) => { if (event.key === 'Escape') {event.preventDefault(); setNameDraft(team.name); setIsRenaming(false)} }}>
-          <input autoFocus aria-label="Nome do time" maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)}/><button type="submit" className="icon-button" aria-label="Salvar nome"><Icon name="check" /></button><button type="button" className="icon-button" aria-label="Cancelar edição do nome" onClick={() => {setNameDraft(team.name);setIsRenaming(false)}}><Icon name="close" /></button>
+        {isRenaming ? <form className="team-name-form" onSubmit={(event) => { event.preventDefault(); commitName() }} onKeyDown={(event) => { if (event.key === 'Escape') {event.preventDefault(); setNameDraft(team.name);renameDraftRef.current=false;setNavigationError('');setIsRenaming(false)} }}>
+          <input autoFocus aria-label="Nome do time" maxLength={60} value={nameDraft} onChange={(event) => {setNameDraft(event.target.value);renameDraftRef.current=event.target.value.trim()!==teamRef.current?.name}}/><button type="submit" className="icon-button" aria-label="Salvar nome"><Icon name="check" /></button><button type="button" className="icon-button" aria-label="Cancelar edição do nome" onClick={() => {setNameDraft(team.name);renameDraftRef.current=false;setNavigationError('');setIsRenaming(false)}}><Icon name="close" /></button>
         </form> : <div className="team-name-line"><h1>{team.name}</h1><button type="button" className="icon-button" aria-label="Editar nome do time" disabled={!dataset} onClick={() => {setNameDraft(team.name); setIsRenaming(true)}}><Icon name="edit"/></button></div>}
 
       </div>
-      <div className="builder-status"><span role="status" aria-live="polite">{saveStatus || 'Pronto para editar'}</span></div>
+      <div className="builder-status"><span role="status" aria-live="polite" data-save-state={conflict||saveStatus==='Não salvo'?'error':navigating||saveStatus==='Salvando…'?'pending':'saved'}>{navigating?'Salvando antes de sair…':saveStatus || 'Pronto para editar'}</span></div>
     </div>
     {datasetError && <DataNotice error={datasetError} retry={retry}/>}
-    {storageError && <p role="alert" className="validation-note">{storageError} <button type="button" onClick={() => {if (teamRef.current) edit({type:'rename',name:teamRef.current.name})}}>Tentar salvar novamente</button></p>}
-    <div className="builder-sheet"><div id="formacao"><TeamStrip team={team} dataset={dataset} selectedSlot={selectedSlot} onSelect={(slot) => {setSelectedSlot(slot); if (!team.members[slot]) setPokemonPickerOpen(true)}}/></div>
-    {dataset && pokemonPickerOpen && <PokedexDialog dataset={dataset} slot={selectedSlot} onClose={() => setPokemonPickerOpen(false)} onChoose={(variantId) => {const member = team.members[selectedSlot];edit(member ? {type:'change-variant',memberId:member.id,variantId} : {type:'add-member',variantId});setPokemonPickerOpen(false)}}/>}
+    {navigationError&&<p role="alert" className="navigation-note">{navigationError}</p>}
+    {storageError && <div role="alert" className="save-recovery"><div><strong>{conflict?'Conflito de edição':'Gravação ou edição pendente'}</strong><p>{storageError}</p>{conflict&&<p>Escolha como continuar. A versão salva em outra aba não será sobrescrita.</p>}</div><div className="save-recovery__actions">{conflict?<><button type="button" disabled={recovering} onClick={()=>void recover(true)}>Descartar edição local e recarregar</button><button type="button" disabled={recovering} onClick={()=>void recover(false)}>Salvar como cópia</button></>:<><button type="button" disabled={recovering} onClick={()=>{if(dirty.current&&teamRef.current)queueSave(teamRef.current);else setStorageError('')}}>{dirty.current?'Tentar salvar novamente':'Dispensar aviso'}</button>{dirty.current&&<button type="button" disabled={recovering} onClick={()=>void recover(false)}>Salvar como cópia</button>}</>}</div></div>}
+    <div className="builder-sheet"><div id="formacao" tabIndex={-1}><TeamStrip team={team} dataset={dataset} selectedSlot={selectedSlot} onSelect={(slot) => {setSelectedSlot(slot); if (!team.members[slot]) setPokemonPickerOpen(true);else toSection('ficha',true)}}/></div>
+    {dataset && pokemonPickerOpen && <PokedexDialog dataset={dataset} slot={selectedSlot} onClose={() => setPokemonPickerOpen(false)} onChoose={(variantId) => {const member = team.members[selectedSlot];if(edit(member ? {type:'change-variant',memberId:member.id,variantId} : {type:'add-member',variantId})){setPokemonPickerOpen(false);toSection('ficha',true)}}}/>}
     {dataset ? <>
-      <div id="ficha">{selected ? <MemberCard key={selected.id} member={selected} index={selectedSlot} dataset={dataset} onEdit={edit} onChange={()=>setPokemonPickerOpen(true)} onRemove={()=>setRemoveMemberId(selected.id)}/> : <div className="builder-empty"><span className="team-slot__empty-icon"><Icon name="plus" size={24}/></span><div><h2>{team.members.length ? "Adicionar próximo membro" : "Monte seu primeiro membro"}</h2><p>{team.members.length ? "Escolha um Pokémon para preencher o slot livre." : "Comece pelo slot livre. Os golpes, habilidade e cobertura vão aparecer aqui."}</p></div><button className="action-button" type="button" onClick={() => {setSelectedSlot(team.members.length);setPokemonPickerOpen(true)}}>Adicionar Pokémon</button></div>}</div>
+      <div id="ficha" tabIndex={-1} aria-label="Ficha do Pokémon">{selected ? <MemberCard key={selected.id} member={selected} index={selectedSlot} dataset={dataset} onEdit={edit} onChange={()=>setPokemonPickerOpen(true)} onRemove={()=>setRemoveMemberId(selected.id)}/> : <div className="builder-empty"><span className="team-slot__empty-icon"><Icon name="plus" size={24}/></span><div><h2>{team.members.length ? "Adicionar próximo membro" : "Monte seu primeiro membro"}</h2><p>{team.members.length ? "Escolha um Pokémon para preencher o slot livre." : "Comece pelo slot livre. Os golpes, habilidade e cobertura vão aparecer aqui."}</p></div><button className="action-button" type="button" onClick={() => {setSelectedSlot(team.members.length);setPokemonPickerOpen(true)}}>Adicionar Pokémon</button></div>}</div>
     </> : <div className="empty-state"><p>Novas escolhas indisponíveis enquanto o dataset não for validado.</p><ul>{team.members.map((member,index) => <li key={member.id}>Posição {index + 1}: variante {member.variantId}; habilidade {member.abilityId ?? 'não escolhida'}; golpes {member.moveIds.join(', ') || 'nenhum'}.</li>)}</ul></div>}</div>
-    {dataset && <><nav className="builder-next" aria-label="Atalhos do editor"><span><b>Próximo:</b> veja os tipos que seu time cobre.</span><div><a href="#campo" className="builder-field-link">HMs</a><a className="builder-coverage-link" href="#cobertura">Cobertura do time <span aria-hidden="true">→</span></a></div></nav><div id="cobertura"><AnalysisPanel team={team} dataset={dataset}/></div><div id="campo"><FieldCapabilities team={team} dataset={dataset}/></div></>}
+    {dataset && <><nav className="builder-next" aria-label="Atalhos do editor"><span><b>Próximo:</b> veja os tipos que seu time cobre.</span><div><a href="#campo" className="builder-field-link" onClick={event=>{event.preventDefault();toSection('campo')}}>HMs</a><a className="builder-coverage-link" href="#cobertura" onClick={event=>{event.preventDefault();toSection('cobertura')}}>Cobertura do time <span aria-hidden="true">→</span></a></div></nav><div id="cobertura" tabIndex={-1}><div className="section-return"><a href="#formacao" onClick={event=>{event.preventDefault();toSection('formacao')}}>← Voltar à formação</a></div><AnalysisPanel team={team} dataset={dataset}/></div><div id="campo" tabIndex={-1}><div className="section-return"><a href="#formacao" onClick={event=>{event.preventDefault();toSection('formacao')}}>← Voltar à formação</a></div><FieldCapabilities team={team} dataset={dataset}/></div></>}
     {removeMemberId && <Modal label="Remover Pokémon" className="remove-dialog" onClose={()=>setRemoveMemberId(null)}><header className="dialog-heading"><div><h2>Remover {dataset?.variants.find(item=>item.id===team.members.find(member=>member.id===removeMemberId)?.variantId)?.name ?? 'Pokémon'}?</h2><p>A posição será liberada, e as escolhas deste membro serão removidas.</p></div><button className="icon-button" onClick={()=>setRemoveMemberId(null)} aria-label="Fechar confirmação"><Icon name="close"/></button></header><div className="confirm-actions"><button type="button" onClick={()=>setRemoveMemberId(null)}>Cancelar</button><button type="button" onClick={()=>{edit({type:'remove-member',memberId:removeMemberId});setRemoveMemberId(null)}}>Confirmar remoção</button></div></Modal>}
   </div>
 }

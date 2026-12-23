@@ -13,7 +13,10 @@ if (favicon) favicon.href = iconUrl
 document.title = window.location.pathname.startsWith('/soulsilver') ? 'SoulSilver | Dexu' : 'Jogos | Dexu'
 
 const isBuilder = /^\/soulsilver\/times\/[a-f0-9-]+$/.test(window.location.pathname)
-if (isBuilder) document.documentElement.classList.add('team-builder-page')
+const isCatalog = window.location.pathname === '/soulsilver/pokedex'
+const editorialShell = isBuilder || isCatalog
+if (editorialShell) document.documentElement.classList.add('team-builder-page')
+if (isCatalog) document.documentElement.classList.add('catalogue-page')
 
 const upcomingGames = ['HeartGold', 'Emerald', 'Platinum'] as const
 
@@ -21,7 +24,7 @@ type Theme = 'light' | 'dark'
 
 function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   const isDark = theme === 'dark'
-  return <button className='theme-toggle' type='button' onClick={onToggle} aria-label={isDark?'Modo claro':'Modo escuro'} title={isDark?'Modo claro':'Modo escuro'}>{isBuilder?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">{isDark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></>:<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>}</svg>:isDark?'Modo claro':'Modo escuro'}</button>
+  return <button className='theme-toggle' type='button' onClick={onToggle} aria-label={isDark?'Modo claro':'Modo escuro'} title={isDark?'Modo claro':'Modo escuro'}>{editorialShell?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">{isDark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></>:<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>}</svg>:isDark?'Modo claro':'Modo escuro'}</button>
 }
 
 function NavIcon({href}:{href:string}) {
@@ -29,14 +32,14 @@ function NavIcon({href}:{href:string}) {
 }
 
 function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
-  const logoUrl = isBuilder || theme === 'dark' ? darkLogoUrl : lightLogoUrl
+  const logoUrl = editorialShell || theme === 'dark' ? darkLogoUrl : lightLogoUrl
   const path = window.location.pathname
   const links = [{href:'/',text:'Jogos'},{href:'/soulsilver',text:'SoulSilver'},{href:'/soulsilver/times',text:'Meus times'},{href:'/soulsilver/pokedex',text:'Pokédex'}]
   const active = (href:string) => href === '/soulsilver/times' ? path.startsWith(href) : href === path
   return <header className="site-header">
     <a className="brand" href="/" aria-label="Dexu — Jogos"><img className="brand__logo" src={logoUrl} alt="Dexu. Monte, explore, conecte."/></a>
-    <nav className="primary-nav" aria-label="Navegação principal">{links.map(link=><a href={link.href} key={link.href} aria-current={active(link.href)?'page':undefined}>{isBuilder && <NavIcon href={link.href}/>}<span>{link.text}</span></a>)}</nav>
-    <div className="header-tools">{!isBuilder && <span className="header-context">Protótipo privado</span>}<ThemeToggle theme={theme} onToggle={onToggleTheme}/></div>
+    <nav className="primary-nav" aria-label="Navegação principal">{links.map(link=><a href={link.href} key={link.href} aria-current={active(link.href)?'page':undefined}>{editorialShell && <NavIcon href={link.href}/>}<span>{link.text}</span></a>)}</nav>
+    <div className="header-tools">{!editorialShell && <span className="header-context">Protótipo privado</span>}<ThemeToggle theme={theme} onToggle={onToggleTheme}/></div>
   </header>
 }
 
