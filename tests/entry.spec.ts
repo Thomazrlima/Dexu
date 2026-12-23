@@ -125,6 +125,7 @@ test('home busca todos os jogos, volta à geração selecionada e mantém títul
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
  await page.getByRole('button',{name:'Geração 9',exact:true}).click()
  await page.getByRole('link',{name:'Entrar em Scarlet',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Scarlet',exact:true})).toBeVisible()
  await page.goBack()
  await expect(page.getByRole('button',{name:'Geração 9',exact:true})).toHaveAttribute('aria-pressed','true')
  await expect(page.locator('.home-feature')).toContainText('Scarlet')
