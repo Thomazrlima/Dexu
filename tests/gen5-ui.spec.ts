@@ -5,8 +5,8 @@ import {games} from '../src/domain/games'
 const unova=['black','white','black-2','white-2'] as const
 test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 test('Unova v1/v2 todos registrados, dados distintos, sem ativar jogos seguintes',()=>{
- expect(availableGameIds).toHaveLength(24);for(const id of unova)expect(availableGameIds).toContain(id)
- expect(availableGameIds.every(id=>games[id].generation<=6)).toBeTruthy()
+ expect(availableGameIds).toHaveLength(30);for(const id of unova)expect(availableGameIds).toContain(id)
+ expect(availableGameIds.every(id=>games[id].generation<=7)).toBeTruthy()
  expect(datasetForGame('black')!.versionDex?.speciesIds).toHaveLength(156)
  expect(datasetForGame('white')!.versionDex?.speciesIds).toHaveLength(156)
  expect(datasetForGame('black-2')!.versionDex?.speciesIds).toHaveLength(301)
@@ -14,7 +14,7 @@ test('Unova v1/v2 todos registrados, dados distintos, sem ativar jogos seguintes
 })
 test('Gen V mobile: Pokédex Nacional, filtro versão, campanha e tipos sem Fada',async({page})=>{
  await page.setViewportSize({width:375,height:812});await page.goto('/pokedex')
- await expect(page.locator('.collection-grid button')).toHaveCount(721)
+ await expect(page.locator('.collection-grid button')).toHaveCount(809)
  await page.getByRole('button',{name:'Geração 5',exact:true}).click();await expect(page.locator('.collection-grid button')).toHaveCount(156)
  await page.getByRole('button',{name:'Todas as gerações'}).click()
  await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Black 2 Geração V',exact:true}).click()

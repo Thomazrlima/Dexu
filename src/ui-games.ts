@@ -1,4 +1,4 @@
-import {type GameId} from './domain/games'
+import {games,type GameId} from './domain/games'
 export const uiGames = [
   ['red','Red','I','GB','Kanto','Liga Pokémon',6,'generation-i/red-blue/transparent','#6b3f40','#ab615b'],
   ['blue','Blue','I','GB','Kanto','Liga Pokémon',9,'generation-i/red-blue/transparent','#355778','#6996bd'],
@@ -24,8 +24,14 @@ export const uiGames = [
   ['y','Y','VI','3DS','Kalos','Liga Pokémon',717,'generation-vi/x-y','#732c39','#dd6b65'],
   ['omega-ruby','Omega Ruby','VI','3DS','Hoenn','Liga Pokémon',10078,'generation-vi/omega-ruby-alpha-sapphire','#7e3424','#f4a35a'],
   ['alpha-sapphire','Alpha Sapphire','VI','3DS','Hoenn','Liga Pokémon',10077,'generation-vi/omega-ruby-alpha-sapphire','#245877','#62b9ec'],
+  ['sun','Sun','VII','3DS','Alola','Liga Pokémon',791,'generation-vii/icons','#854027','#f3a75f'],
+  ['moon','Moon','VII','3DS','Alola','Liga Pokémon',792,'generation-vii/icons','#42365c','#aaa1db'],
+  ['ultra-sun','Ultra Sun','VII','3DS','Alola','Liga Pokémon',10155,'generation-vii/icons','#7d4528','#f5be56'],
+  ['ultra-moon','Ultra Moon','VII','3DS','Alola','Liga Pokémon',10156,'generation-vii/icons','#343753','#9696d6'],
+  ['lets-go-pikachu','Let’s Go, Pikachu!','VII','Switch','Kanto','Liga Pokémon',10158,'generation-vii/lets-go-pikachu-lets-go-eevee/icons','#75601d','#e7c44f'],
+  ['lets-go-eevee','Let’s Go, Eevee!','VII','Switch','Kanto','Liga Pokémon',10159,'generation-vii/lets-go-pikachu-lets-go-eevee/icons','#6c4b37','#d8b38c'],
 ].map(([id,name,generation,platform,region,cutoff,spriteId,spriteFolder,background,accent])=>({
-  id:String(id) as GameId,name:String(name),generation:String(generation),platform:String(platform),region:String(region),cutoff:String(cutoff),spriteId:Number(spriteId),spriteFolder:String(spriteFolder),background:String(background),accent:String(accent)
+  id:String(id) as GameId,name:games[String(id) as GameId]?.name??String(name),generation:String(generation),platform:String(platform),region:String(region),cutoff:String(cutoff),spriteId:Number(spriteId),spriteFolder:String(spriteFolder),background:String(background),accent:String(accent)
 }))
 export type UiGame = typeof uiGames[number]
 export const generationLabels = ['I','II','III','IV','V','VI','VII','VIII','IX'] as const
@@ -38,13 +44,15 @@ export const routeGame = (path=window.location.pathname):UiGame|undefined => uiG
 export const activeGame = routeGame() ?? uiGames.find(game=>game.id==='soulsilver')!
 export const gamePath = (path='')=>'/'+activeGame.id+path
 const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/'
-const gifIds = new Set(['crystal','black','white','black-2','white-2'])
+const gifIds = new Set(['crystal','black','white','black-2','white-2','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee'])
 const animatedIds = new Set([...gifIds,'emerald','diamond','pearl','platinum','heartgold','soulsilver'])
-export const hasAnimatedSprite = (game:UiGame)=>animatedIds.has(game.id)
+export const hasAnimatedSprite = (game:UiGame,id?:number)=>animatedIds.has(game.id)&&!((game.id==='ultra-sun'||game.id==='ultra-moon')&&(id===803||id===804))
+export const spriteLabel=(game:UiGame)=>game.id==='sun'||game.id==='moon'?'Ícone da Geração VII (modelo específico não verificado)':game.id==='ultra-sun'||game.id==='ultra-moon'?'GIF do grupo da edição; ícone Gen VII em movimento reduzido':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'Modelo e ícone do grupo Let’s Go':undefined
 export function spriteUrl(game:UiGame,id:number,animated=false){
-  animated=animated&&hasAnimatedSprite(game)
-  if(id===game.spriteId)return '/sprites/versions/'+game.id+(animated?(gifIds.has(game.id)?'.gif':'.animated.png'):'.png')
-  const folder=animated?(game.id==='crystal'?'generation-ii/crystal/animated':game.spriteFolder+'/animated'):game.spriteFolder
+  animated=animated&&hasAnimatedSprite(game,id)
+  if(id===game.spriteId&&(!animated||generationNumber(game.generation)<=6))return '/sprites/versions/'+game.id+(animated?(gifIds.has(game.id)?'.gif':'.animated.png'):'.png')
+  const gen7Model=game.id==='ultra-sun'||game.id==='ultra-moon'?'generation-vii/ultra-sun-ultra-moon':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'generation-vii/lets-go-pikachu-lets-go-eevee':null
+  const folder=animated?(gen7Model??(game.id==='crystal'?'generation-ii/crystal/animated':game.spriteFolder+'/animated')):game.spriteFolder
   return spriteBase+folder+'/'+id+(animated&&gifIds.has(game.id)?'.gif':'.png')
 }
 export function fallbackSprite(image:HTMLImageElement){

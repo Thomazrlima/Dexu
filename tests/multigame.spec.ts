@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test'
 import {availableGameIds} from '../src/data/game-datasets'
-import {games,gameRules} from '../src/domain/games'
+import {games,gameRules,campaignLabel} from '../src/domain/games'
 import {variantOptions,moveOptions,abilityOptions} from '../src/domain/team'
 import {datasetForGame} from '../src/data/game-datasets'
 // Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
@@ -12,6 +12,8 @@ for(const id of availableGameIds){
   await page.getByRole('button',{name:'Criar time'}).click()
   await expect(page).toHaveURL(new RegExp('/'+id+'/times/[a-f0-9-]+$'))
   const teamURL=page.url()
+  await expect(page.locator('.team-strip__footer')).toContainText(games[id].region,{timeout:15000})
+  await expect(page.locator('.team-strip__footer')).toContainText(campaignLabel(id))
   await page.getByRole('button',{name:'Selecionar slot vazio 1'}).click()
   const dialog=page.getByRole('dialog',{name:'Escolha um Pokémon'})
   await expect(dialog).toBeVisible()
@@ -58,6 +60,7 @@ test('sprites dos jogos animados são originais e respeitam movimento reduzido',
  await page.goto('/')
  for(const id of ['soulsilver','heartgold','diamond','pearl','platinum','emerald','crystal','black','white','black-2','white-2']){
   const selector=id==='soulsilver'?'.hero-lugia img':'.game-'+id+' img'
+  await page.locator(selector).scrollIntoViewIfNeeded()
   await expect.poll(()=>page.locator(selector).evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/(animated\.png|(?:crystal|black|white|black-2|white-2)\.gif)$/)
  }
  await page.emulateMedia({reducedMotion:'reduce'})

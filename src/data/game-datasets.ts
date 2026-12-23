@@ -1,3 +1,9 @@
+import sun from './pending/sun.json' with {type:'json'}
+import moon from './pending/moon.json' with {type:'json'}
+import ultraSun from './pending/ultra-sun.json' with {type:'json'}
+import ultraMoon from './pending/ultra-moon.json' with {type:'json'}
+import letsGoPikachu from './pending/lets-go-pikachu.json' with {type:'json'}
+import letsGoEevee from './pending/lets-go-eevee.json' with {type:'json'}
 import x from './pending/x.json' with {type:'json'}
 import y from './pending/y.json' with {type:'json'}
 import omegaRuby from './pending/omega-ruby.json' with {type:'json'}
@@ -28,7 +34,7 @@ import { soulSilverDataset } from './soulsilver'
 /** Explicit allowlist. Never scan pending or compatibility-only snapshots at runtime.
  * Register new audited datasets here only after the game-specific review passes.
  */
-const registered:Partial<Record<GameId,()=>AuditDataset>>={x:()=>compactToAuditDataset(x,'x',{auditSnapshot:true,reviewedAt:'2026-12-23'}),y:()=>compactToAuditDataset(y,'y',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'omega-ruby':()=>compactToAuditDataset(omegaRuby,'omega-ruby',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'alpha-sapphire':()=>compactToAuditDataset(alphaSapphire,'alpha-sapphire',{auditSnapshot:true,reviewedAt:'2026-12-23'}),black:()=>compactToAuditDataset(black,'black',{auditSnapshot:true,reviewedAt:'2026-12-23'}),white:()=>compactToAuditDataset(white,'white',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'black-2':()=>compactToAuditDataset(black2,'black-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'white-2':()=>compactToAuditDataset(white2,'white-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),diamond:()=>compactToAuditDataset(diamond,'diamond',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
+const registered:Partial<Record<GameId,()=>AuditDataset>>={'sun':()=>compactToAuditDataset(sun,'sun',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'moon':()=>compactToAuditDataset(moon,'moon',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'ultra-sun':()=>compactToAuditDataset(ultraSun,'ultra-sun',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'ultra-moon':()=>compactToAuditDataset(ultraMoon,'ultra-moon',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'lets-go-pikachu':()=>compactToAuditDataset(letsGoPikachu,'lets-go-pikachu',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'lets-go-eevee':()=>compactToAuditDataset(letsGoEevee,'lets-go-eevee',{auditSnapshot:true,reviewedAt:'2026-12-23'}),x:()=>compactToAuditDataset(x,'x',{auditSnapshot:true,reviewedAt:'2026-12-23'}),y:()=>compactToAuditDataset(y,'y',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'omega-ruby':()=>compactToAuditDataset(omegaRuby,'omega-ruby',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'alpha-sapphire':()=>compactToAuditDataset(alphaSapphire,'alpha-sapphire',{auditSnapshot:true,reviewedAt:'2026-12-23'}),black:()=>compactToAuditDataset(black,'black',{auditSnapshot:true,reviewedAt:'2026-12-23'}),white:()=>compactToAuditDataset(white,'white',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'black-2':()=>compactToAuditDataset(black2,'black-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),'white-2':()=>compactToAuditDataset(white2,'white-2',{auditSnapshot:true,reviewedAt:'2026-12-23'}),diamond:()=>compactToAuditDataset(diamond,'diamond',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 pearl:()=>compactToAuditDataset(pearl,'pearl',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 platinum:()=>compactToAuditDataset(platinum,'platinum',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
 ruby:()=>compactToAuditDataset(ruby,'ruby',{auditSnapshot:true,reviewedAt:'2026-12-23'}),
