@@ -106,9 +106,19 @@ assert.equal(Object.keys(sprites.games.crystal.shinyAnimated).length,222)
 assert.ok(Object.values(sprites.games.crystal.shinyAnimated).every(sha))
 console.log('Sprites: 1.444 variantes com 2.888 PNGs front e shiny validados, 444 GIFs Crystal e variantes femininas disponíveis; Ho-Oh/Lugia distintos em GBC.')
 
-for (const game of ['gold','silver','heartgold','soulsilver']) {
+for (const game of ['gold','silver']) {
   assert.equal(sprites.games[game].animationPolicy.mode,'static-original')
   assert.equal(sprites.games[game].animatedTemplate,undefined)
 }
 assert.equal(sprites.games.crystal.animationPolicy.mode,'original-crystal-gif')
 for (const data of Object.values(sprites.games))assert.equal(data.animationPolicy.reducedMotion,'static-original')
+
+for(const game of ['heartgold','soulsilver']) {
+ const v=sprites.games[game]; assert.equal(v.animationPolicy.mode,'original-hgss-apng');
+ assert.equal(Object.keys(v.animated).length,Object.keys(v.front).length);
+ assert.equal(Object.keys(v.shinyAnimated).length,Object.keys(v.shiny).length);
+ assert.equal(Object.keys(v.femaleAnimated).length,Object.keys(v.female).length);
+ assert.equal(Object.keys(v.shinyFemaleAnimated).length,Object.keys(v.shinyFemale).length);
+ assert.equal(v.animatedTemplate,'generation-iv/heartgold-soulsilver/animated/{id}.png');
+}
+assert.equal(sprites.hgssAnimatedVerification.samples['249'].frames,51);
