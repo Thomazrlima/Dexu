@@ -77,7 +77,7 @@ export function CampaignPokedexPage() {
   const options=candidates.filter(({variant})=>variant.name.toLowerCase().includes(query.trim().toLowerCase())||String(variant.speciesId).padStart(3,'0').includes(query.replace(/^#/,'').trim()))
   const selected=options.find(({variant})=>variant.id===selectedId)??options[0]
   return <section className="campaign-pokedex" aria-labelledby="campaign-pokedex-title">
-    <div className="workspace__heading"><span className="builder-context">SoulSilver · Campanha</span><h1 id="campaign-pokedex-title">Pokédex da campanha</h1><p>{candidates.length} Pokémon elegíveis. {dataset.manifest.sample}</p></div>
+    <div className="workspace__heading"><span className="builder-context">SoulSilver · Campanha</span><h1 id="campaign-pokedex-title">Pokédex da campanha</h1><p>{dataset.species.length} espécies elegíveis. {dataset.manifest.sample}</p></div>
     <div className="collection-workspace">
       <div id="catalogo" className="collection-box"><header className="collection-toolbar"><h2>Pokémon <small>{options.length}/{candidates.length}</small></h2><label className="search-control"><Icon name="search"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nome ou número" aria-label="Buscar Pokémon no catálogo"/></label></header>
       <div className="collection-grid">{options.map(({variant})=><button type="button" aria-pressed={selected?.variant.id===variant.id} key={variant.id} onClick={()=>{setSelectedId(variant.id);if(window.matchMedia("(max-width:760px)").matches)requestAnimationFrame(()=>document.getElementById("detalhe-pokemon")?.scrollIntoView({block:"start"}))}} aria-label={variant.name}><span className="dex-number">#{String(variant.speciesId).padStart(3,'0')}</span><Sprite name={variant.name} id={variant.speciesId} lazy/><strong>{variant.name}</strong></button>)}</div>
@@ -123,9 +123,10 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 }
 
 function Sprite({ name, id, label, lazy=false }: { name: string; id?: number; label?: string; lazy?:boolean }) {
+  const imageId = id===413 && name.includes('Sandy')?10004:id===413 && name.includes('Trash')?10005:id
   return <span className="sprite-frame">
     <span className="sprite-fallback" aria-hidden="true">{name[0]?.toUpperCase()}</span>
-    {id && <img key={id} src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`} alt={label ?? ''} loading={lazy?'lazy':'eager'} decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true }} />}
+    {id && <img key={imageId} src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${imageId}.png`} alt={label ?? ''} loading={lazy?'lazy':'eager'} decoding="async" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true }} />}
   </span>
 }
 
@@ -162,10 +163,14 @@ function Modal({ label, onClose, children, className = '' }: { label: string; on
     const dialog = ref.current
     if (!dialog) return
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const origin = {left:window.scrollX,top:window.scrollY}
     dialog.showModal()
     return () => {
       dialog.close()
-      if (previous?.isConnected) previous.focus()
+      if (previous?.isConnected) previous.focus({preventScroll:true})
+      // Closing a long native dialog must not scroll its underlying team sheet.
+      window.scrollTo({...origin,behavior:'instant'})
+      requestAnimationFrame(() => window.scrollTo({...origin,behavior:'instant'}))
     }
   }, [])
   return <dialog className={`dexu-dialog ${className}`} ref={ref} aria-label={label}
@@ -226,7 +231,7 @@ function MoveSlots({ member, dataset, onEdit }: { member: Team['members'][number
         {moveId && <button type="button" className="move-slot__remove" aria-label={`Remover golpe ${option?.move.name ?? moveId}`} title="Remover golpe" onClick={() => onEdit({ type: 'toggle-move', memberId: member.id, moveId })}><Icon name="close" size={16}/></button>}
       </div>
     })}</div>
-    <p className="moveset__note">A lista é parcial. Golpes sem evidência individual são identificados como protótipo.</p>
+    <p className="moveset__note">Somente golpes com acesso comprovado. Métodos que ainda precisam de revisão não aparecem nas opções.</p>
     {openSlot !== null && <Modal label={`Escolher golpe ${openSlot + 1}`} className="move-picker" onClose={() => setOpenSlot(null)}>
       <header className="dialog-heading"><div><span className="eyebrow">{pokemonName} · Golpe {openSlot+1}</span><h2>Escolher golpe</h2><p>{options.length} opções do catálogo atual</p></div><button type="button" className="icon-button" onClick={() => setOpenSlot(null)} aria-label="Fechar seletor de golpes"><Icon name="close" /></button></header>
       <div className="move-filterbar"><label className="search-control"><Icon name="search" /><input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar golpe" aria-label="Buscar golpe" /></label><div className="move-filters"><label><span>Tipo</span><select aria-label="Filtrar golpe por tipo" value={typeFilter} onChange={e=>setTypeFilter(e.target.value as PokemonType|'')}><option value="">Todos</option>{availableTypes.map(type=><option value={type} key={type}>{typeNames[type]}</option>)}</select></label><label><span>Categoria</span><select aria-label="Filtrar golpe por categoria" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value as typeof categoryFilter)}><option value="">Todas</option><option value="physical">Físico</option><option value="special">Especial</option><option value="status">Status</option></select></label><label><span>Ordenar</span><select aria-label="Ordenar golpes" value={order} onChange={e=>setOrder(e.target.value as typeof order)}><option value="name">Nome A–Z</option><option value="evidence">Auditados</option></select></label></div></div>

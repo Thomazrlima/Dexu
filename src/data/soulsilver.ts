@@ -1,4 +1,5 @@
 import type { AuditDataset, Evidence } from '../domain/dataset'
+import { extendCatalog } from './catalog'
 import { historicalTypeChart } from './type-chart'
 
 const checkedAt = '2026-09-26'
@@ -7,7 +8,7 @@ const evidence = (
   conclusion: string, conditions: string,
 ): Evidence => ({ id, origin, reference, locator, checkedAt, conclusion, conditions })
 
-export const soulSilverDataset = {
+const sampleDataset = {
   manifest: {
     datasetVersion: 'soulsilver-sample-2026.09.26-1',
     schemaVersion: 1,
@@ -150,3 +151,5 @@ export const soulSilverDataset = {
   ],
   typeChart: historicalTypeChart,
 } satisfies AuditDataset
+
+export const soulSilverDataset = extendCatalog(sampleDataset)

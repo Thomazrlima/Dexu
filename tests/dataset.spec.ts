@@ -49,3 +49,18 @@ test('learnset sem acesso até Red não pode integrar uma decisão de golpe eleg
 
   expect(() => auditDataset(mixedProof)).toThrow(/acesso|learnset|Red/i)
 })
+
+test('catálogo de campanha inclui centenas de Pokémon, sem liberar origem externa', () => {
+  const data = auditDataset(soulSilverDataset)
+  const eligible = new Set(data.variantDecisions.filter(d=>d.status==='eligible').map(d=>d.variantId))
+  expect(eligible.size).toBeGreaterThan(380)
+  for(const id of ['cyndaquil','typhlosion','totodile','feraligatr','pikachu','charizard','lugia','mewtwo','beldum','shedinja']) {
+    if(id==='charizard') expect(eligible.has(id)).toBe(false)
+    else expect(eligible.has(id)).toBe(true)
+  }
+  for(const id of ['growlithe','groudon','rayquaza','arceus','leafeon','glaceon','magnezone']) expect(eligible.has(id)).toBe(false)
+  expect(data.abilityDecisions.filter(d=>d.variantId==='vulpix').map(d=>d.abilityId)).toEqual(['flash-fire'])
+  expect(data.variants.find(v=>v.id==='clefairy')?.types).toEqual(['normal'])
+  expect(data.variants.some(v=>v.types.includes('fairy' as never))).toBe(false)
+  expect(data.moveDecisions.filter(d=>d.status==='eligible').every(d=>d.learnsetIds.length>0&&d.evidenceIds.length>0)).toBe(true)
+})
