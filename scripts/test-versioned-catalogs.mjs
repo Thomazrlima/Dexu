@@ -105,3 +105,10 @@ assert.equal(Object.keys(sprites.games.crystal.animated).length,222)
 assert.equal(Object.keys(sprites.games.crystal.shinyAnimated).length,222)
 assert.ok(Object.values(sprites.games.crystal.shinyAnimated).every(sha))
 console.log('Sprites: 1.444 variantes com 2.888 PNGs front e shiny validados, 444 GIFs Crystal e variantes femininas disponíveis; Ho-Oh/Lugia distintos em GBC.')
+
+for (const game of ['gold','silver','heartgold','soulsilver']) {
+  assert.equal(sprites.games[game].animationPolicy.mode,'static-original')
+  assert.equal(sprites.games[game].animatedTemplate,undefined)
+}
+assert.equal(sprites.games.crystal.animationPolicy.mode,'original-crystal-gif')
+for (const data of Object.values(sprites.games))assert.equal(data.animationPolicy.reducedMotion,'static-original')
