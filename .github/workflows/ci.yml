@@ -33,6 +33,8 @@ jobs:
           package-manager-cache: false
       - name: Instalar dependências do lockfile
         run: npm ci
+      - name: Auditar dependências de alto impacto
+        run: npm audit --audit-level=high
       - name: Conferir tipos TypeScript
         run: npm run typecheck
       - name: Auditar proveniência dos catálogos
