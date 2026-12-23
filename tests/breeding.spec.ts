@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test'
 import dataJson from '../public/datasets/breeding.json' with {type:'json'}
-import {compatible,eggGroups,eggMovesFor,inheritedEggMoves,ivInheritanceCount,ivTargetProbability,supportsBreeding,type BreedingData,type Parent} from '../src/domain/breeding'
+import {compatible,eggGroups,eggMovesFor,inheritedEggMoves,ivInheritanceCount,ivTargetProbability,natureHint,supportsBreeding,type BreedingData,type Parent} from '../src/domain/breeding'
 const data=dataJson as unknown as BreedingData
 const p=(id:number,sex:Parent['sex'],values:(number|null)[]=Array(6).fill(null)):Parent=>({id,sex,values,item:'none',moves:[]})
 test('breed availability and exact historical egg groups',()=>{
@@ -31,7 +31,10 @@ test('version-specific egg moves only and parent transmission rule',()=>{
  expect(inheritedEggMoves(data,'scarlet',172,{...p(25,'female'),moves:[modern[0]]},p(25,'male'))).toEqual([modern[0]])
 })
 test('exact IV model for modern generation only',()=>{
- expect(ivInheritanceCount('soulsilver',true)).toBeNull()
+ expect(ivInheritanceCount('soulsilver',true)).toBe(3)
+ expect(ivInheritanceCount('platinum',false)).toBeNull()
+ expect(ivInheritanceCount('black',false)).toBe(3)
+ expect(natureHint('scarlet',{...p(25,'female'),item:'everstone',nature:'Adamant'},p(132,'unknown'))).toContain('Adamant')
  expect(ivInheritanceCount('scarlet',true)).toBe(5)
  expect(ivInheritanceCount('scarlet',false)).toBe(3)
  const perfect=Array(6).fill(31)
