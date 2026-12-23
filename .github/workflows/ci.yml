@@ -1,0 +1,51 @@
+name: Dexu CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dexu-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, catálogo, build e testes
+    runs-on: ubuntu-24.04 # Playwright 1.55 supports Ubuntu 24.04, not 26.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Node.js 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Instalar dependências do lockfile
+        run: npm ci
+      - name: Conferir tipos TypeScript
+        run: npm run typecheck
+      - name: Validar catálogo e compilar
+        run: npm run build
+      - name: Instalar navegador Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Executar todos os testes
+        run: npm test -- --workers=1
+      - name: Artefatos de diagnóstico em falhas
+        if: failure() && !cancelled()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dexu-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
