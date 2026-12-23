@@ -123,6 +123,10 @@ test('Troca de slot atualiza editor e não exibe formulário duplicado',async({p
 test('Mobile: ações acessíveis, scroll temático e troca entre temas',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await start(page);await add(page,1,'Chikorita');await add(page,2,'Vulpix')
+  const slots=page.locator('.team-strip__slots .team-slot')
+  const rows=await slots.evaluateAll(items=>items.map(item=>Math.round(item.getBoundingClientRect().top)))
+  expect(new Set(rows).size).toBe(2)
+  await expect.poll(()=>page.locator('.team-slot strong').first().evaluate(el=>el.clientHeight)).toBeGreaterThan(10)
   await page.getByRole('button',{name:'Trocar Vulpix',exact:true}).click()
   await page.getByRole('dialog',{name:'Escolha um Pokémon'}).getByRole('button',{name:'Escolher #194 Wooper'}).click()
   await expect(page.getByRole('button',{name:'Editar Wooper, posição 2'})).toBeVisible()

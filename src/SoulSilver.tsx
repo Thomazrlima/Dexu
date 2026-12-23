@@ -37,58 +37,66 @@ function DataNotice({ error, retry }: { error: string; retry: () => void }) {
   </div>
 }
 
-export function SoulSilverArea() {
-  const { dataset, error, retry } = useAuditDataset()
-  const [creating, setCreating] = useState(false)
-  const [message, setMessage] = useState('')
+function useCreateTeam(dataset: AuditDataset | null) {
+  const [creating,setCreating]=useState(false)
+  const [message,setMessage]=useState('')
   async function startTeam() {
-    if (!dataset || creating) return
+    if(!dataset || creating) return
     setCreating(true)
-    try {
-      const saved = await saveTeam(createTeam('Meu time', dataset))
-      window.location.href = `/soulsilver/times/${saved.id}`
-    } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : 'Não foi possível criar o Time.')
-      setCreating(false)
-    }
+    try {const saved=await saveTeam(createTeam('Meu time',dataset));window.location.href=`/soulsilver/times/${saved.id}`}
+    catch(cause){setMessage(cause instanceof Error?cause.message:'Não foi possível criar o Time.');setCreating(false)}
   }
+  return {creating,message,startTeam}
+}
+export function SoulSilverArea() {
+  const {dataset,error,retry}=useAuditDataset()
+  const {creating,message,startTeam}=useCreateTeam(dataset)
   return <>
-    <section className="area-hero" aria-labelledby="game-title">
-      <div className="area-hero__copy"><span className="area-hero__eyebrow">Pokémon</span><h1 id="game-title">SoulSilver</h1><p>Planeje com provas da campanha, de Johto a Kanto.</p></div>
-      <dl className="area-hero__facts"><div><dt>Regiões</dt><dd>Johto e Kanto</dd></div><div><dt>Marco da campanha</dt><dd>Antes do primeiro confronto com Red</dd></div></dl>
-    </section>
-    {error && <DataNotice error={error} retry={retry} />}
-    {!dataset && !error && <p role="status">Carregando amostra auditada…</p>}
-    <section className="area-actions" aria-labelledby="actions-title">
-      <div className="section-heading"><h2 id="actions-title">Escolha seu próximo passo</h2><p>Times e escolhas ficam neste navegador.</p></div>
-      <div className="area-actions__grid">
-        <div className="area-action area-action--primary"><span className="area-action__index">01 / Construir</span><h3>Criar time</h3><p>Comece com seis posições vazias e adicione candidatos com caminho comprovado.</p><button type="button" onClick={startTeam} disabled={!dataset || creating}>Criar time <span aria-hidden="true">↗</span></button></div>
-        <div className="area-action"><span className="area-action__index">02 / Retomar</span><h3>Times salvos</h3><p>Reabra os planos guardados localmente e continue a edição.</p><a href="/soulsilver/times">Ver times salvos <span aria-hidden="true">↗</span></a></div>
-        <div className="area-action area-action--pending"><span className="area-action__index">03 / Explorar</span><h3>Pokédex</h3><p>Explore os candidatos comprovados nesta amostra. O catálogo regional completo está em preparação.</p><a href="/soulsilver/pokedex">Explorar amostra <span aria-hidden="true">↗</span></a></div>
+    <section className="game-landing" aria-labelledby="game-title">
+      <div className="game-landing__hero"><div className="game-landing__copy"><span className="builder-context"><i aria-hidden="true"/> Geração IV · SoulSilver</span><h1 id="game-title">Soul<span>Silver</span></h1><p>Monte seu time para uma jornada de Johto a Kanto.</p><button type="button" className="game-feature__cta" onClick={startTeam} disabled={!dataset||creating}>Criar time <span aria-hidden="true">→</span></button></div>
+      <dl className="game-landing__facts"><div><dt>Regiões</dt><dd>Johto e Kanto</dd></div><div><dt>Marco da campanha</dt><dd>Antes do primeiro confronto com Red</dd></div><div><dt>Amostra verificada</dt><dd>{dataset?variantOptions(dataset).length:'—'} candidatos</dd></div></dl></div>
+      {error&&<DataNotice error={error} retry={retry}/>}
+      {!dataset&&!error&&<p role="status">Carregando amostra auditada…</p>}
+      {message&&<p role="alert">{message}</p>}
+      <div className="game-landing__actions">
+        <a href="/soulsilver/times"><span className="navigation-index">01</span><div><h2>Times salvos</h2><p>Retome os planos guardados neste navegador.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Ver times salvos</span></a>
+        <a href="/soulsilver/pokedex"><span className="navigation-index">02</span><div><h2>Pokédex</h2><p>Explore os candidatos comprovados para a campanha.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Explorar amostra</span></a>
       </div>
-      {message && <p role="alert">{message}</p>}
+      <p className="campaign-scope">Amostra parcial do jogo, não a Pokédex regional completa. Times e escolhas ficam neste navegador.</p>
     </section>
   </>
 }
 
 export function CampaignPokedexPage() {
-  const { dataset, error, retry } = useAuditDataset()
-  if (error) return <DataNotice error={error} retry={retry} />
-  if (!dataset) return <p role='status'>Carregando Pokédex…</p>
-  const candidates = variantOptions(dataset).sort((left, right) => left.variant.speciesId - right.variant.speciesId)
-  return <section className='campaign-pokedex' aria-labelledby='campaign-pokedex-title'><div className='workspace__heading'><span className='eyebrow'>SoulSilver / Campanha</span><h1 id='campaign-pokedex-title'>Pokédex da campanha</h1><p>Amostra de candidatos elegíveis até antes do primeiro confronto com Red.</p></div><div className='campaign-pokedex__grid'>{candidates.map(({ variant, paths }) => <article key={variant.id}><span>#{String(variant.speciesId).padStart(3, '0')}</span><img src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${variant.speciesId}.png`} alt='' /><h2>{variant.name}</h2><div className='type-tags'>{variant.types.map((type) => <TypeBadge key={type} type={type} />)}</div><p>{paths[0]?.method}: {paths[0]?.conditions}</p></article>)}</div></section>
+  const {dataset,error,retry}=useAuditDataset()
+  const [query,setQuery]=useState('')
+  if(error)return <DataNotice error={error} retry={retry}/>
+  if(!dataset)return <p role="status">Carregando Pokédex…</p>
+  const candidates=variantOptions(dataset).sort((left,right)=>left.variant.speciesId-right.variant.speciesId)
+  const options=candidates.filter(({variant})=>variant.name.toLowerCase().includes(query.trim().toLowerCase())||String(variant.speciesId).padStart(3,'0').includes(query.replace(/^#/,'').trim()))
+  return <section className="campaign-pokedex" aria-labelledby="campaign-pokedex-title">
+    <div className="workspace__heading"><span className="builder-context"><i aria-hidden="true"/> SoulSilver / Campanha</span><h1 id="campaign-pokedex-title">Pokédex da campanha</h1><p>{candidates.length} candidatos da amostra verificada. Não representa a Pokédex regional completa.</p></div>
+    <div className="campaign-dex">
+      <header><h2>Catálogo <small>{options.length}/{candidates.length}</small></h2><label className="search-control"><Icon name="search"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Buscar nome ou número" aria-label="Buscar Pokémon no catálogo"/></label></header>
+      <div className="campaign-pokedex__grid">{options.map(({variant,paths})=><article key={variant.id}><span className="dex-number">#{String(variant.speciesId).padStart(3,'0')}</span><Sprite name={variant.name} id={variant.speciesId}/><div className="dex-identity"><h2>{variant.name}</h2><div className="type-tags">{variant.types.map(type=><TypeBadge key={type} type={type}/>)}</div></div><details><summary>Obtenção</summary><p>{paths[0]?.method}: {paths[0]?.conditions}</p></details></article>)}</div>
+      {options.length===0&&<p className="empty-result">Nenhum candidato encontrado.</p>}
+    </div>
+  </section>
 }
 
 export function SavedTeamsPage() {
-  const [teams, setTeams] = useState<Team[] | null>(null)
-  const [error, setError] = useState('')
-  useEffect(() => { listTeams().then(setTeams).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Falha ao abrir Times.')) }, [])
-  return <section className="workspace" aria-labelledby="saved-title">
-    <div className="workspace__heading"><span className="eyebrow">SoulSilver / Seus planos</span><h1 id="saved-title">Times salvos</h1><p>Os Times ficam armazenados neste navegador.</p></div>
-    {error && <p role="alert">{error}</p>}
-    {teams === null && !error && <p role="status">Carregando Times…</p>}
-    {teams?.length === 0 && <div className="empty-state"><h2>Nenhum Time salvo</h2><p>Volte à área SoulSilver para criar seu primeiro plano.</p><a href="/soulsilver">Ir para SoulSilver</a></div>}
-    {teams && teams.length > 0 && <ul className="saved-list">{teams.map((team) => <li key={team.id}><a href={`/soulsilver/times/${team.id}`}><span className="saved-list__name">{team.name}</span><span>{team.members.length} de 6 membros · Editado em {new Date(team.updatedAt).toLocaleDateString('pt-BR')}</span><span aria-hidden="true">↗</span></a></li>)}</ul>}
+  const {dataset,error:datasetError,retry}=useAuditDataset()
+  const {creating,message,startTeam}=useCreateTeam(dataset)
+  const [teams,setTeams]=useState<Team[]|null>(null)
+  const [error,setError]=useState('')
+  useEffect(()=>{listTeams().then(setTeams).catch((cause:unknown)=>setError(cause instanceof Error?cause.message:'Falha ao abrir Times.'))},[])
+  return <section className="workspace saved-workspace" aria-labelledby="saved-title">
+    <div className="saved-heading"><div className="workspace__heading"><span className="builder-context"><i aria-hidden="true"/> SoulSilver / Seus planos</span><h1 id="saved-title">Times salvos</h1><p>Os times ficam armazenados neste navegador.</p></div><button className="new-team-button" type="button" onClick={startTeam} disabled={!dataset||creating}><Icon name="plus"/> Novo time</button></div>
+    {datasetError&&<DataNotice error={datasetError} retry={retry}/>}
+    {error&&<p role="alert">{error}</p>}{message&&<p role="alert">{message}</p>}
+    {teams===null&&!error&&<p role="status">Carregando Times…</p>}
+    {teams?.length===0&&<div className="saved-empty"><h2>Nenhum time salvo</h2><p>Crie um plano e comece a organizar sua jornada.</p></div>}
+    {teams&&teams.length>0&&<ul className="saved-list">{teams.map(team=><li key={team.id}><a href={`/soulsilver/times/${team.id}`}><div className="saved-list__title"><span className="navigation-index">SS</span><div><strong>{team.name}</strong><small>{team.members.length} de 6 membros · {new Date(team.updatedAt).toLocaleDateString('pt-BR')}</small></div></div><div className="saved-sprites">{team.members.slice(0,6).map(member=>{const variant=dataset?.variants.find(item=>item.id===member.variantId);return <Sprite name={variant?.name??member.variantId} id={variant?.speciesId} key={member.id}/>})}</div><span className="saved-open">Abrir <b aria-hidden="true">↗</b></span></a></li>)}</ul>}
   </section>
 }
 
@@ -120,7 +128,7 @@ function Sprite({ name, id, label }: { name: string; id?: number; label?: string
 
 function TeamStrip({ team, dataset, selectedSlot, onSelect, onChange, onRemove }: { team: Team; dataset: AuditDataset | null; selectedSlot: number; onSelect: (index: number) => void; onChange: (index: number) => void; onRemove: (memberId: string) => void }) {
   return <section className="team-strip" aria-label="Seu time">
-    <div className="team-strip__heading"><div><h2>Seu time</h2><p>Selecione um membro para editar.</p></div><span className="team-strip__count">{team.members.length}/6</span></div>
+    <div className="team-strip__heading"><h2>Formação <span>·</span> <small>Selecione para editar</small></h2><div className="team-capacity" aria-label={`${team.members.length} de 6 membros`}>{Array.from({length:6},(_,index)=><span key={index} className={index<team.members.length?'filled':''} />)}<strong className="team-strip__count">{team.members.length}/6</strong></div></div>
     <ul className="team-strip__slots">
       {Array.from({ length: 6 }, (_, index) => {
         const member = team.members[index]
@@ -128,7 +136,7 @@ function TeamStrip({ team, dataset, selectedSlot, onSelect, onChange, onRemove }
         const variant = dataset?.variants.find((item) => item.id === member?.variantId)
         const name = variant?.name ?? member?.variantId ?? ''
         const nextEmpty = index === team.members.length
-        return <li className={`team-slot${member ? '' : ' team-slot--empty'}${active ? ' team-slot--active' : ''}`} key={index}>
+        return <li className={`team-slot${member ? '' : ' team-slot--empty'}${active ? ' team-slot--active' : ''}`} data-type={variant?.types[0]} key={index}>
           <button type="button" className="team-slot__button" aria-pressed={active} disabled={!dataset || (!member && !nextEmpty)} onClick={() => onSelect(index)} aria-label={member ? `Editar ${name}, posição ${index + 1}` : `Selecionar slot vazio ${index + 1}`}>
             <span className="team-slot__number">{String(index + 1).padStart(2, '0')}</span>
             {member ? <>
@@ -226,7 +234,7 @@ function MemberCard({ member, index, dataset, onEdit }: { member: Team['members'
   const siblings = variantOptions(dataset).filter(({ variant: item }) => item.speciesId === variant?.speciesId)
   const chooseAbility = (abilityId: string | null) => onEdit({ type: 'choose-ability', memberId: member.id, abilityId })
   return <article className="member-card" aria-label={`Editar ${analysis.variantName}, slot ${index + 1}`}>
-    <header className="member-card__header"><span className="member-card__number">{String(index + 1).padStart(2, '0')}</span><h3>Editar slot {String(index + 1).padStart(2, '0')}</h3><span className="member-card__hint">Habilidade e moveset</span></header>
+    <header className="member-card__header"><span className="member-card__number">{String(index + 1).padStart(2, '0')}</span><h3>Ficha de batalha</h3><span className="member-card__hint">Editando slot {String(index + 1).padStart(2, '0')}</span></header>
     {!analysis.variantValid && <p role="alert" className="validation-note">Variante inválida após revalidação: {analysis.variantReason}</p>}
     {siblings.length > 1 && <section className="variant-editor"><h4>Variante</h4><div className="ability-choices" role="group" aria-label="Variante">{siblings.map(({ variant: option }) => <button type="button" key={option.id} aria-pressed={member.variantId === option.id} onClick={() => onEdit({type: 'change-variant', memberId: member.id, variantId: option.id})}>{option.name}</button>)}</div></section>}
     <section className="ability-editor" aria-labelledby={`ability-${member.id}`}>
@@ -294,7 +302,7 @@ function AnalysisPanel({ team, dataset }: { team: Team; dataset: AuditDataset })
     </div>
     <div id="coverage-table-panel" role="tabpanel" aria-labelledby={tab === 'defense' ? 'defense-tab' : 'offense-tab'}>
       <p className="coverage-help">{tab === 'defense' ? 'Resultado em condição normal, com efeitos de habilidade quando conhecidos. Toque numa célula para ver a defesa natural separadamente.' : 'Melhor multiplicador dos golpes de dano selecionados contra um tipo isolado. Não é uma previsão de dano.'}</p>
-      <MatrixScroll><table className={`coverage-table coverage-table--${tab}`}><thead><tr><th scope="col">{tab === 'defense' ? 'Tipo atacante' : 'Tipo defensor'}</th>{slots.map((member, index) => <th scope="col" key={index}><span>{String(index + 1).padStart(2, '0')}</span>{member ? memberName(member) : '—'}</th>)}<th scope="col">{tab === 'defense' ? 'Fracos' : 'Cobrem'}</th>{tab === 'defense' && <th scope="col">Resist. / im.</th>}</tr></thead><tbody>{analysis.defense.map((row) => {
+      <MatrixScroll><table className={`coverage-table coverage-table--${tab}`}><thead><tr><th scope="col">{tab === 'defense' ? 'Tipo atacante' : 'Tipo defensor'}</th>{slots.map((member, index) => <th scope="col" key={index}><div className="coverage-member">{member && <Sprite name={memberName(member)} id={dataset.variants.find(item=>item.id===member.variantId)?.speciesId}/>}<div><span>{String(index + 1).padStart(2, '0')}</span>{member ? memberName(member) : '—'}</div></div></th>)}<th scope="col">{tab === 'defense' ? 'Fracos' : 'Cobrem'}</th>{tab === 'defense' && <th scope="col">Resist. / im.</th>}</tr></thead><tbody>{analysis.defense.map((row) => {
         const offense = slots.map((member) => bestMove(member, row.type))
         const defense = slots.map((member) => member ? row.members.find((entry) => entry.memberId === member.id) : undefined)
         return <tr key={row.type}><th scope="row"><TypeBadge type={row.type}/></th>{slots.map((member,index) => {
@@ -304,7 +312,7 @@ function AnalysisPanel({ team, dataset }: { team: Team; dataset: AuditDataset })
           const status = tab === 'defense' ? value === 0 ? 'immune' : value != null && value > 1 ? 'weak' : value != null && value < 1 ? 'resist' : 'neutral' : value === 0 ? 'offense-blocked' : value != null && value > 1 ? 'offense-good' : value != null && value < 1 ? 'offense-poor' : 'offense-neutral'
           const selectedCell = detail?.type === row.type && detail.memberId === member?.id
           return <td key={index}>{member && (tab === 'defense' ? entry : attack) ? <button type="button" className={`matrix-cell matrix-cell--${status}`} aria-pressed={selectedCell} aria-label={`${memberName(member)} · ${typeNames[row.type]}: ${value == null ? 'Não determinado' : value + '×'}`} onClick={() => setDetail({type:row.type,memberId:member.id})}>{value == null ? '—' : `${value}×`}</button> : <span className="matrix-empty" title={member ? 'Sem golpe válido ou análise disponível' : 'Slot vazio'}>—</span>}</td>
-        })}<td><span className={`matrix-summary ${tab === 'defense' ? 'matrix-summary--weak' : 'matrix-summary--covered'}`}>{tab === 'defense' ? row.combinedWeak : offense.filter((entry) => entry && entry.value > 1).length}</span></td>{tab === 'defense' && <td><span className="matrix-summary matrix-summary--resist">{row.combinedResistant + row.combinedImmune}</span></td>}</tr>
+        })}<td><span data-zero={(tab === 'defense' ? row.combinedWeak : offense.filter((entry) => entry && entry.value > 1).length) === 0} className={`matrix-summary ${tab === 'defense' ? 'matrix-summary--weak' : 'matrix-summary--covered'}`}>{tab === 'defense' ? row.combinedWeak : offense.filter((entry) => entry && entry.value > 1).length}</span></td>{tab === 'defense' && <td><span data-zero={row.combinedResistant + row.combinedImmune === 0} className="matrix-summary matrix-summary--resist">{row.combinedResistant + row.combinedImmune}</span></td>}</tr>
       })}</tbody></table></MatrixScroll>
       {selected && detail && <aside className="matrix-detail" aria-live="polite"><strong>{memberName(selected)} · <TypeBadge type={detail.type}/></strong>{tab === 'defense' && defenseDetail ? <p>Natural: {defenseDetail.natural}× · Habilidade: {defenseDetail.effect} · Resultado: {defenseDetail.combined == null ? 'Não determinado' : `${defenseDetail.combined}×`}{defenseDetail.immunityOrigin && ` · Imunidade ${defenseDetail.immunityOrigin === 'natural' ? 'natural' : 'por habilidade'}`}.</p> : tab === 'offense' && offenseDetail ? <p>{offenseDetail.move.name} · {offenseDetail.value}×</p> : <p>Sem contribuição disponível.</p>}</aside>}
     </div>
@@ -360,11 +368,11 @@ export function TeamBuilderPage({ id }: { id: string }) {
   const selected = team.members[selectedSlot]
   return <div className="workspace builder-workspace">
     <div className="builder-heading">
-      <div><span className="eyebrow">SoulSilver / Team Builder</span>
+      <div><span className="builder-context"><i aria-hidden="true" /> SoulSilver <b aria-hidden="true">/</b> Team Builder</span>
         {isRenaming ? <form className="team-name-form" onSubmit={(event) => { event.preventDefault(); commitName() }} onKeyDown={(event) => { if (event.key === 'Escape') {event.preventDefault(); setNameDraft(team.name); setIsRenaming(false)} }}>
           <input autoFocus aria-label="Nome do time" maxLength={60} value={nameDraft} onChange={(event) => setNameDraft(event.target.value)}/><button type="submit" className="icon-button" aria-label="Salvar nome"><Icon name="check" /></button><button type="button" className="icon-button" aria-label="Cancelar edição do nome" onClick={() => {setNameDraft(team.name);setIsRenaming(false)}}><Icon name="close" /></button>
         </form> : <div className="team-name-line"><h1>{team.name}</h1><button type="button" className="icon-button" aria-label="Editar nome do time" disabled={!dataset} onClick={() => {setNameDraft(team.name); setIsRenaming(true)}}><Icon name="edit"/></button></div>}
-        <p>Johto e Kanto · Até antes do primeiro confronto com Red</p>
+        <p>Johto + Kanto <span aria-hidden="true">·</span> Antes do primeiro confronto com Red</p>
       </div>
       <div className="builder-status"><a href="/soulsilver/times">Meus times ↗</a><span role="status" aria-live="polite">{saveStatus || 'Pronto para editar'}</span></div>
     </div>
