@@ -30,7 +30,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1365, height: 900 
     await expect(page.getByRole('button', { name: 'Criar time' })).toBeVisible()
     await expect(page.getByRole('link', { name: /ver times salvos/i })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Pokédex' })).toBeVisible()
-    await expect(page.getByRole('link', { name: /explorar amostra/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /explorar catálogo/i })).toBeVisible()
     await expect(page.getByText('Johto e Kanto', { exact: true })).toBeVisible()
     await expect(page.getByText('Antes do primeiro confronto com Red', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)

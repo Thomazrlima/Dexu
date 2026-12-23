@@ -25,6 +25,7 @@ export type TeamIntent =
   | { type: 'change-variant'; memberId: string; variantId: string }
   | { type: 'choose-ability'; memberId: string; abilityId: string | null }
   | { type: 'toggle-move'; memberId: string; moveId: string }
+  | { type: 'replace-move'; memberId: string; currentMoveId: string; moveId: string }
 
 export interface AnalyzedMember {
   id: string
@@ -140,6 +141,12 @@ export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent
         throw new Error('Habilidade não comprovada para esta variante na campanha.')
       }
       member.abilityId = intent.abilityId
+    } else if (intent.type === 'replace-move') {
+      const slot = member.moveIds.indexOf(intent.currentMoveId)
+      if (slot < 0) throw new Error('Golpe antigo não encontrado no membro.')
+      if (!moveOptions(dataset, member.variantId).some(({ move }) => move.id === intent.moveId)) throw new Error('Golpe indisponível para esta variante.')
+      if (member.moveIds.some((id,index) => index !== slot && id === intent.moveId)) throw new Error('Golpe já está no moveset.')
+      member.moveIds[slot] = intent.moveId
     } else if (intent.type === 'toggle-move') {
       const existing = member.moveIds.indexOf(intent.moveId)
       if (existing >= 0) member.moveIds.splice(existing, 1)

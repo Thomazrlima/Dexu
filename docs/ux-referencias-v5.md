@@ -15,3 +15,10 @@
 5. Cobertura: manter a matriz de 17 tipos, cores e os multiplicadores históricos, com explicação da célula selecionada. Nenhuma afirmação nova sobre dados quando a amostra não foi validada.
 
 A direção utiliza áreas de trabalho de coleção/ficha, superfícies claras com destaque ciano da identidade Dexu, sprites existentes e hierarquia compacta. Não inclui novas versões de jogo, Pokémon, movimentos, regras de batalha ou dados não auditados. As imagens promocionais das referências não fazem parte do projeto.
+
+## V6 — direção visual B aprovada para o editor
+
+- O editor usa moldura marinho e ficha creme, com sprites grandes, seleção coral, equipe em 2×3 no desktop e 3×2 no celular. A tela principal ganhou navegação explícita por ícones, retorno aos times e acessos diretos à análise e HMs.
+- A seleção de golpes usa uma lista pesquisável com filtros por tipo e categoria e ordenação. O status de evidência distingue golpes auditados de opções de protótipo. Potência, precisão e PP não fazem parte do dataset auditado atual; a UI mostra — em vez de inventar valores.
+- Remoção de membro exige confirmação; substituição de golpe preserva sua posição. Renomear, cancelar e salvar continuam no mesmo editor.
+- A contagem de candidatos vem de variantOptions; o escopo exibido vem de manifest.sample, e os sprites das coleções usam speciesId e carregamento preguiçoso. A UI não depende de exatamente dez espécies. As provas e testes de conteúdo atuais usam a amostra disponível.
