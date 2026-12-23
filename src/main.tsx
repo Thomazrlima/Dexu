@@ -1,5 +1,5 @@
 import {isGameId} from './domain/games'
-import { GenerationTabs, SearchIcon } from './Filters'
+import { GameCollectionSelect, GameEmblem, SearchIcon } from './Filters'
 import { GlobalTeams, GlobalPokedex } from './GlobalPages'
 import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
 import React, { useEffect, useState } from 'react'
@@ -56,11 +56,9 @@ function GameArt({game,hero=false,animate=true}:{game:UiGame;hero?:boolean;anima
 }
 function GameTile({game,section=''}:{game:UiGame;section?:string}) {
   const available=availableGameIds.includes(game.id)
-  const [intent,setIntent]=useState(false)
-  const heavy=generationNumber(game.generation)>=7
-  const content=<><span className="game-bg"/><GameArt game={game} animate={!heavy||intent}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}{game.id==='sun'||game.id==='moon'?' · Ícone Gen VII':''}</small></div><span>{game.platform}</span></>
+  const content=<><span className="game-bg"/><div className="game-art game-emblem-wrap" aria-hidden="true"><GameEmblem game={game}/></div><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}{game.id==='sun'||game.id==='moon'?' · Ícone Gen VII':''}</small></div><span>{game.platform}</span></>
   const props={className:'upcoming-game game-'+game.id,style:{'--game-bg':game.background,'--game-accent':game.accent} as React.CSSProperties}
-  return available ? <a {...props} onPointerEnter={e=>{if(e.pointerType==='mouse')setIntent(true)}} onPointerLeave={()=>setIntent(false)} onFocus={()=>setIntent(true)} onBlur={()=>setIntent(false)} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){try{sessionStorage.setItem('dexu-last-game',game.id)}catch{/* unavailable */}}}} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
+  return available ? <a {...props} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){try{sessionStorage.setItem('dexu-last-game',game.id)}catch{/* unavailable */}}}} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
 }
 function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const readLastGame=()=>{try{return sessionStorage.getItem('dexu-last-game')}catch{return null}}
@@ -78,7 +76,7 @@ function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () =
       <h1 className="home-title">Escolha seu jogo</h1>
       <section className={"home-feature feature-game-"+feature.id}><div className="feature-text"><div className="availability"><i/>Último jogo · {feature.platform}</div><h2>Pokémon<span>{feature.name}</span></h2><p>{feature.region}</p><a className="game-feature__cta" href={'/'+feature.id} aria-label={"Entrar em "+feature.name}>Entrar em {feature.name} <span aria-hidden="true">→</span></a><div className="quick-links"><a href={'/'+feature.id+'/times'}><NavIcon href="/times"/> Meus times</a><a href={'/'+feature.id+'/pokedex'}><NavIcon href="/pokedex"/> Pokédex</a></div></div><GameArt game={feature} hero/><div className="feature-note"><span>Campanha</span><b>{feature.id==='soulsilver'?'Até Red':feature.cutoff}</b><hr/><span>Catálogo</span><b>{feature.id==='soulsilver'?'388 opções':'Auditado'}</b></div></section>
       <section className="home-versions" aria-labelledby="other-games-title"><div className="upcoming-title"><h2 id="other-games-title">Outros jogos</h2><span aria-live="polite">{filtered.length} de {uiGames.length-1} outras · 1 destaque</span></div>
-       <div className="game-library-controls"><label className="dex-search"><SearchIcon/><input type="search" aria-label="Buscar jogo" placeholder="Nome, região ou console" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGeneration('')}}/>{query&&<button type="button" aria-label="Limpar busca de jogos" onClick={()=>setQuery('')}>×</button>}</label><GenerationTabs value={generation} onChange={setGeneration} generations={[1,2,3,4,5,6,7,8,9]}/></div>
+       <div className="game-library-controls"><label className="dex-search"><SearchIcon/><input type="search" aria-label="Buscar jogo" placeholder="Nome, região ou console" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGeneration('')}}/>{query&&<button type="button" aria-label="Limpar busca de jogos" onClick={()=>setQuery('')}>×</button>}</label><GameCollectionSelect value={generation} onChange={setGeneration}/></div>
        {filtered.length===0?<p className="game-library-empty">Nenhum jogo corresponde à busca. <button type="button" onClick={()=>{setQuery('');setGeneration('')}}>Limpar filtros</button></p>:orderedGenerations(filtered).reverse().map(gen=><div className="generation-group" key={gen}><h3>Geração {gen}</h3><div className="upcoming">{filtered.filter(game=>game.generation===gen).map(game=><GameTile key={game.id} game={game}/>)}</div></div>)}</section>
     </main></>
 }
