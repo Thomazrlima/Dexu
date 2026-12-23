@@ -1,4 +1,6 @@
 import { type AuditDataset, type PokemonType } from './dataset'
+import {validateContentScope,type ContentScope} from './version-scope'
+import {specialMechanicNotes} from './special-mechanics'
 import { gameRules, games, typesForGame, hasConventionalTypeCoverage, validateMemberMechanics, type GameId, type MemberMechanics } from './games'
 
 export interface TeamMember extends MemberMechanics {
@@ -12,6 +14,7 @@ export interface Team {
   id: string
   name: string
   gameVersion: GameId
+  contentScope?:ContentScope
   createdAt: string
   updatedAt: string
   revision: number
@@ -71,7 +74,7 @@ export function createTeam(name: string, dataset: AuditDataset): Team {
   if(name.trim().length>60)throw new Error('Nome do Time deve ter até 60 caracteres.')
   const now = new Date().toISOString()
   return {
-    id: crypto.randomUUID(), name: name.trim() || 'Meu time', gameVersion: dataset.manifest.gameVersion,
+    id: crypto.randomUUID(), name: name.trim() || 'Meu time', gameVersion: dataset.manifest.gameVersion, ...(dataset.manifest.contentScope?{contentScope:validateContentScope(dataset.manifest.contentScope,dataset.manifest.gameVersion)}:{}),
     createdAt: now, updatedAt: now, revision: 0,
     datasetVersion: dataset.manifest.datasetVersion, members: [],
   }
@@ -132,6 +135,7 @@ export function moveOptions(dataset: AuditDataset, variantId: string) {
 
 function assertSameGame(team:Team,dataset:AuditDataset):void {
  if(team.gameVersion!==dataset.manifest.gameVersion)throw new Error('Time e catálogo pertencem a jogos diferentes.')
+ const a=validateContentScope(team.contentScope,team.gameVersion).includedDlc,b=validateContentScope(dataset.manifest.contentScope,team.gameVersion).includedDlc;if([...a].sort().join(',')!==[...b].sort().join(','))throw new Error('Time e catálogo pertencem a escopos de conteúdo diferentes.')
 }
 export function changeTeam(team: Team, dataset: AuditDataset, intent: TeamIntent): Team {
   assertSameGame(team,dataset)
@@ -267,6 +271,7 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
     campaignWarnings: [
       ...(team.members.some(m=>m.moveIds.length>4||new Set(m.moveIds).size!==m.moveIds.length)?['Moveset fora do limite de quatro golpes distintos.']:[]),
       ...members.flatMap(m=>m.mechanicsErrors??[]),
+      ...specialMechanicNotes(team.gameVersion),
       ...(new Set(team.members.map(m=>m.id)).size!==team.members.length?['IDs duplicados de membros do time.']:[]),
       ...(team.members.length>6?['Time fora do limite de seis membros.']:[]),
       'Cobertura e elegibilidade individual não garantem que todos os recursos consumíveis, escolhas exclusivas ou etapas coexistam no mesmo save.'

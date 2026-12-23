@@ -1,9 +1,10 @@
-import { allTypes, damageCategory, gameRules, requireGameId, typesForGame, type GameId, type Generation, type CampaignCutoff, type DamageCategory, type PokemonType } from './games'
+import { allTypes, damageCategory, gameRules, requireGameId, typesForGame, type GameId, type Generation, type CampaignCutoff, type DamageCategory, type PokemonType, type DlcId, isSpeciesAllowedByGame, isBattleOnlyVariantSlug } from './games'
 import { historicalTypeChartFor } from './historical-types'
+import { validateVersionDex, validateContentScope, isContentAllowed, type VersionDex, type ContentScope } from './version-scope'
 export const types=allTypes // legacy display contract; use typesForGame(dataset.manifest.gameVersion) for iteration.
 export type {PokemonType} from './games'
 export type Availability = 'eligible' | 'unavailable' | 'unverified'
-export type MoveMethod = 'level-up' | 'tm' | 'hm' | 'egg' | 'tutor' | 'reminder'
+export type MoveMethod = 'level-up' | 'tm' | 'tr' | 'hm' | 'egg' | 'tutor' | 'reminder'
 
 export interface Evidence {
   id: string
@@ -26,13 +27,17 @@ export interface AuditDataset {
     auditedAt: string
     sample: string
     exclusions: string[]
+    contentScope?:ContentScope
+    adapterKind?:'classic'|'legends-arceus'|'legends-za'
+    adapterEvidenceIds?:string[]
   }
+  versionDex?:VersionDex
   evidence: Evidence[]
   species: { id: number; name: string }[]
-  variants: { id: string; speciesId: number; name: string; types: PokemonType[] }[]
+  variants: { id: string; speciesId: number; pokemonId?:number; name: string; types: PokemonType[] }[]
   acquisitions: {
     id: string; variantId: string; method: string; conditions: string
-    gameVersion: string; cutoff: string; evidenceIds: string[]
+    gameVersion: string; cutoff: string; evidenceIds: string[]; requiredDlc?:DlcId
   }[]
   variantDecisions: {
     variantId: string; status: Availability; acquisitionIds: string[]
@@ -41,7 +46,7 @@ export interface AuditDataset {
   abilities: { id: string; name: string }[]
   abilityDecisions: {
     variantId: string; abilityId: string; status: Availability
-    conditions: string; evidenceIds: string[]
+    conditions: string; evidenceIds: string[]; slot?:'normal'|'hidden'|'alternate'; hiddenAbilityEvidenceIds?:string[]; alternateAbilityEvidenceIds?:string[]
   }[]
   abilityEffects: {
     abilityId: string; kind: 'none' | 'immune' | 'reduce' | 'unknown'
@@ -55,7 +60,7 @@ export interface AuditDataset {
     id: string; variantId: string; retainedForVariantId?: string
     moveId: string; method: MoveMethod; conditions: string
     versionGroup: string; availableBeforeRed?: boolean; availableBeforeCutoff?: boolean
-    evidenceIds: string[]; methodEvidenceIds: string[]
+    evidenceIds: string[]; methodEvidenceIds: string[]; requiredDlc?:DlcId
   }[]
   moveDecisions: {
     variantId: string; moveId: string; status: Availability
@@ -110,6 +115,9 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
     throw new Error('versão, grupo ou geração incompatíveis')
   }
   if (manifest.cutoff !== game.cutoff) throw new Error('marco da campanha incompatível')
+  if(game.regionalDexRequired)validateVersionDex(data.versionDex,game.id)
+  const contentScope=validateContentScope(manifest.contentScope,game.id)
+  if(game.specialAdapterRequired&&manifest.adapterKind!==game.id)throw new Error('Adaptador especial incompatível com este jogo.')
   string(manifest.auditedAt, 'data da auditoria')
   string(manifest.sample, 'escopo da amostra')
   ids(manifest.exclusions, 'exclusões', true)
@@ -125,13 +133,13 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
   const moves = unique(rows(data.moves, 'golpes'), (row) => string(row.id, 'golpe'), 'golpes')
   const learnset = unique(rows(data.learnset, 'learnset'), (row) => string(row.id, 'relação'), 'learnset')
 
-  const maxSpecies=[0,151,251,386,493][game.generation]
   for(const row of species.values()){
-    if(typeof row.id!=='number'||!Number.isInteger(row.id)||row.id<1||row.id>maxSpecies)throw new Error('Espécie fora da geração.')
+    if(typeof row.id!=='number'||!isSpeciesAllowedByGame(game.id,row.id))throw new Error('Espécie fora da geração.')
     string(row.name,'nome da espécie')
   }
   if(!game.hasAbilities&&(abilities.size||rows(data.abilityDecisions,'decisões de habilidade').length||rows(data.abilityEffects,'efeitos').length))throw new Error('Este jogo não tem habilidades.')
   for (const variant of variants.values()) {
+    if(variant.pokemonId!==undefined&&(typeof variant.pokemonId!=='number'||!Number.isInteger(variant.pokemonId)||variant.pokemonId<1))throw new Error('ID de forma inválido.')
     if (!species.has(String(variant.speciesId))) throw new Error(`variante ${variant.id}: espécie órfã`)
     if (!Array.isArray(variant.types) || variant.types.length < 1 || variant.types.length > 2 ||
       new Set(variant.types).size !== variant.types.length || variant.types.some((type) => !validTypes.includes(type))) {
@@ -150,11 +158,14 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
     if (!variants.has(String(decision.variantId))) throw new Error('decisão: variante órfã')
     const paths = ids(decision.acquisitionIds, 'decisão: caminho', decision.status === 'eligible')
     references(paths, acquisitions, 'decisão: caminho')
+    if(game.generation>=5&&decision.status==='eligible'&&isBattleOnlyVariantSlug(String(decision.variantId)))throw new Error('Transformação temporária não é variante nativa selecionável.')
+    if(decision.status==='eligible'&&paths.some(id=>!isContentAllowed(contentScope,acquisitions.get(id)?.requiredDlc as DlcId|undefined)))throw new Error('Variante de DLC não habilitada.')
     if (paths.some((id) => acquisitions.get(id)?.variantId !== decision.variantId)) throw new Error('decisão: caminho de outra variante')
     references(ids(decision.evidenceIds, 'decisão: evidência', true), evidence, 'decisão')
     string(decision.reason, 'motivo da decisão')
     if (!['eligible', 'unavailable', 'unverified'].includes(String(decision.status))) throw new Error('estado de variante inválido')
   }
+  if(game.specialAdapterRequired&&[...variantDecisions.values()].some(v=>v.status==='eligible'))references(ids(manifest.adapterEvidenceIds??[],'prova de adaptador Legends',true),evidence,'adaptador Legends')
   for (const variant of variants.values()) if (!variantDecisions.has(String(variant.id))) throw new Error(`variante ${variant.id}: decisão ausente`)
 
   const abilityDecisions = unique(rows(data.abilityDecisions, 'decisões de habilidade'), (row) => `${row.variantId}:${row.abilityId}`, 'decisões de habilidade')
@@ -162,6 +173,9 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
     if (!variants.has(String(decision.variantId)) || !abilities.has(String(decision.abilityId))) throw new Error('habilidade: referência órfã')
     if (!['eligible', 'unavailable', 'unverified'].includes(String(decision.status))) throw new Error('estado de habilidade inválido')
     references(ids(decision.evidenceIds, 'habilidade: evidência', decision.status === 'eligible'), evidence, 'habilidade')
+    if(game.generation>=5&&decision.slot!=='normal'&&decision.slot!=='hidden'&&decision.slot!=='alternate')throw new Error('Slot moderno de habilidade não identificado.')
+    if(decision.slot==='hidden'){if(!game.hasHiddenAbilities)throw new Error('Habilidade oculta inexistente neste jogo.');references(ids(decision.hiddenAbilityEvidenceIds??[], 'habilidade oculta: prova',decision.status==='eligible'),evidence,'habilidade oculta')}
+    if(decision.slot==='alternate')references(ids(decision.alternateAbilityEvidenceIds??[], 'habilidade alternativa: prova',decision.status==='eligible'),evidence,'habilidade alternativa')
     if (decision.status === 'eligible' && variantDecisions.get(String(decision.variantId))?.status !== 'eligible') throw new Error('habilidade de variante não elegível')
   }
   const abilityEffects = unique(rows(data.abilityEffects, 'efeitos'), (row) => string(row.abilityId, 'efeito'), 'efeitos')
@@ -183,12 +197,13 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
     if (!variants.has(String(relation.variantId)) || !moves.has(String(relation.moveId))) throw new Error('learnset: referência órfã')
     if (relation.retainedForVariantId && !variants.has(String(relation.retainedForVariantId))) throw new Error('learnset: pré-evolução órfã')
     if (relation.versionGroup !== game.versionGroup) throw new Error('learnset: grupo incompatível')
-    if (!['level-up', 'tm', 'hm', 'egg', 'tutor', 'reminder'].includes(String(relation.method))) throw new Error('learnset: método inválido')
-    if((relation.method==='egg'&&!game.hasBreeding)||(relation.method==='reminder'&&!game.hasMoveReminder)||(relation.method==='tutor'&&['red','blue','yellow','gold','silver'].includes(game.id)))throw new Error('Método de aprendizado inexistente neste jogo.')
+    if (!['level-up', 'tm', 'tr', 'hm', 'egg', 'tutor', 'reminder'].includes(String(relation.method))) throw new Error('learnset: método inválido')
+    if((relation.method==='tr'&&game.machinePolicy!=='tm-and-tr')||(relation.method==='egg'&&!game.hasBreeding)||(relation.method==='reminder'&&!game.hasMoveReminder)||(relation.method==='tutor'&&['red','blue','yellow','gold','silver'].includes(game.id)))throw new Error('Método de aprendizado inexistente neste jogo.')
+    if((relation.availableBeforeCutoff??relation.availableBeforeRed)===true&&!isContentAllowed(contentScope,relation.requiredDlc as DlcId|undefined))throw new Error('Golpe de DLC não habilitada.')
     if(relation.availableBeforeCutoff!==undefined&&typeof relation.availableBeforeCutoff!=='boolean')throw new Error('Acesso de campanha inválido.')
     if(relation.availableBeforeRed!==undefined&&typeof relation.availableBeforeRed!=='boolean')throw new Error('Acesso de campanha inválido.')
     if(relation.availableBeforeCutoff!==undefined&&relation.availableBeforeRed!==undefined&&relation.availableBeforeCutoff!==relation.availableBeforeRed)throw new Error('Acesso de campanha divergente.')
-    if(game.cutoff!=='before-first-red'&&relation.availableBeforeCutoff===undefined)throw new Error('Acesso requer marco explícito de campeão.')
+    if(game.cutoff!=='before-first-red'&&relation.availableBeforeCutoff===undefined)throw new Error('Acesso requer marco explícito de campanha.')
     references(ids(relation.evidenceIds, 'learnset: evidência', true), evidence, 'learnset')
     references(ids(relation.methodEvidenceIds, 'método: evidência', (relation.availableBeforeCutoff??relation.availableBeforeRed) === true), evidence, 'método')
     string(relation.conditions, 'condições do golpe')

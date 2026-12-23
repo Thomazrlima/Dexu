@@ -1219,7 +1219,7 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .global-workspace .scope-note{color:#c3d5e0;font-size:12px;margin:0 0 14px}
 @media(max-width:650px){.global-game-links{grid-template-columns:repeat(2,minmax(0,1fr))}.global-heading{align-items:flex-start}.global-heading .game-feature__cta{white-space:nowrap;padding:10px;font-size:12px}.global-toolbar>input{flex:1 0 100%}}
 .team-builder-page .game-landing__hero{display:grid;grid-template-columns:1.25fr .9fr .8fr;border:0;border-radius:28px;background:#f8f3e8;color:#1b3246;padding:30px;gap:24px;min-height:305px}
-.team-builder-page .game-landing__copy .builder-context,.team-builder-page .game-landing__copy p{color:#6c7a82}
+.team-builder-page .game-landing__copy .builder-context,.team-builder-page .game-landing__copy p{color:#53616a}
 .team-builder-page .game-landing__copy h1{font-size:clamp(2.3rem,4vw,4rem);letter-spacing:-.065em;overflow-wrap:anywhere}
 .game-landing__art{position:relative;min-height:200px;display:grid;place-items:center;isolation:isolate}
 .game-landing__art .landing-decor{position:absolute;inset:12% 0;background:var(--game-accent,#839cb4);opacity:.35;z-index:-1;clip-path:polygon(0 72%,15% 72%,15% 54%,30% 54%,30% 37%,48% 37%,48% 19%,73% 19%,73% 0,100% 0,100% 100%,0 100%)}
@@ -1227,7 +1227,7 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .game-landing__art .sprite-frame img{width:190px;height:190px}
 .team-builder-page .game-landing__facts{border:0}
 .team-builder-page .game-landing__facts div{display:block;border-bottom:1px solid #e0d7c6;padding:12px 0}
-.team-builder-page .game-landing__facts dt{color:#806d5f;margin:0 0 5px}
+.team-builder-page .game-landing__facts dt{color:#715e51;margin:0 0 5px}
 .team-builder-page .game-landing__facts dd{margin:0;font-size:14px;font-weight:750}
 .team-builder-page .game-landing__actions{border:0;border-radius:16px;overflow:hidden;background:#21394c}
 .team-builder-page .game-landing__actions a{color:#f8f3e8;background:#21394c}
@@ -1422,3 +1422,36 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .dex-edition-scope input{accent-color:#ff7e6e;inline-size:17px;block-size:17px}
 .dex-edition-scope .scope-note{margin:0;line-height:1.35}
 @media(max-width:650px){.dex-edition-scope{display:flex;align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}}
+/* Keep generation controls fully reachable as the catalogue grows. */
+.generation-segments{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.generation-segments>span,.generation-segments button{flex-shrink:0;white-space:nowrap}
+@media(max-width:650px){.generation-segments button{flex:1 0 auto}.generation-segments{justify-content:flex-start}}
+/* Unova: contrasting version palettes and original game sprite art. These CSS
+ * shapes are decorative landscape interpretations, not official maps. */
+.home-new .game-black{--card-back:#242832;--card-art:#393e4f;background:#242832}
+.home-new .game-black .game-bg{background:linear-gradient(130deg,transparent 0 32%,#acb7c82e 33% 34%,transparent 35% 48%,#d5e0ee6b 49% 50%,transparent 51%),repeating-linear-gradient(45deg,#262938 0 18px,#373d4b 18px 20px)}
+.home-new .game-white{--card-back:#39444e;--card-art:#94a5ae;background:#39444e}
+.home-new .game-white .game-bg{background:radial-gradient(ellipse at 25% 50%,#dce5ea 0 12%,#b2c6cd 13% 25%,#798a98 26% 38%,#6c7a85 39% 50%,#39444e 51%)}
+.home-new .game-black-2{--card-back:#293d55;--card-art:#3a83a1;background:#293d55}
+.home-new .game-black-2 .game-bg{background:repeating-conic-gradient(from 12deg at 25% 65%,#77d2e875 0deg 4deg,transparent 5deg 23deg),radial-gradient(ellipse at 24% 55%,#497f9f,#293d55 65%)}
+.home-new .game-white-2{--card-back:#584045;--card-art:#b46a59;background:#584045}
+.home-new .game-white-2 .game-bg{background:radial-gradient(ellipse at 20% 100%,#f7a78b 0 13%,#cf745f 14% 25%,transparent 26%),repeating-linear-gradient(133deg,#8b4c4c 0 13px,#a35f51 14px 17px,#63464a 18px 33px)}
+:root{--type-fairy:#a34e78}.type-badge--fairy{background:var(--type-fairy);color:#fff}
+/* Kalos and Hoenn remakes use authentic static model renders. */
+.home-new .game-x{--card-back:#16435c;background:#16435c}
+.home-new .game-x .game-bg{background:linear-gradient(35deg,transparent 36%,#97dcdb94 37% 40%,transparent 41%),linear-gradient(-35deg,transparent 36%,#78b1d386 37% 41%,transparent 42%),radial-gradient(ellipse at 26% 54%,#29798a,#1c526c 65%)}
+.home-new .game-y{--card-back:#792b40;background:#792b40}
+.home-new .game-y .game-bg{background:radial-gradient(ellipse at 15% 50%,#d07c84 0 14%,#a4475b 15% 25%,transparent 26%),repeating-linear-gradient(141deg,#8b3e50 0 13px,#ad4859 14px 16px,#6d344a 17px 30px)}
+.home-new .game-omega-ruby{--card-back:#823b23;background:#823b23}
+.home-new .game-omega-ruby .game-bg{background:repeating-conic-gradient(from 10deg at 23% 74%,#e78b49 0deg 5deg,#b84e39 6deg 15deg,#8c3d2b 16deg 20deg)}
+.home-new .game-alpha-sapphire{--card-back:#164e75;background:#164e75}
+.home-new .game-alpha-sapphire .game-bg{background:repeating-radial-gradient(ellipse at 20% 80%,#2a85b2 0 21px,#7cc6ee 22px 25px,#2a6b9e 26px 44px)}
+/* Wide source canvases remain proportionate while keeping the visible model legible. */
+.home-new .game-y .game-art img,.home-new .game-alpha-sapphire .game-art img{width:98px;height:83px}
+@media(max-width:480px){.home-new .game-y .game-art img,.home-new .game-alpha-sapphire .game-art img{width:65px;height:65px}.home-new .game-omega-ruby strong,.home-new .game-alpha-sapphire strong{font-size:12px;line-height:1.15}}
+@media(min-width:1050px){.home-new .generation-group[data-count="4"] .upcoming{grid-template-columns:repeat(4,minmax(0,1fr))}.home-new .generation-group[data-count="4"] .upcoming-game{padding:12px 10px;gap:8px}.home-new .generation-group[data-count="4"] .upcoming-game strong{font-size:16px}.home-new .generation-group[data-count="4"] .game-art{width:86px}}
+/* Preserve source model renders without forcing the pixel-art sampling policy. */
+.game-x .game-art img,.game-y .game-art img,.game-omega-ruby .game-art img,.game-alpha-sapphire .game-art img,.global-sprite[data-game="x"] img,.global-sprite[data-game="y"] img,.global-sprite[data-game="omega-ruby"] img,.global-sprite[data-game="alpha-sapphire"] img,.sprite-frame[data-game="x"] img,.sprite-frame[data-game="y"] img,.sprite-frame[data-game="omega-ruby"] img,.sprite-frame[data-game="alpha-sapphire"] img{image-rendering:auto}
+
+.coverage-scope{margin:0 14px 9px;color:var(--muted);font-size:.76rem}.coverage-scope summary{cursor:pointer;font-weight:650}.coverage-scope ul{padding-left:17px;margin:6px 0;line-height:1.5}
+.global-team-unavailable{display:flex;align-items:center;gap:14px;color:#b3c7d5;padding:12px 4px}.global-team-unavailable>div{flex:1}.global-team-unavailable>b{color:#8fa6b6}

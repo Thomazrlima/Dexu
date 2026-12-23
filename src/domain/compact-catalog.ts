@@ -1,6 +1,7 @@
 import {auditDataset,type AuditDataset,type Evidence,type MoveMethod,type PokemonType} from './dataset'
-import {damageCategory,gameRules,requireGameId,typesForGame,type DamageCategory,type GameId} from './games'
+import {damageCategory,gameRules,requireGameId,typesForGame,isSpeciesAllowedByGame,isBattleOnlyVariantSlug,type DlcId,type DamageCategory,type GameId} from './games'
 import {historicalTypeChartFor} from './historical-types'
+import {validateVersionDex,validateContentScope,validateNativeEvidence,isContentAllowed,type VersionDex,type ContentScope,type NativeEvidence} from './version-scope'
 type Row=[number,string,string,PokemonType[],[string,string,string,number?],number[],[number,number,number][]]
 type CompactMove=[number,string,PokemonType|null,DamageCategory,number]
 type ObjectRecord=Record<string,unknown>
@@ -8,13 +9,16 @@ export interface MachineAccess { verifiedNumbers:number[]; source:string; scope:
 export interface CompactCatalog {
  source:string; catalogReviewRevision?:string; gameVersion:GameId; versionId:number; versionGroupId:number; versionGroup:string; generation:number; cutoff:string
  entries:Row[]; moves:CompactMove[]; abilities:[number,string][]; hmLoc:Record<string,string>
- rules:{excludedMachineNumbers?:number[]}; sources:Record<string,string|null>; machineAccess?:MachineAccess; breedingProofs?: Record<string,{nativeParent:number;nativeDitto?:number;nativeFather?:number;sourceRow:string;incense:string|null}>; eligibleMoveRelations?:Record<string,[number,number,number][]>; methodEvidence?:Record<string,{status?:string;source?:string;conditions?:string}>; tutorAccess?:{scope:string;source:string|null;verifiedMoveIds:number[];evidence:Record<string,{status:string;map:string;conditions:string;source:string}>}; eggAccess?:{scope:string;source:string;status:string;evidence:Record<string,{targetSpeciesId:number;moveId:number;motherSpeciesId:number;fatherSpeciesId:number;sharedEggGroups:string[];conditions:string;source:string}>}
+ versionDex?:VersionDex; contentScope?:ContentScope; formSpeciesIds?:Record<string,number>; acquisitionEvidence?:Record<string,NativeEvidence>; variantContent?:Record<string,DlcId>; moveContent?:Record<string,DlcId>; hiddenAbilitySlots?:[number,number][]; hiddenAbilityProofs?:Record<string,NativeEvidence>; alternateAbilitySlots?:[number,number][]; alternateAbilityProofs?:Record<string,NativeEvidence>; moveMachines?:Record<string,{kind:'tm'|'tr';number:number;acquisition?:NativeEvidence}>; specialAdapterProof?:NativeEvidence;
+ rules:{excludedMachineNumbers?:number[];abilitySystem?:'normal-slots-only'|'normal-and-proven-hidden'|'none'}; sources:Record<string,string|null>; machineAccess?:MachineAccess; breedingProofs?: Record<string,{nativeParent:number;nativeDitto?:number;nativeFather?:number;sourceRow:string;incense:string|null}>; eligibleMoveRelations?:Record<string,[number,number,number][]>; methodEvidence?:Record<string,{status?:string;source?:string;conditions?:string}>; tutorAccess?:{scope:string;source:string|null;verifiedMoveIds:number[];evidence:Record<string,{status:string;map:string;conditions:string;source:string}>}; eggAccess?:{scope:string;source:string;status:string;evidence:Record<string,{targetSpeciesId:number;moveId:number;motherSpeciesId:number;fatherSpeciesId:number;sharedEggGroups:string[];conditions:string;source:string}>}
 }
 export interface CompactAdapterOptions {
  /** Only after author/catalogue review. A raw compatibility snapshot is not an active game. */
  auditSnapshot?:boolean
  reviewedAt?:string
  formSpeciesIds?:Record<number,number>
+ /** Special Legends gameplay requires separate review and proof, not a conventional League adapter. */
+ specialAdapterApproved?:boolean
 }
 const object=(x:unknown,label:string):ObjectRecord=>{if(x===null||typeof x!=='object'||Array.isArray(x))throw new Error(label+' inválido.');return x as ObjectRecord}
 const nonempty=(x:unknown):x is string=>typeof x==='string'&&x.trim().length>0
@@ -26,6 +30,8 @@ export function parseCompactCatalog(input:unknown,expectedGame:GameId):CompactCa
   if(raw[key]!==value)throw new Error('Catálogo incompatível: '+key)
  if(!nonempty(raw.source)||!Array.isArray(raw.entries)||!Array.isArray(raw.moves)||!Array.isArray(raw.abilities))throw new Error('Catálogo incompleto.')
  if(raw.catalogReviewRevision!==undefined&&(typeof raw.catalogReviewRevision!=='string'||!/^[a-z0-9-]{1,64}$/.test(raw.catalogReviewRevision)))throw new Error('Revisão de catálogo inválida.')
+ if(game.regionalDexRequired)validateVersionDex(raw.versionDex,game.id)
+ validateContentScope(raw.contentScope,game.id)
  const sources=object(raw.sources,'Fontes')
  if(!validUrl(sources.pokeapi))throw new Error('Fonte histórica ausente.')
  const seenIds=new Set<number>(),seenSlugs=new Set<string>(),moves=new Map<number,CompactMove>(),abilities=new Set<number>()
@@ -54,6 +60,21 @@ export function parseCompactCatalog(input:unknown,expectedGame:GameId):CompactCa
  const hmLoc=object(raw.hmLoc,'Locais de HM')
  for(const val of Object.values(hmLoc))if(!nonempty(val))throw new Error('Local de HM inválido.')
  const rules=object(raw.rules,'Regras')
+ const modern=game.generation>=5
+ if(modern){
+  if(game.hasAbilities&&!['normal-slots-only','normal-and-proven-hidden'].includes(String(rules.abilitySystem)))throw new Error('Política de slots modernos ausente.')
+  if(!game.hasAbilities&&rules.abilitySystem!=='none')throw new Error('Política de habilidade incompatível com o jogo.')
+  const hidden=raw.hiddenAbilitySlots??[];if(!Array.isArray(hidden)||hidden.some(h=>!Array.isArray(h)||h.length!==2||!positive(h[0])||!positive(h[1])||!(raw.entries as Row[]).some((r:Row)=>r[0]===h[0]&&r[5].includes(h[1])))||new Set(hidden.map(h=>h.join(':'))).size!==hidden.length)throw new Error('Slot oculto inválido.')
+  if(hidden.length&&(!game.hasHiddenAbilities||rules.abilitySystem!=='normal-and-proven-hidden'))throw new Error('Habilidades ocultas não permitidas.')
+  const alternate=raw.alternateAbilitySlots??[];if(!Array.isArray(alternate)||alternate.some(h=>!Array.isArray(h)||h.length!==2||!positive(h[0])||!positive(h[1])||!(raw.entries as Row[]).some(r=>r[0]===h[0]&&r[5].includes(h[1]))||hidden.some(s=>s.join(':')===h.join(':')))||new Set(alternate.map(h=>h.join(':'))).size!==alternate.length)throw new Error('Slot de origem alternativa inválido.')
+  for(const r of raw.entries as Row[]){const slots=hidden.filter(h=>h[0]===r[0]),alt=alternate.filter(h=>h[0]===r[0]);if(slots.length>1||r[5].length-slots.length-alt.length>2)throw new Error('Quantidade de slots incompatível.') }
+  const formMap=raw.formSpeciesIds===undefined?{}:object(raw.formSpeciesIds,'Mapa de formas');for(const r of raw.entries as Row[]){if(!isSpeciesAllowedByGame(game.id,r[0])&&(r[0]<=10000||!positive(formMap[String(r[0])])||!isSpeciesAllowedByGame(game.id,formMap[String(r[0])] as number)))throw new Error('Forma moderna requer espécie explícita: '+r[1])}
+ }
+ if(raw.hiddenAbilityProofs!==undefined){const proofs=object(raw.hiddenAbilityProofs,'Provas de habilidade oculta');for(const [k,p] of Object.entries(proofs))if(!validateNativeEvidence(p)||!Array.isArray(raw.hiddenAbilitySlots)||!raw.hiddenAbilitySlots.some(h=>h.join(':')===k))throw new Error('Prova de habilidade oculta inválida.')}
+ if(raw.alternateAbilityProofs!==undefined){const proofs=object(raw.alternateAbilityProofs,'Provas de habilidade por origem alternativa');for(const [k,p] of Object.entries(proofs))if(!validateNativeEvidence(p)||!Array.isArray(raw.alternateAbilitySlots)||!raw.alternateAbilitySlots.some(h=>h.join(':')===k))throw new Error('Prova de habilidade por origem alternativa inválida.')}
+ if(raw.acquisitionEvidence!==undefined)for(const [k,p] of Object.entries(object(raw.acquisitionEvidence,'Provas de obtenção')))if(!seenIds.has(Number(k))||!validateNativeEvidence(p))throw new Error('Prova de obtenção inválida.')
+ for(const field of ['variantContent','moveContent'])if(raw[field]!==undefined)for(const [k,v] of Object.entries(object(raw[field],'Conteúdo opcional'))){if(!game.dlc.includes(v as DlcId))throw new Error('DLC de entrada incompatível.');if(field==='variantContent'&&!seenIds.has(Number(k)))throw new Error('Variante DLC órfã.');if(field==='moveContent'&&!/^\d+:\d+:\d+:\d+$/.test(k))throw new Error('Relação DLC inválida.')}
+ if(raw.moveMachines!==undefined){if(['none','unverified'].includes(game.machinePolicy))throw new Error('Máquinas tipadas não validadas neste jogo.');for(const [k,value] of Object.entries(object(raw.moveMachines,'Máquinas tipadas'))){const m=object(value,'Máquina tipada'),dual=game.machinePolicy==='tm-and-tr',number=Number(m.number),rawMachine=moves.get(Number(k))?.[4];if(!moves.has(Number(k))||!['tm','tr'].includes(String(m.kind))||(m.kind==='tr'&&!dual)||!Number.isInteger(m.number)||number<(dual?0:1)||number>(dual?99:game.tmCount)||rawMachine!==number+(m.kind==='tr'?100:0)||(m.acquisition!==undefined&&!validateNativeEvidence(m.acquisition)))throw new Error('TM/TR inválido.')}}
  if(rules.excludedMachineNumbers!==undefined&&(!Array.isArray(rules.excludedMachineNumbers)||rules.excludedMachineNumbers.some(v=>!positive(v))))throw new Error('Exclusão de máquina inválida.')
  if(raw.machineAccess!==undefined){const a=object(raw.machineAccess,'Acesso a máquinas');if(!Array.isArray(a.verifiedNumbers)||a.verifiedNumbers.some(v=>!positive(v))||!validUrl(a.source)||a.scope!==game.cutoff)throw new Error('Prova de acesso a máquinas inválida.')}
  return raw as unknown as CompactCatalog
@@ -62,22 +83,24 @@ const title=(s:string)=>s.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)
 const methodNames=new Map<number,MoveMethod>([[1,'level-up'],[2,'egg'],[3,'tutor'],[4,'tm']])
 const explicitLevel=(s:string)=>{const m=s.match(/\b(?:n[ií]vel(?:es)?|level)\s*(\d{1,3})\b/i);if(!m)return null;const n=Number(m[1]);return n>=1&&n<=100?n:null}
 export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:CompactAdapterOptions={}):AuditDataset{
- const s=parseCompactCatalog(input,expectedGame),game=gameRules(expectedGame),audited=options.auditSnapshot===true
+ const s=parseCompactCatalog(input,expectedGame),game=gameRules(expectedGame),audited=options.auditSnapshot===true,contentScope=validateContentScope(s.contentScope,expectedGame)
+ if(audited&&game.specialAdapterRequired&&(!options.specialAdapterApproved||!validateNativeEvidence(s.specialAdapterProof)))throw new Error('Adaptador Legends requer revisão e prova explícita; não usar regras de Liga.')
  if(audited&&!nonempty(options.reviewedAt))throw new Error('Catálogo exige data de revisão antes da ativação.')
  const checkedAt=options.reviewedAt??'não revisado; snapshot de compatibilidade'
- const data:AuditDataset={manifest:{datasetVersion:expectedGame+'-'+s.source+'-conservative-v1'+(s.catalogReviewRevision?'-'+s.catalogReviewRevision:''),schemaVersion:1,gameVersion:expectedGame,versionGroup:s.versionGroup,generation:game.generation,cutoff:game.cutoff,auditedAt:checkedAt,sample:audited?'Catálogo de campanha com opções individuais e golpes de acesso conservador. Métodos e combinações não comprovados continuam pendentes.':'Snapshot de compatibilidade ainda não autorizado; nenhum time habilitado.',exclusions:['origem externa à versão','transferência externa','eventos','conteúdo depois do marco da campanha','recursos simultâneos não comprovados']},
- evidence:[],species:[],variants:[],acquisitions:[],variantDecisions:[],abilities:[],abilityDecisions:[],abilityEffects:[],moves:[],learnset:[],moveDecisions:[],typeChart:historicalTypeChartFor(game.generation)}
+ const data:AuditDataset={manifest:{datasetVersion:expectedGame+'-'+s.source+'-conservative-v1'+(s.catalogReviewRevision?'-'+s.catalogReviewRevision:'')+(contentScope.includedDlc.length?'-dlc-'+[...contentScope.includedDlc].sort().join('-'):''),schemaVersion:1,gameVersion:expectedGame,versionGroup:s.versionGroup,generation:game.generation,cutoff:game.cutoff,...(game.generation>=5?{contentScope,adapterKind:game.specialAdapterRequired?game.id as 'legends-arceus'|'legends-za':'classic' as const}:{}),auditedAt:checkedAt,sample:audited?'Catálogo de campanha com opções individuais e golpes de acesso conservador. Métodos e combinações não comprovados continuam pendentes.':'Snapshot de compatibilidade ainda não autorizado; nenhum time habilitado.',exclusions:['origem externa à versão','transferência externa','eventos','conteúdo depois do marco da campanha','recursos simultâneos não comprovados']},
+ ...(s.versionDex?{versionDex:s.versionDex}:{}),evidence:[],species:[],variants:[],acquisitions:[],variantDecisions:[],abilities:[],abilityDecisions:[],abilityEffects:[],moves:[],learnset:[],moveDecisions:[],typeChart:historicalTypeChartFor(game.generation)}
  const evMap=new Map<string,Evidence>()
  function evidence(id:string,reference:string,locator:string,conclusion:string,conditions:string,origin='PokéAPI / fonte de catálogo'){
   const item={id,reference,locator,conclusion,conditions,origin,checkedAt}
   if(!evMap.has(id)){evMap.set(id,item);data.evidence.push(item)}
   return id
  }
+ if(audited&&game.specialAdapterRequired&&s.specialAdapterProof){const proof=s.specialAdapterProof;data.manifest.adapterEvidenceIds=[evidence('special-adapter',proof.source,proof.locator,'Adaptador de batalha e campanha específico revisado.',proof.conditions)]}
  const root=s.sources.pokeapi!
  const rowById=new Map(s.entries.map(r=>[r[0],r]))
  const moveById=new Map(s.moves.map(m=>[m[0],m]))
  const abById=new Map(s.abilities)
- const maxSpecies=[0,151,251,386,493][game.generation]
+ const maxSpecies=game.maxSpecies
  const variantEligible=new Set<string>()
  const sourceForPath=(row:Row):string=>{
   const method=row[4][0].toLowerCase(),loc=row[4][2].toLowerCase()
@@ -88,11 +111,12 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
  for(const r of s.entries){
   const [id,slug,name,types,path]=r
   const namedFormBases:Record<string,number>={'wormadam-sandy':413,'wormadam-trash':413,'deoxys-attack':386,'deoxys-defense':386,'deoxys-speed':386,'giratina-origin':487,'shaymin-sky':492,'rotom-heat':479,'rotom-wash':479,'rotom-frost':479,'rotom-fan':479,'rotom-mow':479}
-  const base=id<=maxSpecies?id:options.formSpeciesIds?.[id]??namedFormBases[slug]??s.entries.filter(x=>x[0]<=maxSpecies&&slug.startsWith(x[1]+'-')).sort((a,b)=>b[1].length-a[1].length)[0]?.[0]
-  if(!base||base>maxSpecies)throw new Error('Forma sem espécie histórica comprovada: '+slug)
+  const base=isSpeciesAllowedByGame(expectedGame,id)?id:s.formSpeciesIds?.[String(id)]??options.formSpeciesIds?.[id]??(game.generation<5?(namedFormBases[slug]??s.entries.filter(x=>x[0]<=maxSpecies&&slug.startsWith(x[1]+'-')).sort((a,b)=>b[1].length-a[1].length)[0]?.[0]):undefined)
+  if(!base||!isSpeciesAllowedByGame(expectedGame,base))throw new Error('Forma sem espécie histórica comprovada: '+slug)
   if(!data.species.some(x=>x.id===base))data.species.push({id:base,name:id===base?name:rowById.get(base)?.[2]??title(slug.split('-')[0])})
-  data.variants.push({id:slug,speciesId:base,name,types})
-  const evidenceId=evidence('native-'+slug,sourceForPath(r),path[2]+'; versão '+s.versionId,path[0],path[1])
+  data.variants.push({id:slug,speciesId:base,...(game.generation>=5?{pokemonId:id}:{}),name,types})
+  const nativeProof=s.acquisitionEvidence?.[String(id)]
+  const evidenceId=evidence('native-'+slug,nativeProof?.source??sourceForPath(r),(nativeProof?.locator??path[2])+'; versão '+s.versionId,path[0],nativeProof?.conditions??path[1])
   const acquisitionId='path-'+slug
   const acquisitionEvidence=[evidenceId]
   const breeding=/reprodu|breed/i.test(path[0]),proof=s.breedingProofs?.[String(id)]
@@ -101,8 +125,8 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
     acquisitionEvidence.push(evidence('breeding-'+slug,s.sources.breeding!,proof.sourceRow,'Reprodução com progenitores nativos registrados.',path[1]))
     if(proof.incense)acquisitionEvidence.push(evidence('incense-'+slug,s.sources.incense!,'Objeto necessário à reprodução',proof.incense,'Acesso anterior ao marco.'))
   }
-  data.acquisitions.push({id:acquisitionId,variantId:slug,method:path[0],conditions:path[1],gameVersion:expectedGame,cutoff:game.cutoff,evidenceIds:acquisitionEvidence})
-  const pathReviewed=audited&&nonempty(path[2])&&(!breeding||breedingVerified)
+  data.acquisitions.push({id:acquisitionId,variantId:slug,method:path[0],conditions:path[1],gameVersion:expectedGame,cutoff:game.cutoff,evidenceIds:acquisitionEvidence,...(s.variantContent?.[String(id)]?{requiredDlc:s.variantContent[String(id)]}:{})})
+  const pathReviewed=audited&&nonempty(path[2])&&(!breeding||breedingVerified)&&(game.generation<5||!isBattleOnlyVariantSlug(slug))&&isContentAllowed(contentScope,s.variantContent?.[String(id)])
   if(pathReviewed)variantEligible.add(slug)
   data.variantDecisions.push({variantId:slug,status:pathReviewed?'eligible':'unverified',acquisitionIds:[acquisitionId],evidenceIds:acquisitionEvidence,reason:pathReviewed?path[1]:'Origem compacta ainda não aprovada editorialmente ou sem localizador verificável.'})
  }
@@ -110,7 +134,8 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
   const proof=evidence('historical-abilities',root,'pokemon_abilities.csv e pokemon_abilities_past.csv; geração '+game.generation,'Slots normais históricos sem habilidades ocultas.','Não inferir efeito defensivo.')
   data.abilities=s.abilities.map(([,slug])=>({id:slug,name:title(slug)}))
   data.abilityEffects=data.abilities.map(a=>({abilityId:a.id,kind:'unknown',conditions:'Efeito por tipo ainda não auditado; defesa combinada indeterminada.',evidenceIds:[]}))
-  for(const r of s.entries)for(const no of r[5])data.abilityDecisions.push({variantId:r[1],abilityId:abById.get(no)!,status:variantEligible.has(r[1])?'eligible':'unverified',conditions:'Slot normal histórico, não habilidade oculta.',evidenceIds:[proof]})
+  const hidden=new Set(s.hiddenAbilitySlots?.map(h=>h.join(':'))??[]),alternate=new Set(s.alternateAbilitySlots?.map(h=>h.join(':'))??[])
+  for(const r of s.entries)for(const no of r[5]){const key=r[0]+':'+no,isHidden=hidden.has(key),isAlternate=alternate.has(key),special=isHidden||isAlternate,specialProof=isHidden?s.hiddenAbilityProofs?.[key]:s.alternateAbilityProofs?.[key],access=!!(special&&validateNativeEvidence(specialProof));const evs=access&&specialProof?[evidence('ability-access-'+key,specialProof.source,specialProof.locator,isHidden?'Acesso nativo à habilidade oculta demonstrado.':'Origem nativa alternativa comprovada.',specialProof.conditions)]:[];data.abilityDecisions.push({variantId:r[1],abilityId:abById.get(no)!,status:variantEligible.has(r[1])&&(!special||access)?'eligible':'unverified',conditions:special?(specialProof?.conditions??'Origem específica compatível; acesso nativo não comprovado.'):'Slot normal histórico, não habilidade oculta.',evidenceIds:[proof,...evs],...(game.generation>=5?{slot:isHidden?'hidden' as const:isAlternate?'alternate' as const:'normal' as const,...(isHidden?{hiddenAbilityEvidenceIds:evs}:isAlternate?{alternateAbilityEvidenceIds:evs}:{})}:{})})}
  }
  const minCache=new Map<number,number|null>()
  function earliest(id:number,seen=new Set<number>()):number|null{
@@ -140,18 +165,20 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
    if(method==='tutor'&&['red','blue','yellow','gold','silver'].includes(expectedGame))continue
    const [,moveSlug,type,rawCategory,machine]=m,category=damageCategory(expectedGame,type,rawCategory)
    if(!moveSeen.has(moveSlug)){data.moves.push({id:moveSlug,name:title(moveSlug),type,category});moveSeen.add(moveSlug)}
-   let effectiveMethod=method,condition='Compatibilidade registrada; acesso à técnica não comprovado.',access:string[]=[]
+   let effectiveMethod:MoveMethod=method,condition='Compatibilidade registrada; acesso à técnica não comprovado.',access:string[]=[]
    if(method==='level-up'&&minimum!==null&&level>minimum){
     condition='Treinar exemplar nativo obtível a partir do nível '+minimum+' até o nível '+level+'.'
     access=[evidence('level-'+slug+'-'+level,root,'pokemon_moves.csv e caminho de '+slug,'Nível posterior ao nível mínimo plausível comprovado.',condition)]
-   }else if(method==='tm'&&!excluded.has(machine)){
+   }else if(method==='tm'&&s.moveMachines?.[String(moveNo)]){
+    const typed=s.moveMachines[String(moveNo)];effectiveMethod=typed.kind;if(!excluded.has(machine)&&validateNativeEvidence(typed.acquisition)){condition=typed.kind.toUpperCase()+String(typed.number).padStart(2,'0')+' · '+typed.acquisition.conditions;access=[evidence('typed-machine-'+moveNo,typed.acquisition.source,typed.acquisition.locator,'Máquina desta versão comprovada.',condition)]}
+   }else if(method==='tm'&&game.machinePolicy!=='tm-and-tr'&&!excluded.has(machine)&&game.machinePolicy!=='none'&&game.machinePolicy!=='unverified'){
     const hm=game.fieldMoves.find(f=>f.machine.startsWith('HM')&&Number(f.machine.slice(2))+100===machine&&f.moveId===moveSlug)
     const hmLocation=hm?s.hmLoc[String(machine)]:undefined
     if(hm&&nonempty(hmLocation)&&(validUrl(s.sources.machines)||verifiedMachines.has(machine))){
      effectiveMethod='hm';condition=hm.machine+' · '+hmLocation+'; uso no campo depende da insígnia e progresso.'
      access=[evidence('machine-'+machine,s.machineAccess?.source??s.sources.machines!,hm.machine,condition,'Fonte interna da versão antes do marco.')]
     }else if(machine>0&&machine<=game.tmCount&&verifiedMachines.has(machine)&&s.machineAccess){
-     condition='TM'+String(machine).padStart(2,'0')+' de acesso comprovado; consumível, quantidade simultânea não auditada.'
+     condition='TM'+String(machine).padStart(2,'0')+' de acesso comprovado; '+(game.tmReusable?'reutilizável.':game.machinePolicy==='crafted'?'criação/consumo conforme receita comprovada; recursos simultâneos não auditados.':'consumível, quantidade simultânea não auditada.')
      access=[evidence('machine-'+machine,s.machineAccess.source,'TM'+machine,condition,'Fonte interna da versão antes do marco.')]
     }
    }
@@ -169,8 +196,8 @@ export function compactToAuditDataset(input:unknown,expectedGame:GameId,options:
    const key=slug+':'+moveSlug,relId='compact-'+key+':'+effectiveMethod+':'+level
    if(relationSeen.has(relId))continue
    relationSeen.add(relId)
-   const eligible=audited&&variantEligible.has(slug)&&access.length>0
-   const rel:AuditDataset['learnset'][number]={id:relId,variantId:slug,moveId:moveSlug,method:effectiveMethod,conditions:condition,versionGroup:s.versionGroup,availableBeforeCutoff:eligible,evidenceIds:[common],methodEvidenceIds:eligible?access:[]}
+   const eligible=audited&&variantEligible.has(slug)&&access.length>0&&(game.generation<5||moveNo<10000)&&isContentAllowed(contentScope,s.moveContent?.[r[0]+':'+moveNo+':'+methodNo+':'+level])
+   const rel:AuditDataset['learnset'][number]={id:relId,variantId:slug,moveId:moveSlug,method:effectiveMethod,conditions:condition,versionGroup:s.versionGroup,availableBeforeCutoff:eligible,...(s.moveContent?.[r[0]+':'+moveNo+':'+methodNo+':'+level]?{requiredDlc:s.moveContent[r[0]+':'+moveNo+':'+methodNo+':'+level]}:{}),evidenceIds:[common],methodEvidenceIds:eligible?access:[]}
    data.learnset.push(rel);const group=decisions.get(key)??[];group.push(rel);decisions.set(key,group)
   }
  }

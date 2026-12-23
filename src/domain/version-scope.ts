@@ -1,0 +1,10 @@
+import {gameRules,isSpeciesAllowedByGame,type GameId,type DlcId} from './games'
+export interface VersionDex { scope:'regional'; speciesIds:number[]; source:string; pokedexIds:number[] }
+export interface ContentScope { includedDlc:DlcId[] }
+export interface NativeEvidence {source:string;locator:string;conditions:string}
+const obj=(x:unknown):Record<string,unknown>=>{if(!x||typeof x!=='object'||Array.isArray(x))throw new Error('Escopo de jogo inválido.');return x as Record<string,unknown>}
+export function validateNativeEvidence(x:unknown):x is NativeEvidence {if(!x||typeof x!=='object'||Array.isArray(x))return false; const r=x as Record<string,unknown>;return typeof r.source==='string'&&/^https:\/\//.test(r.source)&&typeof r.locator==='string'&&!!r.locator.trim()&&typeof r.conditions==='string'&&!!r.conditions.trim()}
+export function validateVersionDex(input:unknown,gameId:GameId):VersionDex {const r=obj(input),s=r.speciesIds,d=r.pokedexIds;if(r.scope!=='regional'||typeof r.source!=='string'||!/^https:\/\//.test(r.source)||!Array.isArray(s)||!s.length||new Set(s).size!==s.length||s.some(x=>typeof x!=='number'||!isSpeciesAllowedByGame(gameId,x))||!Array.isArray(d)||!d.length||new Set(d).size!==d.length||d.some(x=>!Number.isInteger(x)||x<=1))throw new Error('Pokédex regional de versão inválida.');return r as unknown as VersionDex}
+export function validateContentScope(input:unknown,gameId:GameId):ContentScope {const r=input===undefined?{includedDlc:[]}:obj(input);const enabled=r.includedDlc,possible=gameRules(gameId).dlc;if(!Array.isArray(enabled)||new Set(enabled).size!==enabled.length||enabled.some(x=>!possible.includes(x)))throw new Error('DLC fora das opções desta versão.');return {includedDlc:enabled as DlcId[]}}
+/** DLC declarations don't add content; a separate audited manifest with matching scope and acquisition proof is required. */
+export function isContentAllowed(scope:ContentScope,required:DlcId|undefined):boolean{return required===undefined||scope.includedDlc.includes(required)}

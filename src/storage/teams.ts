@@ -84,6 +84,9 @@ export async function saveTeam(team: Team): Promise<Team> {
 
 /** Global library aggregates records, never converts a team to another game. */
 export async function listAllTeams():Promise<Team[]>{
- const groups=await Promise.all(gameIds.map(id=>listTeams(id)))
+ // Avoid opening empty databases for every newly registered, inactive title.
+ let known:Set<string|undefined>|undefined
+ if(typeof indexedDB.databases==='function'){try{known=new Set((await indexedDB.databases()).map(db=>db.name))}catch{/* browser blocks enumeration; preserve legacy traversal */}}
+ const groups=await Promise.all(gameIds.filter(id=>!known||known.has(teamDatabaseName(id))).map(id=>listTeams(id)))
  return groups.flat().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))
 }

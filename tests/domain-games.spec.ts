@@ -15,8 +15,9 @@ function sample(id:GameId) {
   abilities:[],hmLoc:{'101':'Vermilion'},rules:{excludedMachineNumbers:[2]},sources:{pokeapi:'https://example.test/fixture',machines:'https://example.test/fixture'},machineAccess:{verifiedNumbers:[1,2],scope:g.cutoff,source:'https://example.test/fixture'}}
 }
 test('16 registros, grupos e limites de geração; nenhum jogo pendente é habilitado por engano',()=>{
- expect(gameIds).toHaveLength(16);expect(new Set(gameIds.map(x=>games[x].versionId)).size).toBe(16)
- for(const id of gameIds){const rules=gameRules(id);expect(rules.hasAbilities).toBe(rules.generation>=3);expect(rules.hasGender).toBe(rules.generation>=2);expect(rules.hasHeldItems).toBe(rules.generation>=2);expect(rules.hasNatures).toBe(rules.generation>=3);expect(rules.statKeys).toHaveLength(rules.generation===1?5:6);expect(rules.types).toHaveLength(rules.generation===1?15:17)}
+ const legacy=gameIds.filter(id=>games[id].generation<=4)
+ expect(legacy).toHaveLength(16);expect(new Set(legacy.map(x=>games[x].versionId)).size).toBe(16)
+ for(const id of legacy){const rules=gameRules(id);expect(rules.hasAbilities).toBe(rules.generation>=3);expect(rules.hasGender).toBe(rules.generation>=2);expect(rules.hasHeldItems).toBe(rules.generation>=2);expect(rules.hasNatures).toBe(rules.generation>=3);expect(rules.statKeys).toHaveLength(rules.generation===1?5:6);expect(rules.types).toHaveLength(rules.generation===1?15:17)}
  expect(games.red.versionGroup).toBe(games.blue.versionGroup);expect(games.red.versionId).not.toBe(games.blue.versionId)
  expect(games.gold.cutoff).toBe('before-first-red');expect(games.platinum.cutoff).toBe('before-first-champion')
  expect(availableGameIds).toContain('soulsilver')
@@ -85,15 +86,19 @@ test('auditoria recusa matriz Gen I moderna e habilidade inexistente',()=>{
 })
 test('IndexedDB isolado por versão, biblioteca global agrega sem converter',async({page})=>{
  await page.goto('/')
- const result=await page.evaluate(async()=>{
-  const path='/src/storage/teams.ts';const storage=await import(path)
-  const now=new Date().toISOString();const id=crypto.randomUUID()
-  const red={id,name:'Vermelho',gameVersion:'red',createdAt:now,updatedAt:now,revision:0,datasetVersion:'fixture',members:[]}
-  const blue={...red,name:'Azul',gameVersion:'blue'}
-  const a=await storage.saveTeam(red),b=await storage.saveTeam(blue)
-  const all=await storage.listAllTeams()
-  let conflict=false;try{await storage.saveTeam({...a,revision:0})}catch(e){conflict=e instanceof storage.TeamConflictError}
-  return {red:(await storage.getTeam(id,'red')).name,blue:(await storage.getTeam(id,'blue')).name,ss:await storage.getTeam(id,'soulsilver'),games:all.filter((t:{id:string})=>t.id===id).map((t:{gameVersion:string})=>t.gameVersion).sort(),conflict,rev:b.revision}
+ // Seed a deliberate UUID collision in two real game databases, then exercise the
+ // compiled application. No dev-only source import or test API in production.
+ const id=await page.evaluate(async()=>{
+  const now=new Date().toISOString(),id=crypto.randomUUID()
+  for(const [gameVersion,name] of [['red','Vermelho'],['blue','Azul']]){
+   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open('dexu-'+gameVersion,1);req.onupgradeneeded=()=>req.result.createObjectStore('teams',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+   await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');tx.objectStore('teams').put({id,name,gameVersion,createdAt:now,updatedAt:now,revision:1,datasetVersion:'fixture',members:[]});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})
+  }return id
  })
- expect(result).toEqual({red:'Vermelho',blue:'Azul',games:['blue','red'],conflict:true,rev:1})
+ await page.goto('/times');await expect(page.locator('.global-team-list li')).toHaveCount(2)
+ await page.locator(`a[href="/red/times/${id}"]`).click();await expect(page.getByRole('heading',{name:'Vermelho',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Editar nome do time'}).click();await page.getByRole('textbox',{name:'Nome do time'}).fill('Vermelho revisado');await page.getByRole('button',{name:'Salvar nome'}).click();await expect(page.getByText('Salvo neste navegador')).toBeVisible()
+ await page.goto('/times');await expect(page.locator('.global-team-list li')).toHaveCount(2);await expect(page.locator(`a[href="/red/times/${id}"]`)).toContainText('Vermelho revisado');await expect(page.locator(`a[href="/blue/times/${id}"]`)).toContainText('Azul')
+ await page.locator(`a[href="/blue/times/${id}"]`).click();await expect(page.getByRole('heading',{name:'Azul',exact:true})).toBeVisible()
+ await page.goto('/soulsilver/times/'+id);await expect(page.getByText('Time não encontrado neste navegador.')).toBeVisible()
 })
