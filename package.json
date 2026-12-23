@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "build": "tsc --noEmit && vite build",
-    "test:data": "node scripts/test-data-provenance.mjs && node scripts/test-gen1-catalogs.mjs && node scripts/test-versioned-catalogs.mjs && node scripts/test-all-catalogs.mjs && node scripts/test-descriptions.mjs && node scripts/test-national-types.mjs && node scripts/test-modern-catalogs.mjs && node scripts/test-modern-descriptions.mjs public/datasets/descriptions index-gen5.json && node scripts/test-modern-descriptions.mjs public/datasets/descriptions index-gen6.json"
+    "test:data": "node scripts/test-data-provenance.mjs && node scripts/test-gen1-catalogs.mjs && node scripts/test-versioned-catalogs.mjs && node scripts/test-all-catalogs.mjs && node scripts/test-descriptions.mjs && node scripts/test-national-types.mjs && node scripts/test-modern-catalogs.mjs && node scripts/test-modern-descriptions.mjs public/datasets/descriptions index-gen5.json && node scripts/test-modern-descriptions.mjs public/datasets/descriptions index-gen6.json && node scripts/test-gen7-catalogs.mjs && node scripts/test-modern-descriptions.mjs public/datasets/descriptions index-gen7.json"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",

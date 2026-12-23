@@ -9,8 +9,8 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1365, height: 900 
 
     await expect(page.getByRole('heading', { name: /escolha seu jogo/i })).toBeVisible()
     await expect(page.getByRole('link', { name: /entrar em soulsilver/i })).toBeVisible()
-    await expect(page.locator('.upcoming-game')).toHaveCount(23)
-    for(const game of ['HeartGold','Gold','Silver','Crystal','Red','Blue','Yellow','Ruby','Sapphire','Emerald','FireRed','LeafGreen','Diamond','Pearl','Platinum','Black','White','Black 2','White 2','X','Y','Omega Ruby','Alpha Sapphire']){
+    await expect(page.locator('.upcoming-game')).toHaveCount(29)
+    for(const game of ['HeartGold','Gold','Silver','Crystal','Red','Blue','Yellow','Ruby','Sapphire','Emerald','FireRed','LeafGreen','Diamond','Pearl','Platinum','Black','White','Black 2','White 2','X','Y','Omega Ruby','Alpha Sapphire','Sun','Moon','Ultra Sun','Ultra Moon',"Let's Go, Pikachu!","Let's Go, Eevee!"]){
       await expect(page.locator('.upcoming-game').filter({has:page.getByText(game,{exact:true})})).toHaveCount(1)
     }
 

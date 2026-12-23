@@ -1455,3 +1455,15 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 
 .coverage-scope{margin:0 14px 9px;color:var(--muted);font-size:.76rem}.coverage-scope summary{cursor:pointer;font-weight:650}.coverage-scope ul{padding-left:17px;margin:6px 0;line-height:1.5}
 .global-team-unavailable{display:flex;align-items:center;gap:14px;color:#b3c7d5;padding:12px 4px}.global-team-unavailable>div{flex:1}.global-team-unavailable>b{color:#8fa6b6}
+/* Alola and Kanto revisit: deliberately distinct game palettes. */
+.home-new .game-sun{--card-back:#874521;background:#874521}.home-new .game-sun .game-bg{background:repeating-conic-gradient(from 8deg at 25% 50%,#ffce71 0 6deg,#df934e 7deg 16deg,#a85435 17deg 25deg)}
+.home-new .game-moon{--card-back:#433760;background:#433760}.home-new .game-moon .game-bg{background:radial-gradient(circle at 18% 38%,#b8b3e0 0 17%,#7267aa 18% 32%,#434168 33% 58%,#312f51 59%)}
+.home-new .game-ultra-sun{--card-back:#6d3a2a;background:#6d3a2a}.home-new .game-ultra-sun .game-bg{background:repeating-conic-gradient(from 15deg at 22% 58%,#f5ce7b 0 4deg,#b77544 5deg 14deg,#6c3b2c 15deg 22deg)}
+.home-new .game-ultra-moon{--card-back:#343b68;background:#343b68}.home-new .game-ultra-moon .game-bg{background:linear-gradient(145deg,#7c9dd870 0 12%,transparent 13% 35%,#9b8fc284 36% 44%,transparent 45%),radial-gradient(ellipse at 22% 55%,#8a9dc4,#343b68 65%)}
+.home-new .game-lets-go-pikachu{--card-back:#7b641b;background:#7b641b}.home-new .game-lets-go-pikachu .game-bg{background:radial-gradient(circle at 18% 52%,#ffe67e 0 16%,#d4ab46 17% 31%,#a47c2a 32% 48%,#7b641b 49%)}
+.home-new .game-lets-go-eevee{--card-back:#724d36;background:#724d36}.home-new .game-lets-go-eevee .game-bg{background:repeating-linear-gradient(35deg,#b78d6c 0 15px,#cba482 16px 18px,#a67957 19px 34px)}
+@media(min-width:1050px){.home-new .generation-group[data-count="6"] .upcoming{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.home-new .game-lets-go-pikachu strong,.home-new .game-lets-go-eevee strong{font-size:11px;line-height:1.15}.home-new .game-sun small,.home-new .game-moon small{font-size:8px}}
+.sprite-source-note{font-size:.74rem;color:var(--muted);margin:0 0 9px;line-height:1.4}
+
+.team-builder-page .member-portrait h3 small{flex-shrink:0;white-space:nowrap;overflow-wrap:normal}

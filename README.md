@@ -25,7 +25,7 @@ O Dexu ajuda você a:
 
 O resultado não é uma nota automática nem uma receita pronta. É uma visão honesta das possibilidades para você tomar decisões melhores.
 
-## Vinte e quatro jogos, o contexto de cada jornada
+## Trinta jogos, o contexto de cada jornada
 
 | Geração | Versões internacionais | Recorte da campanha |
 |---|---|---|
@@ -35,10 +35,11 @@ O resultado não é uma nota automática nem uma receita pronta. É uma visão h
 | IV | Diamond, Pearl, Platinum, HeartGold, SoulSilver | Antes do primeiro Campeão ou de Red, conforme o jogo |
 | V | Black, White, Black 2, White 2 | Antes do desfecho da história (B/W) ou de Iris (B2/W2) |
 | VI | X, Y, Omega Ruby, Alpha Sapphire | Antes do primeiro Campeão |
+| VII | Sun, Moon, Ultra Sun, Ultra Moon, Let’s Go Pikachu, Let’s Go Eevee | Antes do primeiro Campeão |
 
-A Pokédex nacional reúne as **721 espécies das gerações I–VI** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém todas as espécies da Pokédex Nacional da edição, sem confundir essa lista com a Pokédex regional ou a campanha; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica. As 24 edições disponíveis têm cobertura das linhas de descrição correspondentes à sua época. Em edições futuras, resumos ainda em preparação exibem a indicação de indisponibilidade, em vez de reutilizar texto de outro jogo.
+A Pokédex nacional reúne as **809 espécies das gerações I–VII** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém a Pokédex Nacional ou o elenco compatível auditado da edição, quando não existe Pokédex Nacional no próprio jogo, sem confundir essa lista com a Pokédex regional ou a campanha; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica. As 30 edições disponíveis têm cobertura das linhas de descrição correspondentes à sua época. Em edições futuras, resumos ainda em preparação exibem a indicação de indisponibilidade, em vez de reutilizar texto de outro jogo.
 
-A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos.
+A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos. Em Sun e Moon, o fallback identificado é o ícone da geração VII, pois o modelo específico da edição não foi verificado. Ultra Sun/Moon e Let’s Go usam modelos GIF do próprio grupo quando disponíveis, carregados sob intenção ou detalhe, com ícones estáticos para movimento reduzido.
 
 ## Seu time, do seu jeito
 

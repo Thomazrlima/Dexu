@@ -1,6 +1,6 @@
 import {isGameId} from './domain/games'
 import { GlobalTeams, GlobalPokedex } from './GlobalPages'
-import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
+import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import lightLogoUrl from '../assets/visuals/dexu-logo-cutout.png'
@@ -49,15 +49,17 @@ function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
   </header>
 }
 
-function GameArt({game,hero=false}:{game:UiGame;hero?:boolean}) {
+function GameArt({game,hero=false,animate=true}:{game:UiGame;hero?:boolean;animate?:boolean}) {
   const src=spriteUrl(game,game.spriteId)
-  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true">{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{hasAnimatedSprite(game)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading="eager" decoding="async" onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
+  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true" title={spriteLabel(game)}>{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{animate&&hasAnimatedSprite(game,game.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading={hero?'eager':'lazy'} decoding="async" onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
 }
 function GameTile({game,section=''}:{game:UiGame;section?:string}) {
   const available=availableGameIds.includes(game.id)
-  const content=<><span className="game-bg"/><GameArt game={game}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}</small></div><span>{game.platform}</span></>
+  const [intent,setIntent]=useState(false)
+  const heavy=generationNumber(game.generation)>=7
+  const content=<><span className="game-bg"/><GameArt game={game} animate={!heavy||intent}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}{game.id==='sun'||game.id==='moon'?' · Ícone Gen VII':''}</small></div><span>{game.platform}</span></>
   const props={className:'upcoming-game game-'+game.id,style:{'--game-bg':game.background,'--game-accent':game.accent} as React.CSSProperties}
-  return available ? <a {...props} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
+  return available ? <a {...props} onPointerEnter={e=>{if(e.pointerType==='mouse')setIntent(true)}} onPointerLeave={()=>setIntent(false)} onFocus={()=>setIntent(true)} onBlur={()=>setIntent(false)} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
 }
 function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const feature=uiGames.find(game=>game.id==='soulsilver')!
