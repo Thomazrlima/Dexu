@@ -8,7 +8,7 @@ import './team-print.css'
 const typeNames:Record<string,string>={normal:'Normal',fighting:'Lutador',flying:'Voador',poison:'Venenoso',ground:'Terrestre',rock:'Pedra',bug:'Inseto',ghost:'Fantasma',steel:'Aço',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',psychic:'Psíquico',ice:'Gelo',dragon:'Dragão',dark:'Sombrio',fairy:'Fada'}
 
 function PrintPortrait({game,id,name}:{game:UiGame;id?:number;name:string}){
- return <div className="pdf-portrait" data-icon={game.spriteFolder.endsWith('/icons')} data-pixel={generationNumber(game.generation)<=5}>
+ return <div className="pdf-portrait" data-icon={game.spriteFolder.endsWith('/icons')} data-pixel={generationNumber(game.generation)<=5} data-classic={generationNumber(game.generation)===1}>
   <span className="pdf-portrait-fallback" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
   {id&&<img src={spriteUrl(game,id)} alt={name} loading="eager" decoding="sync" hidden referrerPolicy="no-referrer" onLoad={e=>{e.currentTarget.hidden=false}} onError={e=>{e.currentTarget.hidden=true}}/>}
  </div>
