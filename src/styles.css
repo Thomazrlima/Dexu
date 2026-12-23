@@ -1302,3 +1302,123 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
  #root,.page-shell,.builder-workspace{display:block!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
  .print-team{position:static!important;inset:auto!important;}
 }
+
+/* GX2 filters: search is a single primary action; short grouped controls replace forms. */
+.dex-filter-bar{display:flex;flex-direction:column;gap:12px;margin:4px 0 23px}
+.dex-search{display:flex;align-items:center;gap:12px;padding:0 17px;background:#172f43;border:1px solid #456178;border-radius:13px;min-height:51px;color:#a5bfce}
+.dex-search:focus-within{border-color:#ff826e;box-shadow:0 0 0 2px #ff826e2c}
+.dex-search input{flex:1;min-width:0;border:0;background:none;color:#f8f5ea;font:inherit;outline:none}
+.dex-search input::-webkit-search-cancel-button{display:none}
+.dex-search input:focus{outline:none}
+.dex-search button{border:0;background:transparent;color:#b9cfdb;font-size:23px;cursor:pointer}
+.dex-filter-controls,.dex-filter-menus{display:flex;align-items:center;gap:9px;min-width:0}
+.dex-filter-controls{justify-content:space-between;flex-wrap:wrap}
+.generation-segments{display:flex;gap:4px;align-items:center;padding:4px;background:#182f43;border-radius:11px;border:1px solid #3d566b}
+.generation-segments>span{margin:0 7px;color:#b5c8d4;font-size:11px;font-weight:700}
+.generation-segments button{background:none;border:0;border-radius:7px;min-width:36px;padding:8px 11px;color:#bed0db;font-weight:700;cursor:pointer}
+.generation-segments button[aria-pressed=true]{background:#fa7869;color:#172c3e}
+.filter-menu{position:relative;min-width:0;display: inline-flex}
+.filter-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:138px;min-height:43px;padding:7px 10px;background:#1d374c;color:#e9f1f4;border:1px solid #3f5b70;border-radius:10px;text-align:left;cursor:pointer}
+.filter-trigger>span{display:flex;flex:1;flex-direction:column;line-height:1.16;min-width:0}
+.filter-trigger small{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#aac0cd;font-weight:700}
+.filter-trigger b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filter-trigger.has-filter{border-color:#f88d75}
+.filter-trigger:focus-visible{outline:2px solid #ff8773;outline-offset:3px}
+.filter-popover{position:absolute;right:0;top:calc(100% + 7px);z-index:50;width:max-content;min-width:205px;max-width:calc(100vw - 30px);max-height:290px;overflow:auto;background:#fcf7eb;color:#1a3244;box-shadow:0 14px 42px #07121d66;border-radius:12px;padding:6px;border:1px solid #d9cebd}
+.filter-popover button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;min-height:36px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font-size:13px;cursor:pointer}
+.filter-popover button[aria-selected=true]{background:#f4d9c8;color:#1c3243}
+.filter-popover button:hover,.filter-popover button:focus-visible{background:#ece5d6;outline:0}
+.filter-popover button>span{flex:1;display:flex;flex-direction:column}
+.filter-popover button small{font-size:10px;color:#786f63;margin-top:3px}
+.filter-popover button i:last-child:not(.filter-dot){font-style:normal;color:#9b4a38}
+.filter-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;background:currentColor;box-shadow:0 0 0 1px #b5c6ce66}
+.clear-filters{border:0;background:none;color:#f9a28f;font-weight:650;font-size:12px;min-height:42px;padding:6px;cursor:pointer}
+@media(max-width:650px){.dex-filter-controls{align-items:stretch;flex-direction:column;gap:8px}.generation-segments{justify-content:space-between}.generation-segments button{flex:1;padding-inline:8px;min-width:0}.generation-segments>span{font-size:10px}.dex-filter-menus{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}.filter-trigger{min-width:0;width:100%;padding:7px 9px}.filter-menu{display:flex}.filter-popover{left:0;right:auto;width:max-content;min-width:190px}.dex-filter-menus>.filter-menu:nth-child(2) .filter-popover{left:auto;right:0}}
+@media(max-width:380px){.dex-filter-menus .clear-filters{grid-column:1/-1;min-height:25px;justify-self:end}.dex-filter-menus{grid-template-columns:1fr 1fr}}
+
+/* High-contrast cartridge plates. The background artwork is confined to the
+   sprite side, with a solid color field across labels for legibility. */
+.home-new .upcoming-game{background:var(--card-back,var(--game-bg));padding:11px 16px;gap:15px;min-height:117px;isolation:isolate;border:1px solid #ffffff16;}
+.home-new .upcoming-game::after{background:linear-gradient(90deg,transparent 0%,transparent 25%,var(--card-back,var(--game-bg)) 50%);z-index:-1}
+.home-new .upcoming-game .game-bg{inset:0;z-index:-2}
+.home-new .upcoming-game .game-bg:before{opacity:.92}
+.home-new .upcoming-game .game-bg:after{opacity:.77}
+.home-new .upcoming-game strong{font-size:19px;color:#fff;line-height:1.1;letter-spacing:-.025em}
+.home-new .upcoming-game small{font-size:11px;color:#f8efdde0;font-weight:600}
+.home-new .upcoming-game .game-art{width:102px;height:91px}
+.home-new .upcoming-game .game-art img{width:86px;height:86px;filter:drop-shadow(0 3px 0 #10202c50)}
+.home-new .game-red{--card-back:#87252f}
+.home-new .game-blue{--card-back:#153e99}
+.home-new .game-yellow{--card-back:#8b6a04}
+.home-new .game-gold{--card-back:#74601b}
+.home-new .game-silver{--card-back:#3f526d}
+.home-new .game-crystal{--card-back:#146278}
+.home-new .game-ruby{--card-back:#68152c}
+.home-new .game-sapphire{--card-back:#0b4565}
+.home-new .game-emerald{--card-back:#135a42}
+.home-new .game-firered{--card-back:#a33315}
+.home-new .game-leafgreen{--card-back:#3f702d}
+.home-new .game-diamond{--card-back:#284c79}
+.home-new .game-pearl{--card-back:#80516b}
+.home-new .game-platinum{--card-back:#302741}
+.home-new .game-heartgold{--card-back:#965821}
+.home-new .game-soulsilver{--card-back:#365e78}
+.home-new .game-red .game-bg:before{background:#f16456}
+.home-new .game-red .game-bg:after{background:#f8b875}
+.home-new .game-blue .game-bg:before{background:repeating-radial-gradient(ellipse at 9% 100%,transparent 0 22px,#4f9bf1 24px 36px,transparent 38px 50px)}
+.home-new .game-blue .game-bg:after{background:#7ebafa}
+.home-new .game-yellow .game-bg:before{background:#fce052}
+.home-new .game-yellow .game-bg:after{background:#fff4b0}
+.home-new .game-gold .game-bg:before{background:repeating-conic-gradient(from 0deg at 52% 50%,#e3c24b 0deg 9deg,transparent 9deg 20deg)}
+.home-new .game-gold .game-bg:after{background:#f2d46d}
+.home-new .game-heartgold .game-bg:before{background:conic-gradient(from 15deg at 33% 72%,#f2ad55 0deg 48deg,#d38435 49deg 100deg,#f3c471 101deg 150deg,transparent 151deg);clip-path:circle(58% at 34% 52%)}
+.home-new .game-heartgold .game-bg:after{background:#ffd484}
+.home-new .game-silver .game-bg:before{background:#9eb4ce}
+.home-new .game-silver .game-bg:after{background:#d6e4ef}
+.home-new .game-crystal .game-bg:before{background:#5ec7de}
+.home-new .game-crystal .game-bg:after{background:#bbf4f6}
+.home-new .game-ruby .game-bg:before{background:#cb404f}
+.home-new .game-ruby .game-bg:after{background:#f36f3f}
+.home-new .game-sapphire .game-bg:before{background:repeating-radial-gradient(ellipse at 14% 100%,transparent 0 27px,#38b1d2 29px 39px,transparent 41px 55px)}
+.home-new .game-sapphire .game-bg:after{background:#68c9df}
+.home-new .game-emerald .game-bg:before{background:#43ac79}
+.home-new .game-emerald .game-bg:after{background:#99dd9d}
+.home-new .game-firered .game-bg:before{background:#f47c34}
+.home-new .game-firered .game-bg:after{background:#ffb34c}
+.home-new .game-leafgreen .game-bg:before{background:#8fbf57}
+.home-new .game-leafgreen .game-bg:after{background:#d5ea87}
+.home-new .game-diamond .game-bg:before{background:#6ea6e4}
+.home-new .game-diamond .game-bg:after{background:#e1f4ff}
+.home-new .game-pearl .game-bg:before{background:repeating-radial-gradient(circle at 49% 50%,#e2acd0 0 8px,transparent 9px 22px)}
+.home-new .game-pearl .game-bg:after{background:#f1d3e8}
+.home-new .game-platinum .game-bg:before{background:#8e6da5}
+.home-new .game-platinum .game-bg:after{background:#cab8df}
+@media(max-width:480px){.home-new .upcoming-game{padding:7px 5px;gap:4px;min-height:96px}.home-new .upcoming-game strong{font-size:13px}.home-new .upcoming-game small{font-size:9px}.home-new .upcoming-game .game-art{width:62px;height:70px}.home-new .upcoming-game .game-art img{width:61px;height:61px}.home-new .upcoming-game::after{background:linear-gradient(90deg,transparent 0%,transparent 25%,var(--card-back,var(--game-bg)) 60%)}}
+.collection-toolbar .filter-trigger{min-width:118px}
+.pokedex-dialog .filter-trigger,.move-picker .filter-trigger{background:var(--raised);color:var(--text);border-color:var(--line);min-width:112px;height:43px}
+.pokedex-dialog .filter-trigger small,.move-picker .filter-trigger small{color:var(--muted)}
+.pokedex-dialog .filter-trigger.has-filter,.move-picker .filter-trigger.has-filter{border-color:var(--accent)}
+.pokedex-dialog .filter-popover,.move-picker .filter-popover{background:var(--surface);color:var(--text);border-color:var(--line)}
+.pokedex-dialog .filter-popover button[aria-selected=true],.move-picker .filter-popover button[aria-selected=true]{background:var(--accent-soft)}
+.pokedex-dialog .filter-popover button:hover,.move-picker .filter-popover button:hover{background:var(--raised)}
+@media(max-width:480px){.collection-toolbar .filter-menu,.picker-filters .filter-menu{width:112px;flex:none}.collection-toolbar .filter-trigger,.picker-filters .filter-trigger{min-width:0;width:100%}.collection-toolbar .filter-trigger b,.picker-filters .filter-trigger b{font-size:11px}.move-filters .filter-menu{flex:1;min-width:0}.move-filters .filter-trigger{min-width:0;width:100%;gap:3px;padding:6px}.move-filters .filter-trigger b{font-size:10px}.move-filters .filter-trigger small{font-size:8px}.move-filters .filter-menu:first-child .filter-popover{left:0;right:auto}.move-filters .filter-menu:nth-child(2) .filter-popover{left:50%;transform:translateX(-50%);right:auto}.move-filters .filter-menu:last-child .filter-popover{left:auto;right:0}}
+.pokemon-description{padding:16px 0 18px;border-bottom:1px solid #ded1bf;margin-bottom:18px}
+.pokemon-description header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+.pokemon-description h3{margin:0;font-size:17px;letter-spacing:-.02em}
+.pokemon-description header>span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#966947;font-weight:750}
+.pokemon-description p{font-size:14px;line-height:1.6;margin:4px 0 11px}
+.pokemon-description small,.pokemon-description>a{font-size:10px;color:#807161}
+.pokemon-description>a{display:inline-block;margin-left:8px;text-decoration:underline}
+.description-missing{color:#8b7c6d}
+.dex-detail-facts{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e1d8cb;padding:10px 0 13px;margin-bottom:14px}
+.dex-detail-facts span{font-size:12px;color:#786c61}
+.dex-detail-facts b{font-size:20px;color:#1a3448}
+.global-workspace .collection-grid .global-sprite[data-game=red] img,.global-workspace .collection-grid .global-sprite[data-game=blue] img,.global-workspace .collection-grid .global-sprite[data-game=yellow] img{transform:scale(1.48)}
+.global-workspace .catalog-portrait .global-sprite[data-game=red] img,.global-workspace .catalog-portrait .global-sprite[data-game=blue] img,.global-workspace .catalog-portrait .global-sprite[data-game=yellow] img{transform:scale(1.54)}
+.collection-detail .catalog-portrait .sprite-frame[data-game=red] img,.collection-detail .catalog-portrait .sprite-frame[data-game=blue] img,.collection-detail .catalog-portrait .sprite-frame[data-game=yellow] img{transform:scale(1.5)}
+.collection-box .collection-grid .sprite-frame[data-game=red] img,.collection-box .collection-grid .sprite-frame[data-game=blue] img,.collection-box .collection-grid .sprite-frame[data-game=yellow] img{transform:scale(1.45)}
+.dex-edition-scope{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px;padding:11px 13px;border:1px solid #3c5268;border-radius:10px;background:#172e41}
+.dex-edition-scope label{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#eee9df;font-size:12px;font-weight:650}
+.dex-edition-scope input{accent-color:#ff7e6e;inline-size:17px;block-size:17px}
+.dex-edition-scope .scope-note{margin:0;line-height:1.35}
+@media(max-width:650px){.dex-edition-scope{display:flex;align-items:flex-start;flex-direction:column;gap:7px;padding:10px 12px}}

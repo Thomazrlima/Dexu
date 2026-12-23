@@ -99,7 +99,7 @@ test('Pokédex simplificada mantém escopo recolhido, busca e filtro dinâmicos'
  await expect(page.locator('.catalog-scope')).toHaveAttribute('open','')
  await expect(page.locator('.catalog-scope')).toContainText('386 espécies')
  await page.locator('.catalog-scope summary').click()
- await page.getByRole('combobox',{name:'Filtrar catálogo por tipo'}).selectOption('fire')
+ await page.getByRole('button',{name:/^Tipo:/}).click();await page.getByRole('option',{name:'Fogo',exact:true}).click()
  await expect(page.getByRole('button',{name:'Vulpix',exact:true})).toBeVisible()
  await expect(page.getByRole('button',{name:'Wooper',exact:true})).toHaveCount(0)
  await page.getByRole('searchbox',{name:'Buscar Pokémon no catálogo'}).fill('037')

@@ -34,7 +34,7 @@ O resultado não é uma nota automática nem uma receita pronta. É uma visão h
 | III | Ruby, Sapphire, Emerald, FireRed, LeafGreen | Antes do primeiro Campeão |
 | IV | Diamond, Pearl, Platinum, HeartGold, SoulSilver | Antes do primeiro Campeão ou de Red, conforme o jogo |
 
-A Pokédex nacional reúne as **493 espécies das gerações I–IV** e permite filtrar por geração, tipo ou versão. A Pokédex de uma campanha é diferente: mostra apenas os candidatos com obtenção comprovada para aquela versão e recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. A interface identifica condições e limitações de cada catálogo.
+A Pokédex nacional reúne as **493 espécies das gerações I–IV** e permite filtrar por geração, tipo ou versão. O filtro de versão mantém todas as espécies da Pokédex Nacional da edição; a opção **Só obtíveis na campanha** restringe aos candidatos comprovados. A Pokédex do Team Builder sempre respeita esse recorte. Golpes compatíveis, mas sem acesso confirmado, não entram como escolhas válidas. As descrições por versão têm resumos adaptados automaticamente em português, não oficiais, com referência à fonte histórica.
 
 A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações dos sprites são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido.
 
