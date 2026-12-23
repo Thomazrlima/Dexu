@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+// Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
+test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 for (const viewport of [{ width: 375, height: 812 }, { width: 1365, height: 900 }]) {
   test(`entrada por teclado em ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)
@@ -7,10 +9,9 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1365, height: 900 
 
     await expect(page.getByRole('heading', { name: /escolha seu jogo/i })).toBeVisible()
     await expect(page.getByRole('link', { name: /entrar em soulsilver/i })).toBeVisible()
-    for (const game of ['HeartGold', 'Emerald', 'Platinum']) {
-      const row = page.getByRole('listitem').filter({ hasText: game })
-      await expect(row).toContainText('Em estudo, sem previsão')
-      await expect(row.getByRole('link')).toHaveCount(0)
+    await expect(page.locator('.upcoming-game')).toHaveCount(15)
+    for(const game of ['HeartGold','Gold','Silver','Crystal','Red','Blue','Yellow','Ruby','Sapphire','Emerald','FireRed','LeafGreen','Diamond','Pearl','Platinum']){
+      await expect(page.locator('.upcoming-game').filter({has:page.getByText(game,{exact:true})})).toHaveCount(1)
     }
 
     await page.keyboard.press('Tab')
@@ -47,7 +48,8 @@ test('navegação principal, catálogo pesquisável e criação direta em Meus t
   await page.goto('/')
   const nav=page.getByRole('navigation',{name:'Navegação principal'})
   await nav.getByRole('link',{name:'Pokédex'}).click()
-  await expect(page).toHaveURL(/\/soulsilver\/pokedex$/)
+  await expect(page).toHaveURL(/\/pokedex$/)
+  await page.goto('/soulsilver/pokedex')
   await expect(page.locator('.collection-grid button')).toHaveCount(388)
   await page.getByRole('searchbox',{name:'Buscar Pokémon no catálogo'}).fill('Wooper')
   await expect(page.locator('.collection-grid button')).toHaveCount(1)
@@ -55,6 +57,8 @@ test('navegação principal, catálogo pesquisável e criação direta em Meus t
   await expect(page.locator('.collection-detail .acquisition')).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await nav.getByRole('link',{name:'Meus times'}).click()
+  await expect(page).toHaveURL(/\/times$/)
+  await page.goto('/soulsilver/times')
   await expect(page.getByRole('heading',{name:'Nenhum time salvo'})).toBeVisible()
   await page.getByRole('button',{name:'Novo time'}).click()
   await expect(page).toHaveURL(/\/soulsilver\/times\/[a-f0-9-]+$/)
@@ -62,10 +66,10 @@ test('navegação principal, catálogo pesquisável e criação direta em Meus t
   await page.getByRole('button',{name:'Escolher #152 Chikorita'}).click()
   await expect(page.getByText('Salvo neste navegador')).toBeVisible()
   await nav.getByRole('link',{name:'Meus times',exact:true}).click()
-  await expect(page.locator('.saved-list li')).toHaveCount(1)
-  await expect(page.locator('.saved-list li')).toContainText('1 de 6 membros')
+  await expect(page.locator('.global-team-list li')).toHaveCount(1)
+  await expect(page.locator('.global-team-list li')).toContainText('1 de 6 membros')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.locator('.saved-list li a').click()
+  await page.locator('.global-team-list li a').click()
   await expect(page.getByRole('button',{name:'Editar Chikorita, posição 1'})).toBeVisible()
 })
 

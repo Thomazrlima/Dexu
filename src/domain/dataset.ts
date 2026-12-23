@@ -1,9 +1,7 @@
-export const types = [
-  'normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost',
-  'steel', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark',
-] as const
-
-export type PokemonType = (typeof types)[number]
+import { allTypes, damageCategory, gameRules, requireGameId, typesForGame, type GameId, type Generation, type CampaignCutoff, type DamageCategory, type PokemonType } from './games'
+import { historicalTypeChartFor } from './historical-types'
+export const types=allTypes // legacy display contract; use typesForGame(dataset.manifest.gameVersion) for iteration.
+export type {PokemonType} from './games'
 export type Availability = 'eligible' | 'unavailable' | 'unverified'
 export type MoveMethod = 'level-up' | 'tm' | 'hm' | 'egg' | 'tutor' | 'reminder'
 
@@ -21,10 +19,10 @@ export interface AuditDataset {
   manifest: {
     datasetVersion: string
     schemaVersion: number
-    gameVersion: 'soulsilver'
-    versionGroup: 'heartgold-soulsilver'
-    generation: 4
-    cutoff: 'before-first-red'
+    gameVersion: GameId
+    versionGroup: string
+    generation: Generation
+    cutoff: CampaignCutoff
     auditedAt: string
     sample: string
     exclusions: string[]
@@ -51,12 +49,12 @@ export interface AuditDataset {
   }[]
   moves: {
     id: string; name: string; type: PokemonType | null
-    category: 'physical' | 'special' | 'status'
+    category: DamageCategory
   }[]
   learnset: {
     id: string; variantId: string; retainedForVariantId?: string
     moveId: string; method: MoveMethod; conditions: string
-    versionGroup: string; availableBeforeRed: boolean
+    versionGroup: string; availableBeforeRed?: boolean; availableBeforeCutoff?: boolean
     evidenceIds: string[]; methodEvidenceIds: string[]
   }[]
   moveDecisions: {
@@ -100,15 +98,18 @@ function references(list: string[], entries: Map<string, unknown>, label: string
   for (const id of list) if (!entries.has(id)) throw new Error(`${label}: referência órfã ${id}`)
 }
 
-export function auditDataset(raw: unknown): AuditDataset {
+export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'): AuditDataset {
+  const game=gameRules(requireGameId(expectedGame)), validTypes=typesForGame(game.id)
+  const canonicalChart=historicalTypeChartFor(game.generation)
+
   const data = record(raw, 'dataset')
   const manifest = record(data.manifest, 'manifesto')
   string(manifest.datasetVersion, 'versão do dataset')
   if (manifest.schemaVersion !== 1) throw new Error('revisão do esquema incompatível')
-  if (manifest.gameVersion !== 'soulsilver' || manifest.versionGroup !== 'heartgold-soulsilver' || manifest.generation !== 4) {
+  if (manifest.gameVersion !== game.id || manifest.versionGroup !== game.versionGroup || manifest.generation !== game.generation) {
     throw new Error('versão, grupo ou geração incompatíveis')
   }
-  if (manifest.cutoff !== 'before-first-red') throw new Error('marco da campanha incompatível')
+  if (manifest.cutoff !== game.cutoff) throw new Error('marco da campanha incompatível')
   string(manifest.auditedAt, 'data da auditoria')
   string(manifest.sample, 'escopo da amostra')
   ids(manifest.exclusions, 'exclusões', true)
@@ -124,16 +125,22 @@ export function auditDataset(raw: unknown): AuditDataset {
   const moves = unique(rows(data.moves, 'golpes'), (row) => string(row.id, 'golpe'), 'golpes')
   const learnset = unique(rows(data.learnset, 'learnset'), (row) => string(row.id, 'relação'), 'learnset')
 
+  const maxSpecies=[0,151,251,386,493][game.generation]
+  for(const row of species.values()){
+    if(typeof row.id!=='number'||!Number.isInteger(row.id)||row.id<1||row.id>maxSpecies)throw new Error('Espécie fora da geração.')
+    string(row.name,'nome da espécie')
+  }
+  if(!game.hasAbilities&&(abilities.size||rows(data.abilityDecisions,'decisões de habilidade').length||rows(data.abilityEffects,'efeitos').length))throw new Error('Este jogo não tem habilidades.')
   for (const variant of variants.values()) {
     if (!species.has(String(variant.speciesId))) throw new Error(`variante ${variant.id}: espécie órfã`)
     if (!Array.isArray(variant.types) || variant.types.length < 1 || variant.types.length > 2 ||
-      new Set(variant.types).size !== variant.types.length || variant.types.some((type) => !types.includes(type))) {
+      new Set(variant.types).size !== variant.types.length || variant.types.some((type) => !validTypes.includes(type))) {
       throw new Error(`variante ${variant.id}: tipos inválidos`)
     }
   }
   for (const path of acquisitions.values()) {
     if (!variants.has(String(path.variantId))) throw new Error(`caminho ${path.id}: variante órfã`)
-    if (path.gameVersion !== 'soulsilver' || path.cutoff !== 'before-first-red') throw new Error(`caminho ${path.id}: marco ou versão incompatível`)
+    if (path.gameVersion !== game.id || path.cutoff !== game.cutoff) throw new Error(`caminho ${path.id}: marco ou versão incompatível`)
     string(path.method, 'método de obtenção')
     string(path.conditions, 'condições de obtenção')
     references(ids(path.evidenceIds, `caminho ${path.id}: evidência`, true), evidence, 'caminho')
@@ -161,23 +168,29 @@ export function auditDataset(raw: unknown): AuditDataset {
   for (const effect of abilityEffects.values()) {
     if (!abilities.has(String(effect.abilityId))) throw new Error('efeito: habilidade órfã')
     if (!['none', 'immune', 'reduce', 'unknown'].includes(String(effect.kind))) throw new Error('efeito: tipo inválido')
-    if ((effect.kind === 'immune' || effect.kind === 'reduce') && !types.some((type) => type === effect.type)) throw new Error('efeito: tipo atacante inválido')
+    if ((effect.kind === 'immune' || effect.kind === 'reduce') && !validTypes.some((type) => type === effect.type)) throw new Error('efeito: tipo atacante inválido')
     if (effect.kind === 'reduce' && (typeof effect.factor !== 'number' || effect.factor <= 0 || effect.factor >= 1)) throw new Error('efeito: redução inválida')
     references(ids(effect.evidenceIds, 'efeito: evidência', effect.kind !== 'unknown'), evidence, 'efeito')
   }
   for (const decision of abilityDecisions.values()) if (decision.status === 'eligible' && !abilityEffects.has(String(decision.abilityId))) throw new Error('habilidade positiva sem efeito revisado ou desconhecido')
 
   for (const move of moves.values()) {
-    if (move.type !== null && !types.some((type) => type === move.type)) throw new Error(`golpe ${move.id}: tipo inválido`)
-    if (!['physical', 'special', 'status'].includes(String(move.category))) throw new Error(`golpe ${move.id}: categoria inválida`)
+    if (move.type !== null && !validTypes.some((type) => type === move.type)) throw new Error(`golpe ${move.id}: tipo inválido`)
+    if (!['physical', 'special', 'status','variable'].includes(String(move.category))) throw new Error(`golpe ${move.id}: categoria inválida`)
+    if(damageCategory(game.id,move.type as PokemonType|null,move.category as DamageCategory)!==move.category)throw new Error(`golpe ${move.id}: categoria incompatível com a geração`)
   }
   for (const relation of learnset.values()) {
     if (!variants.has(String(relation.variantId)) || !moves.has(String(relation.moveId))) throw new Error('learnset: referência órfã')
     if (relation.retainedForVariantId && !variants.has(String(relation.retainedForVariantId))) throw new Error('learnset: pré-evolução órfã')
-    if (relation.versionGroup !== 'heartgold-soulsilver') throw new Error('learnset: grupo incompatível')
+    if (relation.versionGroup !== game.versionGroup) throw new Error('learnset: grupo incompatível')
     if (!['level-up', 'tm', 'hm', 'egg', 'tutor', 'reminder'].includes(String(relation.method))) throw new Error('learnset: método inválido')
+    if((relation.method==='egg'&&!game.hasBreeding)||(relation.method==='reminder'&&!game.hasMoveReminder)||(relation.method==='tutor'&&['red','blue','yellow','gold','silver'].includes(game.id)))throw new Error('Método de aprendizado inexistente neste jogo.')
+    if(relation.availableBeforeCutoff!==undefined&&typeof relation.availableBeforeCutoff!=='boolean')throw new Error('Acesso de campanha inválido.')
+    if(relation.availableBeforeRed!==undefined&&typeof relation.availableBeforeRed!=='boolean')throw new Error('Acesso de campanha inválido.')
+    if(relation.availableBeforeCutoff!==undefined&&relation.availableBeforeRed!==undefined&&relation.availableBeforeCutoff!==relation.availableBeforeRed)throw new Error('Acesso de campanha divergente.')
+    if(game.cutoff!=='before-first-red'&&relation.availableBeforeCutoff===undefined)throw new Error('Acesso requer marco explícito de campeão.')
     references(ids(relation.evidenceIds, 'learnset: evidência', true), evidence, 'learnset')
-    references(ids(relation.methodEvidenceIds, 'método: evidência', relation.availableBeforeRed === true), evidence, 'método')
+    references(ids(relation.methodEvidenceIds, 'método: evidência', (relation.availableBeforeCutoff??relation.availableBeforeRed) === true), evidence, 'método')
     string(relation.conditions, 'condições do golpe')
   }
   const moveDecisions = unique(rows(data.moveDecisions, 'decisões de golpe'), (row) => `${row.variantId}:${row.moveId}`, 'decisões de golpe')
@@ -191,17 +204,17 @@ export function auditDataset(raw: unknown): AuditDataset {
       if (variantDecisions.get(String(decision.variantId))?.status !== 'eligible') throw new Error('golpe de variante não elegível')
       if (!relations.every((id) => {
         const relation = learnset.get(id)
-        return relation?.moveId === decision.moveId && relation?.availableBeforeRed === true &&
+        return relation?.moveId === decision.moveId && (relation?.availableBeforeCutoff??relation?.availableBeforeRed) === true &&
           (relation?.variantId === decision.variantId || relation?.retainedForVariantId === decision.variantId)
-      })) throw new Error('golpe elegível inclui learnset sem acesso ao método comprovado antes de Red')
+      })) throw new Error('golpe elegível inclui learnset sem acesso ao método comprovado antes do marco da campanha')
     }
   }
 
   const chart = record(data.typeChart, 'matriz')
-  if (Object.keys(chart).length !== types.length) throw new Error('matriz de tipos incompleta')
-  for (const attack of types) {
+  if (Object.keys(chart).length !== validTypes.length) throw new Error('matriz de tipos incompleta')
+  for (const attack of validTypes) {
     const row = record(chart[attack], 'matriz')
-    if (Object.keys(row).length !== types.length || types.some((defense) => ![0, 0.5, 1, 2].includes(Number(row[defense])))) {
+    if (Object.keys(row).length !== validTypes.length || validTypes.some((defense) => typeof row[defense]!=='number'||row[defense]!==canonicalChart[attack][defense])) {
       throw new Error('matriz de tipos incompleta ou inválida')
     }
   }

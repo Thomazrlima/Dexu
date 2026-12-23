@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
+test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 async function start(page:Page) {
   await page.goto('/soulsilver')
   await page.getByRole('button', { name: 'Criar time' }).click()
@@ -81,6 +83,7 @@ test('Vulpix persiste escolhas e atualiza ofensiva e defesa com explicações se
   await member.getByRole('button',{name:'Escolher golpe 1'}).click()
   await page.getByRole('dialog',{name:'Escolher golpe 1'}).getByRole('button',{name:/^Ember/}).click()
   await page.getByRole('tab',{name:'Ofensiva'}).click()
+  await page.getByRole('button',{name:'Ver matriz detalhada'}).click()
   const grass=page.locator('tr').filter({has:page.locator('.type-badge--grass')})
   await expect(grass.getByRole('button',{name:'Vulpix · Planta: 2×'})).toHaveClass(/offense-good/)
   await expect(page.locator('.coverage-table tbody tr')).toHaveCount(17)
@@ -134,6 +137,7 @@ test('Mobile: ações acessíveis, scroll temático e troca entre temas',async({
   await page.getByRole('button',{name:'Trocar Vulpix',exact:true}).click()
   await page.getByRole('dialog',{name:'Escolha um Pokémon'}).getByRole('button',{name:'Escolher #194 Wooper'}).click()
   await expect(page.getByRole('button',{name:'Editar Wooper, posição 2'})).toBeVisible()
+  await page.getByRole('button',{name:'Ver matriz detalhada'}).click()
   const range=page.getByRole('slider',{name:'Rolar cobertura horizontalmente'})
   await expect(range).toBeVisible()
   await range.focus();await page.keyboard.press('End')
