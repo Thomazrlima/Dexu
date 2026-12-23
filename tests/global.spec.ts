@@ -2,11 +2,11 @@ import { expect,test } from '@playwright/test'
 
 // Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
 test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
-test('Pokédex Nacional expande até 809 espécies sem perder filtros históricos',async ({page})=>{
+test('Pokédex Nacional expande até 905 espécies sem perder filtros históricos',async ({page})=>{
  await page.goto('/pokedex')
  const nav=page.getByRole('navigation',{name:'Navegação principal'})
  await expect(nav.getByRole('link',{name:'SoulSilver'})).toHaveCount(0)
- await expect(page.locator('.collection-grid button')).toHaveCount(809)
+ await expect(page.locator('.collection-grid button')).toHaveCount(905)
  await page.getByRole('button',{name:'Geração 1',exact:true}).click()
  await expect(page.locator('.collection-grid button')).toHaveCount(151)
  await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Mew')
@@ -55,10 +55,10 @@ test('filtro global usa tipos históricos e exclui tipos inexistentes em Red',as
  await page.getByRole('button',{name:/^Tipo:/}).click();await expect(page.getByRole('option',{name:'Aço',exact:true})).toHaveCount(0);await page.keyboard.press('Escape')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
-test('home mobile mantém os 30 jogos e sprites nítidos sem overflow',async({page})=>{
+test('home mobile mantém os 35 jogos e sprites nítidos sem overflow',async({page})=>{
  await page.setViewportSize({width:375,height:812})
  await page.goto('/')
- await expect(page.locator('.upcoming-game')).toHaveCount(29)
+ await expect(page.locator('.upcoming-game')).toHaveCount(34)
  await expect(page.locator('.game-red img')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
@@ -125,5 +125,5 @@ test('National Dex da versão mostra lendário pós-campanha, filtro e editor n�
  await expect(selector.getByRole('button',{name:/Escolher.*Kyogre/})).toHaveCount(0)
 })
 test('biblioteca preserva time de jogo temporariamente indisponível sem conversão',async({page})=>{
- await page.goto('/');await page.evaluate(async()=>{const now=new Date().toISOString();const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('dexu-sword',1);r.onupgradeneeded=()=>r.result.createObjectStore('teams',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');tx.objectStore('teams').put({id:crypto.randomUUID(),name:'Galar guardada',gameVersion:'sword',createdAt:now,updatedAt:now,revision:1,datasetVersion:'fixture',members:[]});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})});await page.goto('/times');const item=page.locator('.global-team-list li').filter({hasText:'Galar guardada'});await expect(item).toContainText('Sword');await expect(item).toContainText('Catálogo indisponível');await expect(item.locator('a')).toHaveCount(0)
+ await page.goto('/');await page.evaluate(async()=>{const now=new Date().toISOString();const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('dexu-scarlet',1);r.onupgradeneeded=()=>r.result.createObjectStore('teams',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');tx.objectStore('teams').put({id:crypto.randomUUID(),name:'Paldea guardada',gameVersion:'scarlet',createdAt:now,updatedAt:now,revision:1,datasetVersion:'fixture',members:[]});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})});await page.goto('/times');const item=page.locator('.global-team-list li').filter({hasText:'Paldea guardada'});await expect(item).toContainText('Scarlet');await expect(item).toContainText('Catálogo indisponível');await expect(item.locator('a')).toHaveCount(0)
 })

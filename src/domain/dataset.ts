@@ -16,6 +16,11 @@ export interface Evidence {
   conditions: string
 }
 
+export type SixStats=[number,number,number,number,number,number]
+export interface VerifiedBaseStats {baseStats:SixStats;evYield?:SixStats;evidenceIds:string[]}
+export function validateBaseStatsTuple(input:unknown):input is SixStats{return Array.isArray(input)&&input.length===6&&input.every(x=>typeof x==='number'&&Number.isInteger(x)&&x>=1&&x<=255)}
+export function validateEvYieldTuple(input:unknown):input is SixStats{return Array.isArray(input)&&input.length===6&&input.every(x=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=3)&&input.reduce((n,x)=>n+x,0)<=3}
+
 export interface AuditDataset {
   manifest: {
     datasetVersion: string
@@ -34,7 +39,7 @@ export interface AuditDataset {
   versionDex?:VersionDex
   evidence: Evidence[]
   species: { id: number; name: string }[]
-  variants: { id: string; speciesId: number; pokemonId?:number; name: string; types: PokemonType[] }[]
+  variants: { id: string; speciesId: number; pokemonId?:number; name: string; types: PokemonType[]; stats?:VerifiedBaseStats }[]
   acquisitions: {
     id: string; variantId: string; method: string; conditions: string
     gameVersion: string; cutoff: string; evidenceIds: string[]; requiredDlc?:DlcId
@@ -139,6 +144,7 @@ export function auditDataset(raw: unknown, expectedGame: GameId = 'soulsilver'):
   }
   if(!game.hasAbilities&&(abilities.size||rows(data.abilityDecisions,'decisões de habilidade').length||rows(data.abilityEffects,'efeitos').length))throw new Error('Este jogo não tem habilidades.')
   for (const variant of variants.values()) {
+    if(variant.stats!==undefined){const stats=record(variant.stats,'atributos base');if(game.generation<3||!validateBaseStatsTuple(stats.baseStats))throw new Error('Atributos base históricos inválidos.');if(stats.evYield!==undefined&&(game.statSystem!=='iv-ev'||!validateEvYieldTuple(stats.evYield)))throw new Error('Rendimento de EV não aplicável ou inválido nesta versão.');references(ids(stats.evidenceIds,'atributos base: prova',true),evidence,'atributos base')}
     if(variant.pokemonId!==undefined&&(typeof variant.pokemonId!=='number'||!Number.isInteger(variant.pokemonId)||variant.pokemonId<1))throw new Error('ID de forma inválido.')
     if (!species.has(String(variant.speciesId))) throw new Error(`variante ${variant.id}: espécie órfã`)
     if (!Array.isArray(variant.types) || variant.types.length < 1 || variant.types.length > 2 ||
