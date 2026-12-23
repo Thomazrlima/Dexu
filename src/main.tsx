@@ -60,10 +60,12 @@ function GameTile({game,section=''}:{game:UiGame;section?:string}) {
   const heavy=generationNumber(game.generation)>=7
   const content=<><span className="game-bg"/><GameArt game={game} animate={!heavy||intent}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}{game.id==='sun'||game.id==='moon'?' · Ícone Gen VII':''}</small></div><span>{game.platform}</span></>
   const props={className:'upcoming-game game-'+game.id,style:{'--game-bg':game.background,'--game-accent':game.accent} as React.CSSProperties}
-  return available ? <a {...props} onPointerEnter={e=>{if(e.pointerType==='mouse')setIntent(true)}} onPointerLeave={()=>setIntent(false)} onFocus={()=>setIntent(true)} onBlur={()=>setIntent(false)} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
+  return available ? <a {...props} onPointerEnter={e=>{if(e.pointerType==='mouse')setIntent(true)}} onPointerLeave={()=>setIntent(false)} onFocus={()=>setIntent(true)} onBlur={()=>setIntent(false)} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){try{sessionStorage.setItem('dexu-last-game',game.id)}catch{/* unavailable */}}}} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
 }
 function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
-  const lastGame=(()=>{try{return sessionStorage.getItem('dexu-last-game')}catch{return null}})()
+  const readLastGame=()=>{try{return sessionStorage.getItem('dexu-last-game')}catch{return null}}
+  const [lastGame,setLastGame]=useState(readLastGame)
+  useEffect(()=>{const refresh=()=>setLastGame(readLastGame());window.addEventListener('pageshow',refresh);return()=>window.removeEventListener('pageshow',refresh)},[])
   const feature=uiGames.find(game=>game.id===lastGame&&availableGameIds.includes(game.id))??uiGames.find(game=>game.id==='soulsilver')!
   const initial=new URLSearchParams(location.search)
   const [generation,setGeneration]=useState(()=>{let prior=initial.get('geracao');if(prior===null){try{prior=sessionStorage.getItem('dexu-game-generation')}catch{/* session storage unavailable */}}return prior!==null&&['','1','2','3','4','5','6','7','8','9'].includes(prior)?prior:'4'})
