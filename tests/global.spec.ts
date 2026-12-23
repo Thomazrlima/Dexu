@@ -1,5 +1,7 @@
 import { expect,test } from '@playwright/test'
 
+// Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
+test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 test('Pokédex Nacional tem 493 espécies independentemente de elegibilidade e aceita filtros',async ({page})=>{
  await page.goto('/pokedex')
  const nav=page.getByRole('navigation',{name:'Navegação principal'})

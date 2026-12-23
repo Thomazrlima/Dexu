@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+// Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
+test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 for (const viewport of [{ width: 375, height: 812 }, { width: 1365, height: 900 }]) {
   test(`entrada por teclado em ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)

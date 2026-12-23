@@ -21,13 +21,16 @@ function useAuditDataset() {
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
-    fetch(`/datasets/${activeGame.id}-sample.json`, { cache: 'no-store' }).then(async (response) => {
+    const controller=new AbortController()
+    fetch(`/datasets/${activeGame.id}-sample.json`, { cache: 'no-store',signal:controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error(`carregamento HTTP ${response.status}`)
-      return auditDataset(await response.json(),activeGame.id)
+      const raw=await response.json()
+      if(controller.signal.aborted)throw new DOMException('Carga cancelada','AbortError')
+      return auditDataset(raw,activeGame.id)
     }).then((dataset) => { if (active) setResult({ dataset, error: null }) }).catch((error: unknown) => {
       if (active) setResult({ dataset: null, error: error instanceof Error ? error.message : 'Falha ao validar dados.' })
     })
-    return () => { active = false }
+    return () => { active = false;controller.abort() }
   }, [attempt])
   return { ...result, retry: () => { setResult({ dataset: null, error: null }); setAttempt((value) => value + 1) } }
 }

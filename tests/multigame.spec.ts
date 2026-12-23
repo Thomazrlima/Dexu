@@ -3,6 +3,8 @@ import {availableGameIds} from '../src/data/game-datasets'
 import {games,gameRules} from '../src/domain/games'
 import {variantOptions,moveOptions,abilityOptions} from '../src/domain/team'
 import {datasetForGame} from '../src/data/game-datasets'
+// Functional journeys remain deterministic offline; sprite bytes and animation are audited separately.
+test.beforeEach(async({page})=>{await page.route('https://raw.githubusercontent.com/PokeAPI/sprites/**',route=>route.abort())})
 for(const id of availableGameIds){
  test(`${games[id].name}: entrada, criar, escolher, editar e preservar versão`,async({page})=>{
   await page.goto('/'+id)
