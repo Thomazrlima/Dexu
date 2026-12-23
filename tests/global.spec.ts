@@ -58,9 +58,9 @@ test('filtro global usa tipos históricos e exclui tipos inexistentes em Red',as
 test('home mobile mantém os 38 jogos e sprites nítidos sem overflow',async({page})=>{
  await page.setViewportSize({width:375,height:812})
  await page.goto('/')
- await page.getByRole('button',{name:'Todas as gerações'}).click()
+ await page.getByRole('combobox',{name:'Filtrar jogos por geração'}).selectOption('')
     await expect(page.locator('.upcoming-game')).toHaveCount(37)
- await expect(page.locator('.game-red img')).toBeVisible()
+ await expect(page.locator('.game-red .game-emblem')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
 test('bloqueio de armazenamento local não derruba a entrada e o tema',async({page})=>{
