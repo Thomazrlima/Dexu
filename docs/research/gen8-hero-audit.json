@@ -1,0 +1,52 @@
+{
+  "sourceCommit": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+  "attribution": "PokeAPI community-derived game asset renders (FallenDeity, not Nintendo-published official sprites)",
+  "method": "Actual file bytes fetched via GitHub connector, RIFF/WEBP VP8X animation bit checked, PNG signature checked. Local download transport unavailable; use pinned source URLs.",
+  "assets": {
+    "sword": {
+      "id": 888,
+      "normalUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/888.webp",
+      "staticUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/icons/888.png",
+      "normalSha": "cbbb71dc2ed68bfafde0e5b83e4d7c7824a2ce28",
+      "staticSha": "7d8b8aed96184ac5e38241de8676a3fda22b8066",
+      "normalAnimated": true,
+      "staticFormat": "png"
+    },
+    "shield": {
+      "id": 889,
+      "normalUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/889.webp",
+      "staticUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/icons/889.png",
+      "normalSha": "e6a23427cc0ecaccde2bf678282088f87a6c2ca7",
+      "staticSha": "19b7f606d961075d68515962355ce9d0aba85685",
+      "normalAnimated": true,
+      "staticFormat": "png"
+    },
+    "brilliant-diamond": {
+      "id": 483,
+      "normalUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/483.webp",
+      "staticUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/icons/483.png",
+      "normalSha": "e98d26101609f9b1cee61b803a09a1dbae3fd3a7",
+      "staticSha": "e398de0d903971c2c779533a1ce3cf8371252799",
+      "normalAnimated": true,
+      "staticFormat": "png"
+    },
+    "shining-pearl": {
+      "id": 484,
+      "normalUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/484.webp",
+      "staticUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/icons/484.png",
+      "normalSha": "d419b4847a7b417c09e32d15c208acd8add896e0",
+      "staticSha": "81c7633f86c49d2ee090b1951159491f86847329",
+      "normalAnimated": true,
+      "staticFormat": "png"
+    },
+    "legends-arceus": {
+      "id": 493,
+      "normalUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/legends-arceus/493.webp",
+      "staticUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/legends-arceus/icons/493.png",
+      "normalSha": "7817c3ffabdfb2ae4d004437d0ac7624f6bac8e0",
+      "staticSha": "ce0d8460591cb1ff7009a9b6a31118f23677ab2f",
+      "normalAnimated": true,
+      "staticFormat": "png"
+    }
+  }
+}
