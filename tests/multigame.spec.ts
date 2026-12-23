@@ -58,6 +58,7 @@ for(const id of availableGameIds){
 test('sprites dos jogos animados são originais e respeitam movimento reduzido',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'})
  await page.goto('/')
+ await page.getByRole('button',{name:'Todas as gerações'}).click()
  for(const id of ['soulsilver','heartgold','diamond','pearl','platinum','emerald','crystal','black','white','black-2','white-2']){
   const selector=id==='soulsilver'?'.hero-lugia img':'.game-'+id+' img'
   await page.locator(selector).scrollIntoViewIfNeeded()
