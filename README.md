@@ -25,7 +25,7 @@ O Dexu ajuda você a:
 
 O resultado não é uma nota automática nem uma receita pronta. É uma visão honesta das possibilidades para você tomar decisões melhores.
 
-## Trinta e cinco jogos, o contexto de cada jornada
+## Trinta e oito jogos, o contexto de cada jornada
 
 | Geração | Versões internacionais | Recorte da campanha |
 |---|---|---|
