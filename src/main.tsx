@@ -1,4 +1,5 @@
 import {isGameId} from './domain/games'
+import { GenerationTabs, SearchIcon } from './Filters'
 import { GlobalTeams, GlobalPokedex } from './GlobalPages'
 import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
 import React, { useEffect, useState } from 'react'
@@ -41,7 +42,7 @@ function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
   const logoUrl = editorialShell || theme === 'dark' ? darkLogoUrl : lightLogoUrl
   const path = window.location.pathname
   const links = [{href:'/',text:'Jogos'},{href:'/times',text:'Meus times'},{href:'/pokedex',text:'Pokédex'}]
-  const active = (href:string) => href==='/times' ? /(?:^|\/)times(?:\/|$)/.test(path) : href==='/pokedex' ? path.endsWith('/pokedex') : href===path
+  const active = (href:string) => href==='/times' ? /(?:^|\/)times(?:\/|$)/.test(path) : href==='/pokedex' ? path.endsWith('/pokedex') : (href===path||(href==='/'&&Boolean(selectedGame)&&!path.includes('/times')&&!path.endsWith('/pokedex')))
   return <header className="site-header">
     <a className="brand" href="/" aria-label="Dexu — Jogos"><img className="brand__logo" src={logoUrl} alt="Dexu. Monte, explore, conecte."/></a>
     <nav className="primary-nav" aria-label="Navegação principal">{links.map(link=><a href={link.href} key={link.href} aria-current={active(link.href)?'page':undefined}>{editorialShell && <NavIcon href={link.href}/>}<span>{link.text}</span></a>)}</nav>
@@ -63,11 +64,19 @@ function GameTile({game,section=''}:{game:UiGame;section?:string}) {
 }
 function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const feature=uiGames.find(game=>game.id==='soulsilver')!
+  const initial=new URLSearchParams(location.search)
+  const [generation,setGeneration]=useState(()=>{let prior=initial.get('geracao');if(prior===null){try{prior=sessionStorage.getItem('dexu-game-generation')}catch{/* session storage unavailable */}}return prior!==null&&['','1','2','3','4','5','6','7','8','9'].includes(prior)?prior:'4'})
+  const [query,setQuery]=useState(initial.get('jogo')??'')
+  const norm=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').toLowerCase().trim()
+  const filtered=uiGames.filter(game=>game.id!=='soulsilver'&&(!generation||generationNumber(game.generation)===Number(generation))&&(!query.trim()||norm(game.name+' '+game.region+' '+game.platform).includes(norm(query))))
+  useEffect(()=>{const url=new URL(location.href);if(generation==='4')url.searchParams.delete('geracao');else url.searchParams.set('geracao',generation);if(query.trim())url.searchParams.set('jogo',query);else url.searchParams.delete('jogo');history.replaceState(history.state,'',url);try{if(!query.trim())sessionStorage.setItem('dexu-game-generation',generation)}catch{/* session storage unavailable */}},[generation,query])
   return <><SiteHeader theme={theme} onToggleTheme={onToggleTheme}/>
     <main id="conteudo" className="page-shell home-page home-new">
       <h1 className="home-title">Escolha seu jogo</h1>
       <section className="home-feature"><div className="feature-text"><div className="availability"><i/>Disponível · Nintendo DS</div><h2>Pokémon<span>SoulSilver</span></h2><p>Johto e Kanto</p><a className="game-feature__cta" href="/soulsilver" aria-label="Entrar em SoulSilver">Entrar em SoulSilver <span aria-hidden="true">→</span></a><div className="quick-links"><a href="/soulsilver/times"><NavIcon href="/soulsilver/times"/> Meus times</a><a href="/soulsilver/pokedex"><NavIcon href="/soulsilver/pokedex"/> Pokédex</a></div></div><GameArt game={feature} hero/><div className="feature-note"><span>Campanha</span><b>Até Red</b><hr/><span>Catálogo</span><b>388 opções</b></div></section>
-      <section className="home-versions" aria-labelledby="other-games-title"><div className="upcoming-title"><h2 id="other-games-title">Outros jogos</h2><span>Gerações {orderedGenerations(uiGames)[0]}–{orderedGenerations(uiGames).at(-1)}</span></div>{orderedGenerations(uiGames).reverse().map(gen=><div className="generation-group" data-count={uiGames.filter(game=>game.generation===gen&&game.id!=='soulsilver').length} key={gen}><h3>Geração {gen}</h3><div className="upcoming">{uiGames.filter(game=>game.generation===gen&&game.id!=='soulsilver').map(game=><GameTile key={game.id} game={game}/>)}</div></div>)}</section>
+      <section className="home-versions" aria-labelledby="other-games-title"><div className="upcoming-title"><h2 id="other-games-title">Outros jogos</h2><span aria-live="polite">{filtered.length} de {uiGames.length-1} versões</span></div>
+       <div className="game-library-controls"><label className="dex-search"><SearchIcon/><input type="search" aria-label="Buscar jogo" placeholder="Nome, região ou console" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGeneration('')}}/>{query&&<button type="button" aria-label="Limpar busca de jogos" onClick={()=>setQuery('')}>×</button>}</label><GenerationTabs value={generation} onChange={setGeneration} generations={[1,2,3,4,5,6,7,8,9]}/></div>
+       {filtered.length===0?<p className="game-library-empty">Nenhum jogo corresponde à busca. <button type="button" onClick={()=>{setQuery('');setGeneration('')}}>Limpar filtros</button></p>:orderedGenerations(filtered).reverse().map(gen=><div className="generation-group" key={gen}><h3>Geração {gen}</h3><div className="upcoming">{filtered.filter(game=>game.generation===gen).map(game=><GameTile key={game.id} game={game}/>)}</div></div>)}</section>
     </main></>
 }
 function VersionPortal({section,theme,onToggleTheme}:{section:'/times'|'/pokedex';theme:Theme;onToggleTheme:()=>void}) {
