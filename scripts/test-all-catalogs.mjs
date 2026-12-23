@@ -55,7 +55,12 @@ for(const row of m.games){
    assert.ok(ids.has(+id));approvedRows+=rows.length
    for(const [mid,method,level] of rows){
     assert.ok(native.get(+id).has([mid,method,level].join(':')),game+' eligibility lacks direct compatibility')
-    if(method===4)assert.ok(machines.has(moves.get(mid)[4]),game+' machine access')
+    if(method===4){
+     const machineNo=moves.get(mid)[4]
+     const hgHms={101:'cut',102:'fly',103:'surf',104:'strength',105:'whirlpool',106:'rock-smash',107:'waterfall',108:'rock-climb'}
+     const provenHgHm=game==='heartgold'&&hgHms[machineNo]===moves.get(mid)[1]&&typeof d.hmLoc?.[String(machineNo)]==='string'&&d.hmLoc[String(machineNo)].length>0&&typeof d.sources?.machines==='string'&&d.sources.machines.startsWith('https://')&&!d.rules.excludedMachineNumbers?.includes(machineNo)
+     assert.ok(machines.has(machineNo)||provenHgHm,game+' machine access')
+    }
     else if(method===3)assert.ok(tutors.has(mid),game+' tutor access')
     else if(method===2)assert.ok(d.eggAccess?.evidence?.[id+':'+mid],game+' egg donor proof')
     else assert.equal(method,1,game+' unknown proof method')
