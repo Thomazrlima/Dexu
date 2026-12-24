@@ -56,9 +56,10 @@ const gifIds = new Set(['crystal','black','white','black-2','white-2','ultra-sun
 const webpIds = new Set(['sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet','legends-za'])
 const animatedIds = new Set([...gifIds,...webpIds,'emerald','diamond','pearl','platinum','heartgold','soulsilver'])
 export const hasAnimatedSprite = (game:UiGame,id?:number)=>animatedIds.has(game.id)&&!((game.id==='ultra-sun'||game.id==='ultra-moon')&&(id===803||id===804))
-export const spriteLabel=(game:UiGame)=>game.id==='sun'||game.id==='moon'?'Ícone da Geração VII (modelo específico não verificado)':game.id==='ultra-sun'||game.id==='ultra-moon'?'GIF do grupo da edição; ícone Gen VII em movimento reduzido':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'Modelo e ícone do grupo Let’s Go':webpIds.has(game.id)?'Render derivado dos arquivos da edição; ícone nativo em movimento reduzido':undefined
+export const spriteLabel=(game:UiGame)=>game.id==='sun'||game.id==='moon'?'Sprite da Geração VII':game.id==='ultra-sun'||game.id==='ultra-moon'?'Sprite da edição':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'Modelo e ícone do grupo Let’s Go':webpIds.has(game.id)?'Sprite da edição':undefined
 export function spriteUrl(game:UiGame,id:number,animated=false){
   animated=animated&&hasAnimatedSprite(game,id)
+  if(animated&&game.id==='soulsilver'&&id===game.spriteId)return '/sprites/versions/soulsilver.loop.png'
   if(id===game.spriteId&&(!animated||generationNumber(game.generation)<=6))return '/sprites/versions/'+game.id+(animated?(gifIds.has(game.id)?'.gif':'.animated.png'):'.png')
   const gen7Model=game.id==='ultra-sun'||game.id==='ultra-moon'?'generation-vii/ultra-sun-ultra-moon':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'generation-vii/lets-go-pikachu-lets-go-eevee':null
   const folder=animated?(webpIds.has(game.id)?game.spriteFolder.replace(/\/icons$/,''):gen7Model??(game.id==='crystal'?'generation-ii/crystal/animated':game.spriteFolder+'/animated')):game.spriteFolder
@@ -68,4 +69,27 @@ export function fallbackSprite(image:HTMLImageElement){
  const source=image.parentElement?.querySelector('source')
  if(source){source.remove();return}
  image.hidden=true
+}
+
+// A full HOME render is an illustration for the cross-edition breeding laboratory,
+// not a claim that this artwork is native to the currently selected game.
+export const homeRenderUrl=(id:number)=>'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/'+id+'.png'
+export function markSpriteLoaded(image:HTMLImageElement){
+ const source=image.currentSrc||image.src
+ image.dataset.artKind=/\/icons\//.test(source)?'icon':/\.(webp|gif)$|animated\.png$|\/animated\//.test(source)?'motion':'static'
+ image.style.setProperty('--sprite-native-width',Math.max(1,image.naturalWidth)*2.4+'px')
+ image.style.setProperty('--sprite-native-height',Math.max(1,image.naturalHeight)*2.4+'px')
+ image.hidden=false
+ image.removeAttribute('data-framed')
+ // Normalize only the transparent margin of legacy static sprites. Motion frames
+ // and model renders retain their complete original canvas.
+ if(image.dataset.artKind!=='static'||image.naturalWidth>128||image.naturalHeight>128)return
+ try{
+  const w=image.naturalWidth,h=image.naturalHeight,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;ctx.drawImage(image,0,0);const alpha=ctx.getImageData(0,0,w,h).data
+  let l=w,r=-1,t=h,b=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(alpha[(y*w+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  if(r<l||b<t)return
+  const max=Math.max(w,h),bw=r-l+1,bh=b-t+1,zoom=Math.max(1,Math.min(2.7,.82*max/Math.max(bw,bh)))
+  image.style.setProperty('--sprite-fit-scale',String(zoom));image.style.setProperty('--sprite-fit-x',String((.5-(l+r+1)/(2*w))*w/max*zoom*100)+'%');image.style.setProperty('--sprite-fit-y',String((.5-(t+b+1)/(2*h))*h/max*zoom*100)+'%');image.dataset.framed='true'
+ }catch{/* cross-origin source without CORS: show full uncropped canvas */}
 }

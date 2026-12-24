@@ -18,5 +18,5 @@ test('Pokédex mobile mantém tipo histórico Clefairy normal em V, Fada em VI',
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
 test('mascotes VI estáticos autênticos não simulam animação',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Geração 6',exact:true}).click();for(const id of kalos){const img=page.locator('.game-'+id+' img');await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBeTruthy();await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.currentSrc)).toMatch(new RegExp('/'+id+'\\.png$'));await expect(page.locator('.game-'+id+' picture source')).toHaveCount(0)}
+ await page.goto('/');await page.getByRole('button',{name:'Geração 6',exact:true}).click();for(const id of kalos){const img=page.locator('.game-'+id+' .game-art img');await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBeTruthy();await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.currentSrc)).toMatch(new RegExp('/'+id+'\\.png$'));await expect(page.locator('.game-'+id+' picture source')).toHaveCount(0)}
 })

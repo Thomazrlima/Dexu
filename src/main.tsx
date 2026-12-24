@@ -1,7 +1,10 @@
+import { Boxes } from './Boxes'
+import { BreedingPage } from './BreedingPage'
+import { PokedexToolsNav } from './PokedexToolsNav'
 import {isGameId} from './domain/games'
 import { GenerationTabs, GameEmblem, SearchIcon } from './Filters'
 import { GlobalTeams, GlobalPokedex } from './GlobalPages'
-import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
+import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, markSpriteLoaded, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import lightLogoUrl from '../assets/visuals/dexu-logo-cutout.png'
@@ -17,11 +20,11 @@ if (favicon) favicon.href = iconUrl
 const selectedGame = routeGame()
 const originalPath=window.location.pathname
 const normalized=originalPath.replace(/\/+$/,'')||'/'
-const validNormalized=normalized==='/'||normalized==='/times'||normalized==='/pokedex'||(selectedGame&&[gamePath(),gamePath('/times'),gamePath('/pokedex')].includes(normalized))||(selectedGame&&teamRoutePattern.test(normalized))
+const validNormalized=normalized==='/'||normalized==='/times'||normalized==='/pokedex'||normalized==='/boxes'||normalized==='/breeding'||(selectedGame&&[gamePath(),gamePath('/times'),gamePath('/pokedex')].includes(normalized))||(selectedGame&&teamRoutePattern.test(normalized))
 const page=validNormalized?normalized:originalPath
 if(page!==originalPath)history.replaceState(history.state,'',page+location.search+location.hash)
 let availableGameIds:readonly string[] = ['soulsilver']
-document.title = selectedGame ? selectedGame.name + ' | Dexu' : 'Jogos | Dexu'
+document.title = selectedGame ? selectedGame.name + ' | Dexu' : ({'/pokedex':'Pokédex','/times':'Meus times','/boxes':'Boxes','/breeding':'Breeding'}[page]??'Jogos')+' | Dexu'
 const isCatalog = page==='/pokedex'||pokedexRoutePattern.test(page)
 const editorialShell = true
 document.documentElement.classList.add('team-builder-page')
@@ -42,7 +45,7 @@ function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
   const logoUrl = editorialShell || theme === 'dark' ? darkLogoUrl : lightLogoUrl
   const path = window.location.pathname
   const links = [{href:'/',text:'Jogos'},{href:'/times',text:'Meus times'},{href:'/pokedex',text:'Pokédex'}]
-  const active = (href:string) => href==='/times' ? /(?:^|\/)times(?:\/|$)/.test(path) : href==='/pokedex' ? path.endsWith('/pokedex') : (href===path||(href==='/'&&Boolean(selectedGame)&&!path.includes('/times')&&!path.endsWith('/pokedex')))
+  const active = (href:string) => href==='/times' ? /(?:^|\/)times(?:\/|$)/.test(path) : href==='/pokedex' ? (path.endsWith('/pokedex')||path==='/boxes'||path==='/breeding') : (href===path||(href==='/'&&Boolean(selectedGame)&&!path.includes('/times')&&!path.endsWith('/pokedex')))
   return <header className="site-header">
     <a className="brand" href="/" aria-label="Dexu — Jogos"><img className="brand__logo" src={logoUrl} alt="Dexu. Monte, explore, conecte."/></a>
     <nav className="primary-nav" aria-label="Navegação principal">{links.map(link=><a href={link.href} key={link.href} aria-current={active(link.href)?'page':undefined}>{editorialShell && <NavIcon href={link.href}/>}<span>{link.text}</span></a>)}</nav>
@@ -51,14 +54,20 @@ function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
 }
 
 function GameArt({game,hero=false,animate=true}:{game:UiGame;hero?:boolean;animate?:boolean}) {
-  const src=spriteUrl(game,game.spriteId)
-  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true" title={spriteLabel(game)}>{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{animate&&hasAnimatedSprite(game,game.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading={hero?'eager':'lazy'} decoding="async" onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
+  const modern=generationNumber(game.generation)>=7
+  const src=modern?'/sprites/versions/'+game.id+'.card.png':spriteUrl(game,game.spriteId)
+  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true" title={game.id==='sun'||game.id==='moon'?'Render HOME de referência; modelo específico da edição não verificado':spriteLabel(game)}>{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{animate&&hasAnimatedSprite(game,game.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading={hero?'eager':'lazy'} decoding="async" onLoad={e=>markSpriteLoaded(e.currentTarget)} onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
+}
+function PlatformLogos({game}:{game:UiGame}){
+ const ids=game.id==='legends-za'?['switch','switch2']:[game.platform.toLowerCase()]
+ const labels:Record<string,string>={gb:'Game Boy',gbc:'Game Boy Color',gba:'Game Boy Advance',ds:'Nintendo DS','3ds':'Nintendo 3DS',switch:'Nintendo Switch',switch2:'Nintendo Switch 2'}
+ return <span className={'platform-logos'+(ids.length>1?' platform-logos--dual':'')} title={ids.map(id=>labels[id]).join(' / ')}>{ids.map(id=><img key={id} className={'platform-logo platform-logo--'+id} src={'/platforms/'+id+'.svg'} alt={labels[id]??id} loading='lazy'/>)}</span>
 }
 function GameTile({game,section=''}:{game:UiGame;section?:string}) {
   const available=availableGameIds.includes(game.id)
   const [intent,setIntent]=useState(false)
   const heavy=generationNumber(game.generation)>=7
-  const content=<><span className="game-bg" aria-hidden="true"><span className="game-watermark"><GameEmblem game={game}/></span></span><GameArt game={game} animate={!heavy||intent}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}</small></div><span>{game.platform}</span></>
+  const content=<><span className="game-bg" aria-hidden="true"><span className="game-watermark"><GameEmblem game={game}/></span></span><GameArt game={game} animate={!heavy||intent}/><div><strong>{game.name}</strong><small>{available?'Disponível':'Em preparação'}</small></div><PlatformLogos game={game}/></>
   const props={className:'upcoming-game game-'+game.id,style:{'--game-bg':game.background,'--game-accent':game.accent} as React.CSSProperties}
   return available ? <a {...props} onPointerEnter={e=>{if(e.pointerType==='mouse')setIntent(true)}} onPointerLeave={()=>setIntent(false)} onFocus={()=>setIntent(true)} onBlur={()=>setIntent(false)} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){try{sessionStorage.setItem('dexu-last-game',game.id)}catch{/* unavailable */}}}} href={'/'+game.id+section} aria-label={(section==='/times'?'Times de ':section==='/pokedex'?'Pokédex de ':'Entrar em ')+game.name}>{content}</a> : <div {...props} aria-label={game.name+' · Em preparação'}>{content}</div>
 }
@@ -82,8 +91,8 @@ function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () =
        {filtered.length===0?<p className="game-library-empty">Nenhum jogo corresponde à busca. <button type="button" onClick={()=>{setQuery('');setGeneration('')}}>Limpar filtros</button></p>:orderedGenerations(filtered).reverse().map(gen=><div className="generation-group" key={gen}><h3>Geração {gen}</h3><div className="upcoming">{filtered.filter(game=>game.generation===gen).map(game=><GameTile key={game.id} game={game}/>)}</div></div>)}</section>
     </main></>
 }
-function VersionPortal({section,theme,onToggleTheme}:{section:'/times'|'/pokedex';theme:Theme;onToggleTheme:()=>void}) {
-  return <><SiteHeader theme={theme} onToggleTheme={onToggleTheme}/><main id="conteudo" className="page-shell home-page home-new">{section==='/times'?<GlobalTeams available={availableGameIds}/>:<GlobalPokedex available={availableGameIds}/>}</main></>
+function VersionPortal({section,theme,onToggleTheme}:{section:'/times'|'/pokedex'|'/boxes'|'/breeding';theme:Theme;onToggleTheme:()=>void}) {
+  return <><SiteHeader theme={theme} onToggleTheme={onToggleTheme}/><main id="conteudo" className="page-shell home-page home-new">{section==='/times'?<GlobalTeams available={availableGameIds}/>:section==='/boxes'?<Boxes available={availableGameIds}/>:section==='/breeding'?<><PokedexToolsNav active='breeding' boxes breeding/><BreedingPage available={availableGameIds}/></>:<GlobalPokedex available={availableGameIds}/>}</main></>
 }
 function SoulSilverPage({ path, theme, onToggleTheme }: { path: string; theme: Theme; onToggleTheme: () => void }) {
   const builderId = path.match(teamRoutePattern)?.[1]
@@ -106,7 +115,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-      {!availabilityReady?<main id='conteudo' className='page-shell'><p role='status'>Verificando o catálogo…</p></main>:selectedGame ? <SoulSilverPage path={window.location.pathname} theme={theme} onToggleTheme={toggleTheme} /> : page==='/times'||page==='/pokedex'?<VersionPortal section={page} theme={theme} onToggleTheme={toggleTheme}/>:page==='/' ? <EntryPage theme={theme} onToggleTheme={toggleTheme}/> : <><SiteHeader theme={theme} onToggleTheme={toggleTheme}/><main id='conteudo' className='page-shell'><h1>Área não encontrada</h1><a href='/'>Voltar aos jogos</a></main></>}
+      {!availabilityReady?<main id='conteudo' className='page-shell'><p role='status'>Verificando o catálogo…</p></main>:selectedGame ? <SoulSilverPage path={window.location.pathname} theme={theme} onToggleTheme={toggleTheme} /> : page==='/times'||page==='/pokedex'||page==='/boxes'||page==='/breeding'?<VersionPortal section={page} theme={theme} onToggleTheme={toggleTheme}/>:page==='/' ? <EntryPage theme={theme} onToggleTheme={toggleTheme}/> : <><SiteHeader theme={theme} onToggleTheme={toggleTheme}/><main id='conteudo' className='page-shell'><h1>Área não encontrada</h1><a href='/'>Voltar aos jogos</a></main></>}
     </>
   )
 }

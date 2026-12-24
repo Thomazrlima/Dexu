@@ -1577,3 +1577,62 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
 .home-new .game-crystal .game-watermark{display:none}
 .home-new .upcoming-game.game-crystal .game-bg::before{display:block;content:'';position:absolute;inset:-30% 36% -35% -9%;width:auto;height:auto;clip-path:none;border-radius:0;background:conic-gradient(from 37deg at 33% 43%,#dbf8f04f 0deg 52deg,#397ca11a 53deg 102deg,#9aebf643 103deg 141deg,#3b87b74d 142deg 222deg,#e7fcff68 223deg 264deg,#2b729a40 265deg 360deg);filter:blur(7px);opacity:.8}
 .home-new .upcoming-game.game-crystal .game-bg::after{display:block;content:'';position:absolute;inset:-25% auto -20% 12%;width:38%;height:auto;clip-path:none;border-radius:0;background:linear-gradient(117deg,transparent 25%,#defbff57 40%,transparent 49%,#c4f5ff28 64%,transparent 76%);transform:rotate(-12deg);filter:blur(8px);opacity:.62}
+
+/* One bounded stage for every edition. Full sprites cannot spill out of the
+   portrait, and only actual icon/bust assets are treated as round portraits. */
+@media screen {
+ .global-workspace :is(.collection-grid,.catalog-portrait) .global-sprite,
+ .catalogue-page :is(.collection-grid,.catalog-portrait) .sprite-frame,
+ .team-builder-page :is(.team-slot,.member-portrait__stage,.pokedex-dialog__grid,.game-landing__art) .sprite-frame {
+  position:relative;display:grid;place-items:center;min-width:0;min-height:0;flex-shrink:0;isolation:isolate;overflow:visible;
+ }
+ .global-workspace :is(.collection-grid,.catalog-portrait) .global-sprite picture,
+ .team-builder-page :is(.collection-grid,.catalog-portrait,.team-slot,.member-portrait__stage,.pokedex-dialog__grid,.game-landing__art) .sprite-frame picture {
+  display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;
+ }
+ .global-workspace :is(.collection-grid,.catalog-portrait) .global-sprite img,
+ .team-builder-page :is(.collection-grid,.catalog-portrait,.team-slot,.member-portrait__stage,.pokedex-dialog__grid,.game-landing__art) .sprite-frame img {
+  position:absolute;inset:0;margin:auto;transform:none;object-fit:contain;object-position:center;max-width:100%;max-height:100%;width:100%;height:100%;filter:none;
+ }
+ .global-workspace .catalog-portrait .global-sprite,.catalogue-page .catalog-portrait .sprite-frame{width:160px;height:160px}
+ .global-workspace .catalog-portrait .global-sprite img[data-art-kind=motion],.catalogue-page .catalog-portrait .sprite-frame img[data-art-kind=motion],.team-builder-page .member-portrait__stage img[data-art-kind=motion]{width:min(100%,var(--sprite-native-width,100%));height:min(100%,var(--sprite-native-height,100%))}
+ .global-workspace .catalog-portrait,.catalogue-page .catalog-portrait{height:195px;overflow:visible}
+ .global-workspace .catalog-portrait .global-sprite:has(img[data-art-kind=icon]),.catalogue-page .catalog-portrait .sprite-frame:has(img[data-art-kind=icon]),.team-builder-page .member-portrait__stage .sprite-frame:has(img[data-art-kind=icon]){border-radius:50%;overflow:hidden;background:#eda67c;box-shadow:none}
+ .global-workspace .catalog-portrait .global-sprite img[data-art-kind=icon],.catalogue-page .catalog-portrait .sprite-frame img[data-art-kind=icon],.team-builder-page .member-portrait__stage .sprite-frame img[data-art-kind=icon]{width:100%;height:100%;object-fit:cover;object-position:center 42%;image-rendering:auto}
+ .global-workspace .collection-grid .global-sprite img[data-art-kind=icon],.catalogue-page .collection-grid .sprite-frame img[data-art-kind=icon],.team-builder-page .team-slot .sprite-frame img[data-art-kind=icon]{object-fit:contain;image-rendering:auto}
+ .global-workspace .collection-grid button,.catalogue-page .collection-grid button{min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .global-workspace .collection-grid .global-sprite,.catalogue-page .collection-grid .sprite-frame{width:66px;height:66px}
+ @media(max-width:480px){.team-builder-page .member-portrait__stage .sprite-frame{width:116px;height:116px}.global-workspace .catalog-portrait .global-sprite,.catalogue-page .catalog-portrait .sprite-frame{width:150px;height:150px}.global-workspace .collection-grid button,.catalogue-page .collection-grid button{min-height:98px}.global-workspace .collection-grid .global-sprite,.catalogue-page .collection-grid .sprite-frame{width:57px;height:57px}}
+}
+/* Modern game cards show the complete render, not the cropped inventory icon.
+   Earlier generations retain the approved pixel artwork and background. */
+.home-new :is(.game-sun,.game-moon,.game-ultra-sun,.game-ultra-moon,.game-lets-go-pikachu,.game-lets-go-eevee,.game-sword,.game-shield,.game-brilliant-diamond,.game-shining-pearl,.game-legends-arceus,.game-scarlet,.game-violet,.game-legends-za) .game-art{width:115px;height:112px;min-width:0;flex-shrink:0;overflow:visible}
+.home-new :is(.game-sun,.game-moon,.game-ultra-sun,.game-ultra-moon,.game-lets-go-pikachu,.game-lets-go-eevee,.game-sword,.game-shield,.game-brilliant-diamond,.game-shining-pearl,.game-legends-arceus,.game-scarlet,.game-violet,.game-legends-za) .game-art picture{display:grid;place-items:center;position:relative;width:100%;height:100%;border-radius:0;overflow:visible;background:none;box-shadow:none}
+.home-new :is(.game-sun,.game-moon,.game-ultra-sun,.game-ultra-moon,.game-lets-go-pikachu,.game-lets-go-eevee,.game-sword,.game-shield,.game-brilliant-diamond,.game-shining-pearl,.game-legends-arceus,.game-scarlet,.game-violet,.game-legends-za) .game-art picture img{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;image-rendering:auto;transform:none;filter:drop-shadow(0 4px 4px #101f3040)}
+.home-feature:is(.feature-game-sun,.feature-game-moon,.feature-game-ultra-sun,.feature-game-ultra-moon,.feature-game-lets-go-pikachu,.feature-game-lets-go-eevee,.feature-game-sword,.feature-game-shield,.feature-game-brilliant-diamond,.feature-game-shining-pearl,.feature-game-legends-arceus,.feature-game-scarlet,.feature-game-violet,.feature-game-legends-za) .hero-lugia picture{width:min(82%,280px);aspect-ratio:1;border-radius:0;background:none;overflow:visible;position:relative}
+.home-feature:is(.feature-game-sun,.feature-game-moon,.feature-game-ultra-sun,.feature-game-ultra-moon,.feature-game-lets-go-pikachu,.feature-game-lets-go-eevee,.feature-game-sword,.feature-game-shield,.feature-game-brilliant-diamond,.feature-game-shining-pearl,.feature-game-legends-arceus,.feature-game-scarlet,.feature-game-violet,.feature-game-legends-za) .hero-lugia picture img{width:100%;height:100%;max-width:100%;max-height:100%;image-rendering:auto;object-fit:contain;object-position:center;transform:none}
+@media(max-width:480px){.home-new :is(.game-sun,.game-moon,.game-ultra-sun,.game-ultra-moon,.game-lets-go-pikachu,.game-lets-go-eevee,.game-sword,.game-shield,.game-brilliant-diamond,.game-shining-pearl,.game-legends-arceus,.game-scarlet,.game-violet,.game-legends-za) .game-art{width:98px;height:90px}}
+@media screen {
+ .global-workspace :is(.collection-grid,.catalog-portrait) .global-sprite img[data-framed=true],.team-builder-page :is(.collection-grid,.catalog-portrait,.team-slot,.member-portrait__stage,.pokedex-dialog__grid) .sprite-frame img[data-framed=true]{transform:translate(var(--sprite-fit-x,0),var(--sprite-fit-y,0)) scale(var(--sprite-fit-scale,1));transform-origin:center;image-rendering:pixelated}
+ /* Most modern icons are whole-body assets; only actual Legends busts are cropped. */
+ .global-workspace .catalog-portrait .global-sprite[data-game]:not([data-game=legends-arceus],[data-game=legends-za]) img[data-art-kind=icon],.catalogue-page .catalog-portrait .sprite-frame[data-game]:not([data-game=legends-arceus],[data-game=legends-za]) img[data-art-kind=icon],.team-builder-page .member-portrait__stage .sprite-frame[data-game]:not([data-game=legends-arceus],[data-game=legends-za]) img[data-art-kind=icon]{object-fit:contain;object-position:center;padding:7%}
+ .global-workspace .catalog-portrait .global-sprite[data-game]:not([data-game=legends-arceus],[data-game=legends-za]),.catalogue-page .catalog-portrait .sprite-frame[data-game]:not([data-game=legends-arceus],[data-game=legends-za]),.team-builder-page .member-portrait__stage .sprite-frame[data-game]:not([data-game=legends-arceus],[data-game=legends-za]){overflow:visible}
+}
+/* Actual console wordmarks, monochrome on the game palettes; Switch 2 shares ZA. */
+.home-new .upcoming-game .platform-logos{display:flex;align-items:center;justify-content:flex-end;gap:5px;position:absolute;top:9px;right:10px;height:19px;max-width:84px;z-index:3;opacity:.82}
+.home-new .platform-logo{width:63px;height:14px;max-width:100%;object-fit:contain;object-position:right center;filter:brightness(0) invert(1)}
+.home-new .platform-logo--switch,.home-new .platform-logo--switch2{width:19px;height:19px}.home-new .platform-logo--switch2{width:32px}.home-new .platform-logos--dual{gap:4px}
+@media(max-width:480px){.home-new .upcoming-game .platform-logos{right:8px;top:7px;height:17px}.home-new .platform-logo{width:56px;height:12px}.home-new .platform-logo--switch,.home-new .platform-logo--switch2{width:17px;height:17px}.home-new .platform-logo--switch2{width:28px}}
+/* Advance's wordmark has an original blue keyline and white letters.
+   Flattening both fills to white removes the lettering. Preserve contrast. */
+.home-new .upcoming-game .platform-logos:has(.platform-logo--gba){max-width:138px;height:19px;opacity:1}
+.home-new .upcoming-game .platform-logo--gba{width:132px;height:19px;filter:none;opacity:1}
+@media(max-width:480px){.home-new .upcoming-game .platform-logos:has(.platform-logo--gba){height:17px;max-width:115px}.home-new .upcoming-game .platform-logo--gba{width:110px;height:17px}}
+/* Readable Pokédex facts: edition and introductory generation at a glance. */
+.global-workspace .dex-profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 10px}
+.global-workspace .dex-profile-facts>div{background:#e8e1d4;border-radius:10px;padding:11px 13px;display:grid;gap:5px;min-width:0}
+.global-workspace .dex-profile-facts span{font-size:.69rem;color:#58636a;font-weight:650}
+.global-workspace .dex-profile-facts b{font-size:.92rem;color:#183347;overflow-wrap:anywhere}
+.global-workspace .dex-detail-source{font-size:.7rem;color:#647179;line-height:1.4;margin:8px 0}
+.global-workspace .dex-detail-source summary{cursor:pointer;font-weight:650}
+.global-workspace .dex-detail-source p{margin:5px 0}
