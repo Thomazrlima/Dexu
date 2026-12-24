@@ -1687,3 +1687,17 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
  .catalogue-page .catalog-portrait .sprite-frame::after{content:'';position:absolute;inset:-12px;border:0;background:radial-gradient(circle closest-side,transparent calc(100% - 12.3px),var(--surface) calc(100% - 12px));z-index:2;pointer-events:none}
  @media(max-width:480px){.team-builder-page .picker-filters .filter-menu{width:128px}.team-builder-page .picker-filters .search-control{min-width:0}.team-builder-page .picker-filters .filter-trigger{padding:7px 8px}}
 }
+/* Phone navigation stays within thumb reach, while desktop keeps its header. */
+@media screen and (max-width:600px){
+ .team-builder-page .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding:8px 14px;gap:8px;align-items:center;min-height:63px;height:auto}
+ .team-builder-page .site-header .brand{grid-row:1;grid-column:1}
+ .team-builder-page .site-header .header-tools{grid-row:1;grid-column:2}
+ .team-builder-page .primary-nav{position:fixed;inset:auto 0 0;z-index:45;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 9px calc(6px + env(safe-area-inset-bottom,0px));background:#122a3d;border-top:1px solid #36536a;box-shadow:0 -6px 18px #07162442;overflow:visible;margin:0}
+ .team-builder-page .primary-nav a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;min-width:0;min-height:53px;padding:5px 3px;border-radius:10px;font-size:12px;line-height:1.2;font-weight:650;color:#b6cbd9;white-space:nowrap}
+ .team-builder-page .primary-nav a svg{width:22px;height:22px;flex:none}
+ .team-builder-page .primary-nav a[aria-current=page]{background:#29465c;color:#fff7e9}
+ .team-builder-page .primary-nav a[aria-current=page] svg{color:#ff8074}
+ .team-builder-page .primary-nav a:focus-visible{outline:2px solid #ff927d;outline-offset:1px}
+ .team-builder-page .page-shell,.team-builder-page main{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+ html.team-builder-page{scroll-padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
+}

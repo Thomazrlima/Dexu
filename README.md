@@ -94,6 +94,10 @@ O laboratório compara dois Pokémon em uma edição que permite reprodução. M
 
 <p align="center"><img src="docs/screenshots/breeding.webp" alt="Pikachu e Ditto no laboratório de breeding de SoulSilver, com resultado Pichu" width="800"></p>
 
+## Fontes e escopo dos dados
+
+A interface foi simplificada para focar nos jogos. Os catálogos são conservadores: incluem candidatos, golpes e habilidades com fontes verificadas, sem inventar métodos não documentados. A cobertura calcula a relação entre tipos e escolhas atuais, não dano de batalha; o laboratório de reprodução modela apenas as mecânicas registradas para cada edição. Completude e Boxes são registros pessoais por jogo, não editam arquivos de save. Para conferir as fontes de arte, as exceções e as regras de reprodução, consulte [proveniência dos cards](docs/modern-game-card-sources.json), [logos de consoles](docs/platform-logo-sources.json) e [breeding](docs/breeding.md).
+
 ## Desenvolvimento
 
 Aplicação web em React, TypeScript e Vite. Os times e registros da coleção são armazenados em IndexedDB por jogo, sem conta ou servidor de dados. As fontes e descrições auditadas integram o build.

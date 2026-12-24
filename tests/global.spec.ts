@@ -20,7 +20,7 @@ test('Pokédex Nacional expande até 1025 espécies sem perder filtros históric
  await expect(page.getByText(/Pokédex Nacional de SoulSilver/)).toBeVisible()
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check()
  await expect(page.locator('.collection-grid button')).toHaveCount(386)
- await expect(page.getByText(/candidatos verificados para SoulSilver/)).toBeVisible()
+ await expect(page.getByText(/Campanha de SoulSilver/)).toBeVisible()
  await page.getByRole('link',{name:'Ver campanha'}).click()
  await expect(page).toHaveURL(/\/soulsilver\/pokedex$/)
 })

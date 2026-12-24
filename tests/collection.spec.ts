@@ -52,7 +52,7 @@ test('catálogo moderno oferece Pokédex regional sem confundir com campanha',as
  await expect(page.getByRole('progressbar')).toBeVisible()
  const scope=page.getByRole('combobox',{name:'Recorte da coleção'})
  await scope.selectOption('regional');await expect(page.getByText('Espécies da Pokédex regional')).toBeVisible()
- await expect(page.getByText(/compatibilidade não significa/)).toBeVisible()
+ await expect(page.getByText('Espécies da Pokédex regional')).toBeVisible()
  const total=Number(await page.getByRole('progressbar').getAttribute('max'))
  expect(total).toBeGreaterThan(0)
  await scope.selectOption('campaign');await expect(page.getByText('Espécies obtíveis na campanha')).toBeVisible()

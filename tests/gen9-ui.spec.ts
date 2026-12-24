@@ -13,11 +13,11 @@ test('IX titles, native roster outside region and special real-time rules',()=>{
 test('IX Pokédex global, campaign and limited source scopes on mobile',async({page})=>{
  await page.setViewportSize({width:393,height:852});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(1025)
  const choose=async(name:string)=>{await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('searchbox',{name:'Buscar jogo'}).fill(name);await page.getByRole('option',{name:new RegExp('^'+name+' Geração IX$')}).click()}
- await choose('Scarlet');await expect(page.locator('.collection-grid button')).toHaveCount(401);await expect(page.getByText(/Elenco regional e nativo comprovado/)).toBeVisible()
+ await choose('Scarlet');await expect(page.locator('.collection-grid button')).toHaveCount(401);await expect(page.getByText(/Pokédex compatível de Scarlet/)).toBeVisible()
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();await expect(page.locator('.collection-grid button')).toHaveCount(369)
  await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Perrserker');await expect(page.locator('.collection-grid button')).toHaveCount(1)
  await page.getByRole('searchbox',{name:'Buscar Pokémon'}).clear();await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).uncheck()
- await choose('Legends: Z-A');await expect(page.locator('.collection-grid button')).toHaveCount(232);await expect(page.getByText(/outras espécies compatíveis ainda não auditadas/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+ await choose('Legends: Z-A');await expect(page.locator('.collection-grid button')).toHaveCount(232);await expect(page.getByText(/Pokédex regional de Legends/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
 })
 test('Z-A native formation ready without ability or HM panels',async({page})=>{
  await page.goto('/legends-za');await page.getByRole('button',{name:'Criar time'}).click();await page.getByRole('button',{name:'Selecionar slot vazio 1'}).click();const selector=page.getByRole('dialog',{name:'Escolha um Pokémon'});await selector.getByRole('searchbox').fill('Pikachu');await selector.getByRole('button',{name:'Escolher #025 Pikachu',exact:true}).click();await expect(page.getByRole('button',{name:'Escolher golpe 1'})).toBeVisible();await expect(page.getByText('Habilidades disponíveis')).toHaveCount(0)

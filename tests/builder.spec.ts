@@ -82,7 +82,7 @@ test('Vulpix persiste escolhas e atualiza ofensiva e defesa com explicações se
   await start(page); await add(page,1,'Vulpix')
   const member = page.getByRole('article',{name:'Editar Vulpix, slot 1'})
   await expect(page.locator('img[alt="Sprite de Vulpix"]')).toHaveCount(1)
-  await member.getByText('Obtenção e elegibilidade').click()
+  await member.getByText('Obtenção',{exact:true}).click()
   await expect(member.getByText(/Caminhar na Route 36 de SoulSilver/)).toBeVisible()
   await expect(member.getByText('Flash Fire')).toBeVisible()
   await expect(member.getByText(/Imune a Fire em condição normal/)).toBeVisible()
