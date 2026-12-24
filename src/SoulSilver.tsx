@@ -1,6 +1,6 @@
 import {fetchCatalogFile} from './data/catalog-fetch'
 import {PokemonDescription} from './PokemonDescription'
-import {FilterMenu} from './Filters'
+import {FilterMenu,GameEmblem} from './Filters'
 import {TeamPrint} from './TeamPrint'
 import {gameRules,hasConventionalTypeCoverage,campaignLabel} from './domain/games'
 import { activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, markSpriteLoaded, spriteLabel, generationNumber } from './ui-games'
@@ -70,16 +70,19 @@ export function SoulSilverArea() {
   const {creating,message,startTeam}=useCreateTeam(dataset)
   return <>
     <section className="game-landing" aria-labelledby="game-title">
-      <div className="game-landing__hero" style={{'--game-bg':activeGame.background,'--game-accent':activeGame.accent} as React.CSSProperties}><div className="game-landing__copy"><span className="builder-context"><i aria-hidden="true"/> Geração {activeGame.generation} · {activeGame.name}</span><h1 id="game-title">{activeGame.name}</h1><p>Monte seu time para uma jornada em {activeGame.region}.</p><button type="button" className="game-feature__cta" onClick={startTeam} disabled={!dataset||creating}>Criar time <span aria-hidden="true">→</span></button></div><div className="game-landing__art"><span className="landing-decor"/><Sprite name={activeGame.name} id={activeGame.spriteId} animate/></div>
-      <dl className="game-landing__facts"><div><dt>Regiões</dt><dd>{activeGame.region}</dd></div><div><dt>Marco da campanha</dt><dd>{activeGame.id==="soulsilver"?"Antes do primeiro confronto com Red":activeGame.cutoff}</dd></div><div><dt>Catálogo verificado</dt><dd>{dataset?variantOptions(dataset).length:'—'} candidatos</dd></div>{generationNumber(activeGame.generation)>=7&&<div><dt>Exploração</dt><dd>{{ride:'Poké Ride','secret-techniques':'Técnicas Secretas','rotom-bike':'Rotom Bike',poketch:'Pokétch','ride-pokemon':'Pokémon de montaria','ride-paths':'Montaria e progressão','city-traversal':'Exploração urbana',hm:'HMs',none:'Sem HMs no moveset'}[gameRules(activeGame.id).fieldSystem]??'Sem HMs no moveset'}</dd></div>}</dl></div>
+      <div className="game-landing__hero" style={{'--game-bg':activeGame.background,'--game-accent':activeGame.accent} as React.CSSProperties}>
+        <div className="game-landing__copy"><span className="builder-context">Geração {activeGame.generation} <span aria-hidden="true">·</span> {activeGame.platform}</span><span className="landing-brand">Pokémon</span><h1 id="game-title">{activeGame.name}</h1><p>{activeGame.region}</p><button type="button" className="game-feature__cta" onClick={startTeam} disabled={!dataset||creating}>Criar time <span aria-hidden="true">→</span></button></div>
+        <div className="game-landing__art"><span className="landing-decor" aria-hidden="true"><GameEmblem game={activeGame}/></span>{generationNumber(activeGame.generation)>=7?<picture className="landing-modern" aria-hidden="true">{hasAnimatedSprite(activeGame,activeGame.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(activeGame,activeGame.spriteId,true)}/>}<img src={'/sprites/versions/'+activeGame.id+'.card.png'} alt="" onError={e=>fallbackSprite(e.currentTarget)}/></picture>:<Sprite name={activeGame.name} id={activeGame.spriteId} animate/>}</div>
+        <dl className="game-landing__facts"><div><dt>Regiões</dt><dd>{activeGame.region}</dd></div><div><dt>Marco da campanha</dt><dd>{activeGame.id==="soulsilver"?"Antes do primeiro confronto com Red":activeGame.cutoff}</dd></div><div><dt>Catálogo verificado</dt><dd>{dataset?variantOptions(dataset).length:'—'} candidatos</dd></div>{generationNumber(activeGame.generation)>=7&&<div><dt>Exploração</dt><dd>{{ride:'Poké Ride','secret-techniques':'Técnicas Secretas','rotom-bike':'Rotom Bike',poketch:'Pokétch','ride-pokemon':'Pokémon de montaria','ride-paths':'Montaria e progressão','city-traversal':'Exploração urbana',hm:'HMs',none:'Sem HMs no moveset'}[gameRules(activeGame.id).fieldSystem]??'Sem HMs no moveset'}</dd></div>}</dl>
+      </div>
       {error&&<DataNotice error={error} retry={retry}/>}
       {!dataset&&!error&&<p role="status">Carregando catálogo auditado…</p>}
       {message&&<p role="alert">{message}</p>}
       <div className="game-landing__actions">
-        <a href={gamePath("/times")}><span className="navigation-index">01</span><div><h2>Times salvos</h2><p>Retome os planos guardados neste navegador.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Ver times salvos</span></a>
-        <a href={gamePath("/pokedex")}><span className="navigation-index">02</span><div><h2>Pokédex</h2><p>Explore os candidatos comprovados para a campanha.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Explorar catálogo</span></a>
+        <a href={gamePath("/times")}><span className="landing-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-6a5 5 0 0 1 5 5v1"/></svg></span><div><h2>Times salvos</h2><p>Retome os planos guardados neste navegador.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Ver times salvos</span></a>
+        <a href={gamePath("/pokedex")}><span className="landing-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg></span><div><h2>Pokédex</h2><p>Explore os candidatos comprovados para a campanha.</p></div><span aria-hidden="true">↗</span><span className="sr-only">Explorar catálogo</span></a>
       </div>
-      <p className="campaign-scope">{dataset?.manifest.sample} Times e escolhas ficam neste navegador.</p>
+      <details className="campaign-scope"><summary>Sobre este catálogo</summary><p>{dataset?.manifest.sample} Times e escolhas ficam neste navegador.</p></details>
     </section>
   </>
 }

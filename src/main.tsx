@@ -4,7 +4,7 @@ import { PokedexToolsNav } from './PokedexToolsNav'
 import {isGameId} from './domain/games'
 import { GenerationTabs, GameEmblem, SearchIcon } from './Filters'
 import { GlobalTeams, GlobalPokedex } from './GlobalPages'
-import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, markSpriteLoaded, spriteLabel, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
+import { uiGames, routeGame, activeGame, gamePath, spriteUrl, hasAnimatedSprite, fallbackSprite, markSpriteLoaded, generationNumber, orderedGenerations, teamRoutePattern, pokedexRoutePattern, type UiGame } from './ui-games'
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import lightLogoUrl from '../assets/visuals/dexu-logo-cutout.png'
@@ -56,7 +56,7 @@ function SiteHeader({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
 function GameArt({game,hero=false,animate=true}:{game:UiGame;hero?:boolean;animate?:boolean}) {
   const modern=generationNumber(game.generation)>=7
   const src=modern?'/sprites/versions/'+game.id+'.card.png':spriteUrl(game,game.spriteId)
-  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true" title={game.id==='sun'||game.id==='moon'?'Render HOME de referência; modelo específico da edição não verificado':spriteLabel(game)}>{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{animate&&hasAnimatedSprite(game,game.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading={hero?'eager':'lazy'} decoding="async" onLoad={e=>markSpriteLoaded(e.currentTarget)} onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
+  return <div className={hero?'hero-lugia':'game-art'} aria-hidden="true" data-art-source={game.id==='sun'||game.id==='moon'?'home-reference':'edition'}>{hero?<><span className="hero-wave wave-one"/><span className="hero-wave wave-two"/><span className="disc"/></>:null}<picture>{animate&&hasAnimatedSprite(game,game.spriteId)&&<source media="(prefers-reduced-motion: no-preference)" srcSet={spriteUrl(game,game.spriteId,true)}/>}<img src={src} alt="" loading={hero?'eager':'lazy'} decoding="async" onLoad={e=>markSpriteLoaded(e.currentTarget)} onError={event=>fallbackSprite(event.currentTarget)}/></picture></div>
 }
 function PlatformLogos({game}:{game:UiGame}){
  const ids=game.id==='legends-za'?['switch','switch2']:[game.platform.toLowerCase()]
