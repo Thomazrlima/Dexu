@@ -128,3 +128,23 @@ test('National Dex da versão mostra lendário pós-campanha, filtro e editor n�
 test('biblioteca preserva time de jogo temporariamente indisponível sem conversão',async({page})=>{
  await page.goto('/');await page.evaluate(async()=>{const now=new Date().toISOString();const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('dexu-scarlet',1);r.onupgradeneeded=()=>r.result.createObjectStore('teams',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});await new Promise<void>((resolve,reject)=>{const tx=db.transaction('teams','readwrite');tx.objectStore('teams').put({id:crypto.randomUUID(),name:'Paldea guardada',gameVersion:'scarlet',createdAt:now,updatedAt:now,revision:1,datasetVersion:'fixture',members:[]});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)})});await page.route('**/datasets/available-games.json',async route=>{const response=await route.fetch();const manifest=await response.json();await route.fulfill({response,json:Array.isArray(manifest)?manifest.filter((id:string)=>id!=='scarlet'):{...manifest,games:manifest.games.filter((id:string)=>id!=='scarlet')}})});await page.goto('/times');const item=page.locator('.global-team-list li').filter({hasText:'Paldea guardada'});await expect(item).toContainText('Scarlet');await expect(item).toContainText('Catálogo indisponível');await expect(item.locator('a')).toHaveCount(0)
 })
+
+
+test('estado vazio de Meus times exibe apenas texto sem cartão em ambos os temas e larguras',async({page})=>{
+ await page.goto('/times')
+ const empty=page.locator('.global-workspace>.saved-empty')
+ await expect(empty.getByRole('heading',{name:'Nenhum time salvo'})).toBeVisible()
+ for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+  await page.setViewportSize(viewport)
+  for(const theme of ['light','dark']){
+   if(await page.locator('html').getAttribute('data-theme')!==theme)await page.getByRole('button',{name:theme==='dark'?'Modo escuro':'Modo claro'}).click()
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme)
+   await expect(empty).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+   await expect(empty).toHaveCSS('border-top-width','0px')
+   await expect(empty).toHaveCSS('border-left-width','0px')
+   await expect(empty).toHaveCSS('box-shadow','none')
+   await expect(empty.getByText('Crie um time para começar sua jornada.')).toBeVisible()
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
+  }
+ }
+})
