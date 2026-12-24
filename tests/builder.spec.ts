@@ -165,7 +165,7 @@ test('dataset inválido bloqueia novas afirmações sem consultar a PokéAPI', a
   await page.goto('/soulsilver')
   const alert=page.getByRole('alert')
   await expect(alert.getByRole('heading',{name:'Dados da campanha indisponíveis'})).toBeVisible()
-  await expect(alert).toContainText('novas escolhas e análises estão bloqueadas')
+  await expect(alert).toContainText('Seus times continuam salvos.')
   await expect(page.getByRole('button',{name:'Criar time'})).toBeDisabled()
   expect(externalRequests).toEqual([])
 })

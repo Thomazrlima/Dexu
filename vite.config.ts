@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import {writeCatalogOutputs} from './scripts/write-build-catalogs.mjs'
+import {writeSpriteCache} from './scripts/write-sprite-cache.mjs'
 let outputRoot='.',outputDir='dist'
 import { auditDataset } from './src/domain/dataset'
 import { availableGameIds,datasetForGame,datasetPath } from './src/data/game-datasets'
@@ -17,6 +18,6 @@ export default defineConfig({
     response.end(JSON.stringify(datasetForGame(id)))
    })
   },
-  writeBundle(){writeCatalogOutputs(outputRoot,outputDir,availableGameIds,id=>auditDataset(datasetForGame(id),id))},
+  writeBundle(){writeCatalogOutputs(outputRoot,outputDir,availableGameIds,id=>auditDataset(datasetForGame(id),id));writeSpriteCache(outputRoot,outputDir)},
  }]
 })

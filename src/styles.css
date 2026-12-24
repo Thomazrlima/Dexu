@@ -1688,16 +1688,29 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
  @media(max-width:480px){.team-builder-page .picker-filters .filter-menu{width:128px}.team-builder-page .picker-filters .search-control{min-width:0}.team-builder-page .picker-filters .filter-trigger{padding:7px 8px}}
 }
 /* Phone navigation stays within thumb reach, while desktop keeps its header. */
-@media screen and (max-width:600px){
- .team-builder-page .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding:8px 14px;gap:8px;align-items:center;min-height:63px;height:auto}
+@media screen and (max-width:48rem){
+ .team-builder-page .site-header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;padding:.5rem .875rem;gap:.5rem;align-items:center;min-height:3.9rem;height:auto}
  .team-builder-page .site-header .brand{grid-row:1;grid-column:1}
  .team-builder-page .site-header .header-tools{grid-row:1;grid-column:2}
- .team-builder-page .primary-nav{position:fixed;inset:auto 0 0;z-index:45;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 9px calc(6px + env(safe-area-inset-bottom,0px));background:#122a3d;border-top:1px solid #36536a;box-shadow:0 -6px 18px #07162442;overflow:visible;margin:0}
- .team-builder-page .primary-nav a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;min-width:0;min-height:53px;padding:5px 3px;border-radius:10px;font-size:12px;line-height:1.2;font-weight:650;color:#b6cbd9;white-space:nowrap}
- .team-builder-page .primary-nav a svg{width:22px;height:22px;flex:none}
+ .team-builder-page .primary-nav{position:fixed;inset:auto 0 0;z-index:45;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3125rem;padding:.375rem .5625rem calc(.375rem + env(safe-area-inset-bottom,0px));background:#122a3d;border-top:1px solid #36536a;box-shadow:0 -6px 18px #07162442;overflow:visible;margin:0}
+ .team-builder-page .primary-nav a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.25rem;width:100%;min-width:0;min-height:3.3125rem;padding:.3125rem .1875rem;border-radius:.625rem;font-size:clamp(.75rem,1.7vw,.9rem);line-height:1.2;font-weight:650;color:#b6cbd9;white-space:nowrap}
+ .team-builder-page .primary-nav a svg{width:1.375rem;height:1.375rem;flex:none}
  .team-builder-page .primary-nav a[aria-current=page]{background:#29465c;color:#fff7e9}
  .team-builder-page .primary-nav a[aria-current=page] svg{color:#ff8074}
  .team-builder-page .primary-nav a:focus-visible{outline:2px solid #ff927d;outline-offset:1px}
- .team-builder-page .page-shell,.team-builder-page main{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
- html.team-builder-page{scroll-padding-bottom:calc(85px + env(safe-area-inset-bottom,0px))}
+ .team-builder-page .page-shell,.team-builder-page main{padding-bottom:calc(5.875rem + env(safe-area-inset-bottom,0px))}
+ html.team-builder-page{scroll-padding-bottom:calc(5.3125rem + env(safe-area-inset-bottom,0px))}
 }
+
+@media screen {
+ .team-builder-page .member-portrait__stage{--portrait-disc:clamp(6.25rem,17.5vw,11.5rem)}
+ .team-builder-page .pokedex-dialog__grid.collection-picker .sprite-frame{--picker-disc:clamp(3.375rem,14.3vw,4.0625rem);width:calc(var(--picker-disc) + .875rem);height:calc(var(--picker-disc) + .5625rem)}
+}
+/* The featured game uses the same edition-specific, softly blurred emblem as the library cards. */
+.home-feature .hero-lugia{isolation:isolate}
+.home-feature .hero-lugia::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--hero-accent) 23%,transparent),transparent 70%);z-index:-2;pointer-events:none}
+.home-feature .hero-lugia .disc{background:color-mix(in srgb,var(--hero-accent) 25%,#fcf7ed);z-index:-1}
+.home-feature .hero-lugia .disc::after{display:none}
+.home-feature .hero-emblem{position:absolute;inset:5% 0;display:grid;place-items:center;pointer-events:none;z-index:0;color:var(--hero-bg);opacity:.27;filter:blur(.13rem);transform:scale(1.06)}
+.home-feature .hero-emblem svg{width:clamp(10rem,85%,21rem);height:100%;max-height:24rem;stroke-width:2.4}
+.home-feature .hero-lugia picture{position:relative;z-index:1}

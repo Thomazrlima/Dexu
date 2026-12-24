@@ -22,6 +22,12 @@ O resultado não é uma nota automática nem uma receita pronta. É uma ferramen
 
 ## Uma prévia do Dexu
 
+<p align="center"><img src="docs/screenshots/entrada.webp" alt="Tela interna de SoulSilver, arte da edição e ações principais" width="800"></p>
+
+<p align="center"><img src="docs/screenshots/team-builder.webp" alt="Team Builder com Chikorita, Vulpix e Wooper, sprites e seleção de golpes" width="800"></p>
+
+<p align="center"><img src="docs/screenshots/menu-mobile.webp" alt="Menu móvel inferior com Jogos, Meus times e Pokédex acessíveis" width="320"></p>
+
 <p align="center">
   <img src="docs/screenshots/johto.webp" alt="Filtro por geração com os jogos Gold, Silver e Crystal" width="800">
   <br><sub>Seleção de edição · Johto</sub>
@@ -145,3 +151,7 @@ Menos conferência espalhada. Mais clareza para montar o time que você quer lev
 ### Hospedagem
 
 O build convencional mantém os catálogos JSON auditados. Para publicar com arquivos individualmente compactados, use `VITE_DEXU_GZIP_CATALOGS=1 npm run build` em ambientes Linux. Os 38 catálogos são compactados sem perdas e carregados sob demanda; o navegador restaura os bytes antes da validação. O arquivo `public/_redirects` preserva os endereços das rotas da aplicação em hospedagem estática compatível.
+
+### Cache de sprites
+
+Para a versão hospedada, `VITE_DEXU_LOCAL_SPRITES=1` ativa um cache estático por revisão. O manifesto fixa caminho, tamanho e SHA-256 de cada sprite original; os pacotes gerados são reconstruíveis com `python scripts/prepare-sprite-cache.py`. As imagens críticas carregam diretamente do domínio Dexu e as demais continuam sob demanda na fonte original. Configure também `VITE_DEXU_GZIP_CATALOGS=1` no build hospedado.
