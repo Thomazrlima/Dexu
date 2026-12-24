@@ -1,0 +1,146 @@
+{
+  "note": "Frames estáticos recortados somente na transparência, sem alterar arte. Sun/Moon usam HOME como referência ilustrativa porque render nativo específico não foi comprovado. Animações disponíveis continuam por edição.",
+  "sourceRevision": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
+  "cards": [
+    {
+      "game": "sun",
+      "id": 791,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/791.png",
+      "kind": "home-reference",
+      "size": [
+        227,
+        240
+      ]
+    },
+    {
+      "game": "moon",
+      "id": 792,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/792.png",
+      "kind": "home-reference",
+      "size": [
+        225,
+        240
+      ]
+    },
+    {
+      "game": "ultra-sun",
+      "id": 10155,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-vii/ultra-sun-ultra-moon/10155.gif",
+      "kind": "edition-render-frame",
+      "size": [
+        130,
+        108
+      ]
+    },
+    {
+      "game": "ultra-moon",
+      "id": 10156,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-vii/ultra-sun-ultra-moon/10156.gif",
+      "kind": "edition-render-frame",
+      "size": [
+        131,
+        101
+      ]
+    },
+    {
+      "game": "lets-go-pikachu",
+      "id": 10158,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-vii/lets-go-pikachu-lets-go-eevee/10158.gif",
+      "kind": "edition-render-frame",
+      "size": [
+        208,
+        240
+      ]
+    },
+    {
+      "game": "lets-go-eevee",
+      "id": 10159,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-vii/lets-go-pikachu-lets-go-eevee/10159.gif",
+      "kind": "edition-render-frame",
+      "size": [
+        240,
+        230
+      ]
+    },
+    {
+      "game": "sword",
+      "id": 888,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/888.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        187,
+        240
+      ]
+    },
+    {
+      "game": "shield",
+      "id": 889,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/sword-shield/889.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        220,
+        240
+      ]
+    },
+    {
+      "game": "brilliant-diamond",
+      "id": 483,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/483.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        194,
+        240
+      ]
+    },
+    {
+      "game": "shining-pearl",
+      "id": 484,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/brilliant-diamond-shining-pearl/484.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        225,
+        240
+      ]
+    },
+    {
+      "game": "legends-arceus",
+      "id": 493,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-viii/legends-arceus/493.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        124,
+        240
+      ]
+    },
+    {
+      "game": "scarlet",
+      "id": 1007,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-ix/scarlet-violet/1007.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        240,
+        223
+      ]
+    },
+    {
+      "game": "violet",
+      "id": 1008,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-ix/scarlet-violet/1008.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        151,
+        240
+      ]
+    },
+    {
+      "game": "legends-za",
+      "id": 10120,
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/generation-ix/legends-za/10120.webp",
+      "kind": "edition-render-frame",
+      "size": [
+        240,
+        169
+      ]
+    }
+  ]
+}

@@ -60,11 +60,11 @@ test('sprites dos jogos animados são originais e respeitam movimento reduzido',
  await page.goto('/')
  await page.getByRole('button',{name:'Todas as gerações'}).click()
  for(const id of ['soulsilver','heartgold','diamond','pearl','platinum','emerald','crystal','black','white','black-2','white-2']){
-  const selector=id==='soulsilver'?'.hero-lugia img':'.game-'+id+' img'
+  const selector=id==='soulsilver'?'.hero-lugia img':'.game-'+id+' .game-art img'
   await page.locator(selector).scrollIntoViewIfNeeded()
-  await expect.poll(()=>page.locator(selector).evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/(animated\.png|(?:crystal|black|white|black-2|white-2)\.gif)$/)
+  await expect.poll(()=>page.locator(selector).evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/((?:animated|loop)\.png|(?:crystal|black|white|black-2|white-2)\.gif)$/)
  }
  await page.emulateMedia({reducedMotion:'reduce'})
- await expect.poll(()=>page.locator('.game-crystal img').evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/crystal\.png$/)
+ await expect.poll(()=>page.locator('.game-crystal .game-art img').evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/crystal\.png$/)
  await expect.poll(()=>page.locator('.hero-lugia img').evaluate((img:HTMLImageElement)=>img.currentSrc)).toMatch(/soulsilver\.png$/)
 })

@@ -60,7 +60,7 @@ test('home mobile mantém os 38 jogos e sprites nítidos sem overflow',async({pa
  await page.goto('/')
  await page.getByRole('button',{name:'Todas as gerações'}).click()
     await expect(page.locator('.upcoming-game')).toHaveCount(37)
- await expect(page.locator('.game-red img')).toBeVisible()
+ await expect(page.locator('.game-red .game-art img')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
 test('bloqueio de armazenamento local não derruba a entrada e o tema',async({page})=>{
@@ -93,7 +93,7 @@ test('descrição adaptada respeita versão selecionada e não mantém texto de 
  await page.getByRole('button',{name:'Charizard',exact:true}).click()
  const detail=page.getByRole('article',{name:'Charizard',exact:true})
  await expect(detail).toContainText('Cospe fogo quente o suficiente para derreter grandes rochas.')
- await expect(detail).toContainText('Resumo adaptado automaticamente, não oficial.')
+ await expect(detail.getByRole('link',{name:'Fonte da versão'})).toHaveAttribute('title','Resumo adaptado da fonte da edição')
  await page.getByRole('button',{name:/^Jogo:/}).click()
  await page.getByRole('option',{name:/^Yellow/}).click()
  await expect(detail).toContainText('Ao expelir fogo intenso, a chama vermelha em sua cauda se torna ainda mais forte.')
