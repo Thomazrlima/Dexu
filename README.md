@@ -26,8 +26,6 @@ O resultado não é uma nota automática nem uma receita pronta. É uma ferramen
 
 <p align="center"><img src="docs/screenshots/team-builder.webp" alt="Team Builder com Chikorita, Vulpix e Wooper, sprites e seleção de golpes" width="800"></p>
 
-<p align="center"><img src="docs/screenshots/menu-mobile.webp" alt="Menu móvel inferior com Jogos, Meus times e Pokédex acessíveis" width="320"></p>
-
 <p align="center">
   <img src="docs/screenshots/johto.webp" alt="Filtro por geração com os jogos Gold, Silver e Crystal" width="800">
   <br><sub>Seleção de edição · Johto</sub>
@@ -68,13 +66,15 @@ A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golp
 
 </details>
 
-<p align="center"><img src="docs/screenshots/pokedex.webp" alt="Ficha da Pokédex de Fuecoco com render da edição, tipo e descrição do jogo" width="420"></p>
+<p align="center"><img src="docs/screenshots/pokedex.webp" alt="Ficha da Pokédex de Fuecoco com render da edição, tipo e descrição do jogo" width="800"></p>
 
 ## Seu time, do seu jeito
 
 Crie times de zero a seis membros, repita espécies quando isso fizer parte da sua ideia e configure cada membro com sua variante, habilidade quando aplicável e até quatro golpes.
 
-À medida que você constrói, a análise acompanha suas decisões. O time pode estar incompleto sem deixar de ser útil: você já consegue enxergar caminhos, lacunas e possibilidades desde o primeiro membro.
+À medida que você constrói, a análise acompanha suas decisões. Antes da escolha dos golpes, a cobertura ofensiva é prevista pelos tipos naturais; depois, utiliza apenas os golpes válidos selecionados. A defesa considera a tipagem natural quando a habilidade ainda não foi escolhida e distingue fraquezas de 2× e 4×.
+
+<p align="center"><img src="docs/screenshots/cobertura.webp" alt="Matriz defensiva com badges alinhadas, fraquezas 2× e 4× diferenciadas e os seis membros" width="800"></p>
 
 Se uma informação for corrigida no futuro, suas escolhas não desaparecem. Elas continuam visíveis, com o motivo da mudança, para que você possa revisar o plano com consciência.
 
@@ -88,7 +88,7 @@ O Dexu acompanha o jeito como as pessoas realmente jogam: testando combinações
 
 Marque os Pokémon que já capturou na aba Completude, separadamente por edição. Normal e shiny são registros independentes (shiny não se aplica à primeira geração). Os cartões usam as cores dos tipos e o registro permanece no navegador.
 
-<p align="center"><img src="docs/screenshots/completude.webp" alt="Completude da Pokédex com os tipos e estado de captura" width="420"></p>
+<p align="center"><img src="docs/screenshots/completude.webp" alt="Completude da Pokédex com os tipos e estado de captura no desktop" width="800"></p>
 
 A aba **Boxes** organiza a coleção com o tamanho das caixas do jogo escolhido. Ordene pela Pokédex ou alfabeticamente, escolha Living Dex ou apenas evoluções finais; as posições dos Pokémon ausentes permanecem reservadas.
 
@@ -96,7 +96,7 @@ A aba **Boxes** organiza a coleção com o tamanho das caixas do jogo escolhido.
 
 ## Laboratório de breeding
 
-O laboratório compara dois Pokémon em uma edição que permite reprodução. Mostra descendentes possíveis, grupos de ovos, golpes de ovo, itens e natureza, e permite calcular uma chance teórica de atingir IVs quando a mecânica histórica está modelada e os dados dos pais são informados. Não simula todas as combinações de legalidade ou taxas de obtenção.
+O laboratório compara dois Pokémon em uma edição que permite reprodução, com seleção de sexo conforme a espécie. Mostra descendentes possíveis, grupos de ovos, golpes de ovo, itens e natureza, e permite calcular uma chance teórica de atingir IVs quando a mecânica histórica está modelada e os dados dos pais são informados. Não simula todas as combinações de legalidade ou taxas de obtenção.
 
 <p align="center"><img src="docs/screenshots/breeding.webp" alt="Pikachu e Ditto no laboratório de breeding de SoulSilver, com resultado Pichu" width="800"></p>
 
