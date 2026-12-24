@@ -667,6 +667,9 @@ body { background: var(--paper); color: var(--text); }
 .saved-empty{border:1px dashed var(--line);padding:20px;background:var(--surface);border-radius:4px;}
 .saved-empty h2{font-size:1rem;margin:0 0 7px;}
 .saved-empty p{font-size:.85rem;color:var(--muted);margin:0;}
+/* Empty global teams: plain message on the page, not a separate card. */
+.global-workspace>.saved-empty{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;}
+.global-workspace>.saved-empty p{color:inherit;opacity:.8;}
 .saved-list{border:1px solid var(--line);border-radius:5px;background:var(--surface);margin:0;overflow:hidden;}
 .saved-list li{border:0;}
 .saved-list li+li{border-top:1px solid var(--line);}
