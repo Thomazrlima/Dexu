@@ -48,11 +48,11 @@ test('filtro global usa tipos históricos e exclui tipos inexistentes em Red',as
  await page.setViewportSize({width:390,height:844})
  await page.goto('/pokedex')
  await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:/^Red/}).click()
- await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Magnemite')
+ await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Magnemite');await page.getByRole('button',{name:'Magnemite',exact:true}).click()
  await expect(page.getByRole('article',{name:'Magnemite'})).toBeVisible()
  await expect(page.getByRole('article',{name:'Magnemite'}).locator('.type-badge')).toHaveCount(1)
  await expect(page.getByRole('article',{name:'Magnemite'})).toContainText('Elétrico')
- await page.getByRole('button',{name:/^Tipo:/}).click();await expect(page.getByRole('option',{name:'Aço',exact:true})).toHaveCount(0);await page.keyboard.press('Escape')
+ await page.getByRole('button',{name:'Fechar ficha'}).click();await page.getByRole('button',{name:/^Tipo:/}).click();await expect(page.getByRole('option',{name:'Aço',exact:true})).toHaveCount(0);await page.keyboard.press('Escape')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 test('home mobile mantém os 38 jogos e sprites nítidos sem overflow',async({page})=>{

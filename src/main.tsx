@@ -87,7 +87,7 @@ function EntryPage({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () =
       <h1 className="home-title">Escolha seu jogo</h1>
       <section className={"home-feature feature-game-"+feature.id}><div className="feature-text"><div className="availability"><i/>{lastGame?'Último jogo':'Em destaque'} · {feature.platform}</div><h2>Pokémon<span>{feature.name}</span></h2><p>{feature.region}</p><a className="game-feature__cta" href={'/'+feature.id} aria-label={"Entrar em "+feature.name}>Entrar em {feature.name} <span aria-hidden="true">→</span></a><div className="quick-links"><a href={'/'+feature.id+'/times'}><NavIcon href="/times"/> Meus times</a><a href={'/'+feature.id+'/pokedex'}><NavIcon href="/pokedex"/> Pokédex</a></div></div><GameArt game={feature} hero/><div className="feature-note"><span>Campanha</span><b>{feature.id==='soulsilver'?'Até Red':feature.cutoff}</b><hr/><span>Catálogo</span><b>{feature.id==='soulsilver'?'388 opções':'Auditado'}</b></div></section>
       <section className="home-versions" aria-labelledby="other-games-title"><div className="upcoming-title"><h2 id="other-games-title">Outros jogos</h2><span aria-live="polite">{filtered.length} de {uiGames.length-1} outras · 1 destaque</span></div>
-       <div className="game-library-controls"><label className="dex-search"><SearchIcon/><input type="search" aria-label="Buscar jogo" placeholder="Nome, região ou console" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGeneration('')}}/>{query&&<button type="button" aria-label="Limpar busca de jogos" onClick={()=>setQuery('')}>×</button>}</label><GenerationTabs value={generation} onChange={setGeneration} generations={[1,2,3,4,5,6,7,8,9]}/></div>
+       <div className="game-library-controls"><label className="dex-search"><SearchIcon/><input type="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label="Buscar jogo" placeholder="Nome, região ou console" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGeneration('')}}/>{query&&<button type="button" aria-label="Limpar busca de jogos" onClick={()=>setQuery('')}>×</button>}</label><GenerationTabs value={generation} onChange={setGeneration} generations={[1,2,3,4,5,6,7,8,9]}/></div>
        {filtered.length===0?<p className="game-library-empty">Nenhum jogo corresponde à busca. <button type="button" onClick={()=>{setQuery('');setGeneration('')}}>Limpar filtros</button></p>:orderedGenerations(filtered).reverse().map(gen=><div className="generation-group" key={gen}><h3>Geração {gen}</h3><div className="upcoming">{filtered.filter(game=>game.generation===gen).map(game=><GameTile key={game.id} game={game}/>)}</div></div>)}</section>
     </main></>
 }
@@ -101,6 +101,28 @@ function SoulSilverPage({ path, theme, onToggleTheme }: { path: string; theme: T
   {!available ? <section className="game-not-ready"><h1>{activeGame.name}</h1><p>Catálogo em preparação. Este jogo ainda não está disponível.</p><GameArt game={activeGame}/><a href="/">Voltar aos jogos</a></section>:path===gamePath()?<SoulSilverArea/>:path===gamePath('/pokedex')?<CampaignPokedexPage/>:path===gamePath('/times')?<SavedTeamsPage/>:builderId?<TeamBuilderPage id={builderId}/>:<p>Área não encontrada.</p>}</main></>
 }
 function App() {
+  useEffect(()=>{
+    const viewport=window.visualViewport
+    const root=document.documentElement
+    let baseline=window.innerHeight
+    let timer=0
+    const sync=()=>{
+      const h=viewport?.height??window.innerHeight
+      const offset=viewport?.offsetTop??0
+      const active=document.activeElement
+      const typing=active instanceof HTMLInputElement&&['text','search','number','email','tel','url','password'].includes(active.type)||active instanceof HTMLTextAreaElement
+      if(!typing)baseline=window.innerHeight
+      const keyboard=Boolean(typing&&Math.max(baseline,window.innerHeight)-h>80)
+      root.style.setProperty('--dexu-viewport-height',h+'px')
+      root.style.setProperty('--dexu-viewport-top',offset+'px')
+      root.toggleAttribute('data-keyboard-open',keyboard)
+      if(keyboard&&active instanceof HTMLElement){const rect=active.getBoundingClientRect();if(rect.bottom>offset+h-12||rect.top<offset)active.scrollIntoView({block:'nearest',behavior:'instant'})}
+    }
+    const schedule=()=>{window.clearTimeout(timer);timer=window.setTimeout(sync,60)}
+    viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);window.addEventListener('resize',schedule);document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);sync()
+    return()=>{window.clearTimeout(timer);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);document.removeEventListener('focusin',schedule);document.removeEventListener('focusout',schedule)}
+  },[])
+
   const [availabilityReady,setAvailabilityReady]=useState(false)
   useEffect(()=>{let active=true;fetch('/datasets/available-games.json').then(async response=>{if(!response.ok)throw Error('manifesto indisponível');const ids=await response.json();if(!Array.isArray(ids)||ids.some(id=>!isGameId(id)))throw Error('manifesto inválido');if(active){availableGameIds=ids;if(selectedGame&&ids.includes(selectedGame.id)){try{sessionStorage.setItem('dexu-last-game',selectedGame.id)}catch{/* unavailable */}}setAvailabilityReady(true)}}).catch(()=>{if(active)setAvailabilityReady(true)});return()=>{active=false}},[])
   const [theme, setTheme] = useState<Theme>(() => {try{return window.localStorage.getItem('dexu-theme')==='dark'?'dark':'light'}catch{return 'light'}})

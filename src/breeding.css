@@ -20,3 +20,9 @@
 .breed-stat[aria-pressed=true]{background:#e6eee6;border-color:#a1c2b0;color:#244d42}.breed-stat[aria-pressed=true] b{color:#244d42}.breed-stat[aria-pressed=true] .breed-stat-indicator{background:#4c9b78}
 .breed-stat:hover{border-color:#db866e}.breed-stat:focus-visible{outline:2px solid #fc7869;outline-offset:2px}
 @media(max-width:400px){.breed-target{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.breed-parent{min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.breed-parent .breed-choice{width:100%;flex:1}
+.breed-parent-sex{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap}
+.breed-parent-sex button{border:1px solid #536b80;background:#253e54;color:#d8e3ee;padding:.45rem .6rem;border-radius:.5rem;font:inherit;font-size:.8rem}
+.breed-parent-sex button[aria-pressed=true]{background:#fbefdb;color:#183044;border-color:#fbefdb;font-weight:700}
