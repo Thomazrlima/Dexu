@@ -1760,3 +1760,33 @@ a.upcoming-game:hover{box-shadow:0 0 0 2px #ff7466}
  html[data-keyboard-open] .move-picker__results,html[data-keyboard-open] .pokedex-dialog__grid{flex:1;min-height:0;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain}
  html[data-keyboard-open] .move-picker-note{margin:0;padding:.2rem .65rem!important;flex:none}
 }
+
+/* A type label is a fixed-width visual column, never sized by its word length. */
+.coverage-summary-row>button>.type-badge,.coverage-table th>.type-badge{
+ inline-size:5.1rem;min-inline-size:5.1rem;flex:0 0 5.1rem;justify-content:center;box-sizing:border-box;
+}
+.collection-detail .type-tags>.type-badge,.member-portrait .portrait-types>.type-badge{
+ inline-size:clamp(4.25rem,20vw,5.1rem);justify-content:center;box-sizing:border-box;
+}
+.capture-types .type-badge{inline-size:5rem;justify-content:center;box-sizing:border-box}
+@media(max-width:360px){
+ .coverage-summary-row>button>.type-badge,.coverage-table th>.type-badge{
+ inline-size:4.65rem;min-inline-size:4.65rem;flex-basis:4.65rem;padding-inline:.3rem
+ }
+}
+/* Match badge widths within constrained selectors without forcing mobile wrapping. */
+.pokedex-dialog__grid .type-tags>.type-badge{inline-size:4.3rem;max-inline-size:100%;box-sizing:border-box;justify-content:center}
+.move-choice-type>.type-badge,.move-slot__type>.type-badge{inline-size:100%;max-inline-size:5.1rem;box-sizing:border-box;justify-content:center}
+.matrix-detail .type-badge{min-inline-size:5.1rem;justify-content:center}
+.coverage-weak-split{display:inline-flex;gap:.25rem;align-items:center;margin-inline-end:.35rem}
+.coverage-weak-split>span{display:inline-grid;place-items:center;min-width:2rem;padding:.2rem .25rem;border-radius:.25rem;font-size:.67rem;font-weight:750;white-space:nowrap}
+.coverage-resist-count{display:inline-block;white-space:normal}
+.coverage-summary-detail strong[class*=matrix-cell]{padding:.35rem .5rem;border-radius:.35rem}
+.matrix-cell--weak,.team-builder-page .coverage-table .matrix-cell--weak{background:#ffdfae;color:#713706}
+.matrix-cell--weak-severe,.team-builder-page .coverage-table .matrix-cell--weak-severe{background:#c74b4f;color:#fff}
+.coverage-table td:has(.matrix-cell--weak){background:#ffdfae}
+.coverage-table td:has(.matrix-cell--weak-severe){background:#c74b4f}
+:root[data-theme=dark] .matrix-cell--weak,:root[data-theme=dark] .team-builder-page .coverage-table .matrix-cell--weak{background:#60411e;color:#ffe2a9}
+:root[data-theme=dark] .matrix-cell--weak-severe,:root[data-theme=dark] .team-builder-page .coverage-table .matrix-cell--weak-severe{background:#a6303f;color:#fff}
+:root[data-theme=dark] .coverage-table td:has(.matrix-cell--weak){background:#60411e}
+:root[data-theme=dark] .coverage-table td:has(.matrix-cell--weak-severe){background:#a6303f}
