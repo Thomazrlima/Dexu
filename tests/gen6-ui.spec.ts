@@ -11,9 +11,9 @@ test('Gen VI versão roster real, Fairy e marco individual; não habilita VIII',
 })
 test('Pokédex mobile mantém tipo histórico Clefairy normal em V, Fada em VI',async({page})=>{
  await page.setViewportSize({width:375,height:812});await page.goto('/pokedex');await expect(page.locator('.collection-grid button')).toHaveCount(1025)
- await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Clefairy');const detail=page.getByRole('article',{name:'Clefairy'});await expect(detail.locator('.type-badge')).toHaveText('Fada')
- await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Black Geração V',exact:true}).click();await expect(detail.locator('.type-badge')).toHaveText('Normal')
- await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'X Geração VI',exact:true}).click();await expect(detail.locator('.type-badge')).toHaveText('Fada')
+ await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Clefairy');await page.getByRole('button',{name:'Clefairy',exact:true}).click();const detail=page.getByRole('article',{name:'Clefairy'});await expect(detail.locator('.type-badge')).toHaveText('Fada')
+ await page.getByRole('button',{name:'Fechar ficha'}).click();await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Black Geração V',exact:true}).click();await page.getByRole('button',{name:'Clefairy',exact:true}).click();await expect(detail.locator('.type-badge')).toHaveText('Normal')
+ await page.getByRole('button',{name:'Fechar ficha'}).click();await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'X Geração VI',exact:true}).click();await page.getByRole('button',{name:'Clefairy',exact:true}).click();await expect(detail.locator('.type-badge')).toHaveText('Fada');await page.getByRole('button',{name:'Fechar ficha'}).click()
  await page.getByRole('button',{name:/^Tipo:/}).click();await expect(page.getByRole('option',{name:'Fada',exact:true})).toBeVisible();await page.keyboard.press('Escape')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })

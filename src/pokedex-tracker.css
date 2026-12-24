@@ -41,4 +41,4 @@
 .capture-card-main .capture-sprite{isolation:isolate;overflow:hidden}.capture-sprite img[data-framed=true]{transform:translate(var(--sprite-fit-x,0),var(--sprite-fit-y,0)) scale(var(--sprite-fit-scale,1));image-rendering:pixelated;transform-origin:center}
 /* Preserve the main-type card palette, but give each type chip its own color. */
 .capture-types .type-badge{color:#fff;border:0;padding:4px 9px;font-weight:750}
-.capture-types :is(.type-badge--electric,.type-badge--ice,.type-badge--normal,.type-badge--ground){color:#172c37}
+.capture-types :is(.type-badge--electric,.type-badge--ice,.type-badge--ground){color:#172c37}

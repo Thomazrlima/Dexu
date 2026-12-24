@@ -22,6 +22,10 @@ O resultado não é uma nota automática nem uma receita pronta. É uma ferramen
 
 ## Uma prévia do Dexu
 
+<p align="center"><img src="docs/screenshots/entrada.webp" alt="Tela interna de SoulSilver, arte da edição e ações principais" width="800"></p>
+
+<p align="center"><img src="docs/screenshots/team-builder.webp" alt="Team Builder com Chikorita, Vulpix e Wooper, sprites e seleção de golpes" width="800"></p>
+
 <p align="center">
   <img src="docs/screenshots/johto.webp" alt="Filtro por geração com os jogos Gold, Silver e Crystal" width="800">
   <br><sub>Seleção de edição · Johto</sub>
@@ -58,17 +62,19 @@ A Pokédex nacional reúne as **1.025 espécies das gerações I–IX** e permit
 <details>
 <summary><strong>Fidelidade visual e regras históricas</strong></summary>
 
-A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos. Em Sun e Moon, o fallback identificado é o ícone da geração VII, pois o modelo específico da edição não foi verificado. Ultra Sun/Moon e Let’s Go usam modelos GIF do próprio grupo quando disponíveis, carregados sob intenção ou detalhe, com ícones estáticos para movimento reduzido. Na geração VIII, os renders WebP derivados dos arquivos de cada edição são carregados apenas sob intenção ou no detalhe; o ícone estático nativo é o padrão da lista. Scarlet e Violet incluem o índice regional e a espécie adicional Perrserker comprovada na campanha; Z-A inclui o índice regional comprovado, sem presumir compatibilidade de outras espécies. Os renders WebP da geração IX seguem a mesma política de carga sob intenção. Legends: Arceus e Legends: Z-A usam catálogo e regras próprias; a cobertura exibe tipos base e não simula ordem de ações, Agile/Strong, dano ou atributos.
+A cobertura respeita a tabela histórica de tipos do jogo, as categorias de golpe da geração e os recursos de campo específicos. As animações são as originais das versões que possuem arquivos animados auditados; há alternativa estática para a preferência de movimento reduzido. Na geração VI são usados os renders estáticos da própria edição, não animações de outros jogos. Em Sun e Moon, o mascote da página inicial usa o render ilustrativo de Pokémon HOME; o modelo específico da edição não foi verificado. A Pokédex usa o ícone da geração VII. Ultra Sun/Moon e Let’s Go usam modelos GIF do próprio grupo quando disponíveis, carregados sob intenção ou detalhe, com ícones estáticos para movimento reduzido. Na geração VIII, os renders WebP derivados dos arquivos de cada edição são carregados apenas sob intenção ou no detalhe; o ícone estático nativo é o padrão da lista. Scarlet e Violet incluem o índice regional e a espécie adicional Perrserker comprovada na campanha; Z-A inclui o índice regional comprovado, sem presumir compatibilidade de outras espécies. Os renders WebP da geração IX seguem a mesma política de carga sob intenção. Legends: Arceus e Legends: Z-A usam catálogo e regras próprias; a cobertura exibe tipos base e não simula ordem de ações, Agile/Strong, dano ou atributos.
 
 </details>
 
-<p align="center"><img src="docs/screenshots/pokedex.webp" alt="Ficha da Pokédex de Fuecoco com render da edição, tipo e descrição do jogo" width="420"></p>
+<p align="center"><img src="docs/screenshots/pokedex.webp" alt="Ficha da Pokédex de Fuecoco com render da edição, tipo e descrição do jogo" width="800"></p>
 
 ## Seu time, do seu jeito
 
 Crie times de zero a seis membros, repita espécies quando isso fizer parte da sua ideia e configure cada membro com sua variante, habilidade quando aplicável e até quatro golpes.
 
-À medida que você constrói, a análise acompanha suas decisões. O time pode estar incompleto sem deixar de ser útil: você já consegue enxergar caminhos, lacunas e possibilidades desde o primeiro membro.
+À medida que você constrói, a análise acompanha suas decisões. Antes da escolha dos golpes, a cobertura ofensiva é prevista pelos tipos naturais; depois, utiliza apenas os golpes válidos selecionados. A defesa considera a tipagem natural quando a habilidade ainda não foi escolhida e distingue fraquezas de 2× e 4×.
+
+<p align="center"><img src="docs/screenshots/cobertura.webp" alt="Matriz defensiva com badges alinhadas, fraquezas 2× e 4× diferenciadas e os seis membros" width="800"></p>
 
 Se uma informação for corrigida no futuro, suas escolhas não desaparecem. Elas continuam visíveis, com o motivo da mudança, para que você possa revisar o plano com consciência.
 
@@ -82,7 +88,7 @@ O Dexu acompanha o jeito como as pessoas realmente jogam: testando combinações
 
 Marque os Pokémon que já capturou na aba Completude, separadamente por edição. Normal e shiny são registros independentes (shiny não se aplica à primeira geração). Os cartões usam as cores dos tipos e o registro permanece no navegador.
 
-<p align="center"><img src="docs/screenshots/completude.webp" alt="Completude da Pokédex com os tipos e estado de captura" width="420"></p>
+<p align="center"><img src="docs/screenshots/completude.webp" alt="Completude da Pokédex com os tipos e estado de captura no desktop" width="800"></p>
 
 A aba **Boxes** organiza a coleção com o tamanho das caixas do jogo escolhido. Ordene pela Pokédex ou alfabeticamente, escolha Living Dex ou apenas evoluções finais; as posições dos Pokémon ausentes permanecem reservadas.
 
@@ -90,9 +96,13 @@ A aba **Boxes** organiza a coleção com o tamanho das caixas do jogo escolhido.
 
 ## Laboratório de breeding
 
-O laboratório compara dois Pokémon em uma edição que permite reprodução. Mostra descendentes possíveis, grupos de ovos, golpes de ovo, itens e natureza, e permite calcular uma chance teórica de atingir IVs quando a mecânica histórica está modelada e os dados dos pais são informados. Não simula todas as combinações de legalidade ou taxas de obtenção.
+O laboratório compara dois Pokémon em uma edição que permite reprodução, com seleção de sexo conforme a espécie. Mostra descendentes possíveis, grupos de ovos, golpes de ovo, itens e natureza, e permite calcular uma chance teórica de atingir IVs quando a mecânica histórica está modelada e os dados dos pais são informados. Não simula todas as combinações de legalidade ou taxas de obtenção.
 
 <p align="center"><img src="docs/screenshots/breeding.webp" alt="Pikachu e Ditto no laboratório de breeding de SoulSilver, com resultado Pichu" width="800"></p>
+
+## Fontes e escopo dos dados
+
+A interface foi simplificada para focar nos jogos. Os catálogos são conservadores: incluem candidatos, golpes e habilidades com fontes verificadas, sem inventar métodos não documentados. A cobertura calcula a relação entre tipos e escolhas atuais, não dano de batalha; o laboratório de reprodução modela apenas as mecânicas registradas para cada edição. Completude e Boxes são registros pessoais por jogo, não editam arquivos de save. Para conferir as fontes de arte, as exceções e as regras de reprodução, consulte [proveniência dos cards](docs/modern-game-card-sources.json), [logos de consoles](docs/platform-logo-sources.json) e [breeding](docs/breeding.md).
 
 ## Desenvolvimento
 
@@ -141,3 +151,7 @@ Menos conferência espalhada. Mais clareza para montar o time que você quer lev
 ### Hospedagem
 
 O build convencional mantém os catálogos JSON auditados. Para publicar com arquivos individualmente compactados, use `VITE_DEXU_GZIP_CATALOGS=1 npm run build` em ambientes Linux. Os 38 catálogos são compactados sem perdas e carregados sob demanda; o navegador restaura os bytes antes da validação. O arquivo `public/_redirects` preserva os endereços das rotas da aplicação em hospedagem estática compatível.
+
+### Cache de sprites
+
+Para a versão hospedada, `VITE_DEXU_LOCAL_SPRITES=1` ativa um cache estático por revisão. O manifesto fixa caminho, tamanho e SHA-256 de cada sprite original; os pacotes gerados são reconstruíveis com `python scripts/prepare-sprite-cache.py`. As imagens críticas carregam diretamente do domínio Dexu e as demais continuam sob demanda na fonte original. Configure também `VITE_DEXU_GZIP_CATALOGS=1` no build hospedado.

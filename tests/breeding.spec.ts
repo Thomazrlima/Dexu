@@ -11,6 +11,7 @@ test('breed availability and exact historical egg groups',()=>{
 })
 test('compatibility and normal descendants, Ditto, babies and same sexes',()=>{
  expect(compatible(data,'soulsilver',p(25,'female'),p(132,'unknown'))).toMatchObject({status:'compatible',children:[172]})
+ expect(compatible(data,'soulsilver',p(25,'female'),p(25,'male'))).toMatchObject({status:'compatible',children:[172]})
  expect(compatible(data,'soulsilver',p(25,'female'),p(25,'female')).status).toBe('incompatible')
  expect(compatible(data,'soulsilver',p(172,'female'),p(132,'unknown')).status).toBe('incompatible')
  expect(compatible(data,'sapphire',p(183,'female'),p(132,'unknown'))).toMatchObject({status:'compatible',children:[183]})

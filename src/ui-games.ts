@@ -1,3 +1,4 @@
+import spriteCacheIndex from './data/local-sprite-cache.json'
 import {games,type GameId} from './domain/games'
 export const uiGames = [
   ['red','Red','I','GB','Kanto','Liga Pokémon',6,'generation-i/red-blue/transparent','#6b3f40','#ab615b'],
@@ -51,7 +52,11 @@ export const pokedexRoutePattern=new RegExp('^/'+gameRouteSlug+'/pokedex$')
 export const routeGame = (path=window.location.pathname):UiGame|undefined => uiGames.find(game=>path.split('/')[1]===game.id)
 export const activeGame = routeGame() ?? uiGames.find(game=>game.id==='soulsilver')!
 export const gamePath = (path='')=>'/'+activeGame.id+path
-const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/versions/'
+const spriteRevision='d7b009d97244ac1454f6ef44ed808ad5b9f8edab'
+const spriteBase='https://raw.githubusercontent.com/PokeAPI/sprites/'+spriteRevision+'/sprites/pokemon/'
+const localSpritePaths=new Set(spriteCacheIndex)
+const fastPrefix='/sprites/fast/'+spriteRevision+'/'
+const spriteAsset=(key:string)=>import.meta.env.VITE_DEXU_LOCAL_SPRITES==='1'&&localSpritePaths.has(key)?fastPrefix+key:spriteBase+key
 const gifIds = new Set(['crystal','black','white','black-2','white-2','ultra-sun','ultra-moon','lets-go-pikachu','lets-go-eevee'])
 const webpIds = new Set(['sword','shield','brilliant-diamond','shining-pearl','legends-arceus','scarlet','violet','legends-za'])
 const animatedIds = new Set([...gifIds,...webpIds,'emerald','diamond','pearl','platinum','heartgold','soulsilver'])
@@ -63,17 +68,18 @@ export function spriteUrl(game:UiGame,id:number,animated=false){
   if(id===game.spriteId&&(!animated||generationNumber(game.generation)<=6))return '/sprites/versions/'+game.id+(animated?(gifIds.has(game.id)?'.gif':'.animated.png'):'.png')
   const gen7Model=game.id==='ultra-sun'||game.id==='ultra-moon'?'generation-vii/ultra-sun-ultra-moon':game.id==='lets-go-pikachu'||game.id==='lets-go-eevee'?'generation-vii/lets-go-pikachu-lets-go-eevee':null
   const folder=animated?(webpIds.has(game.id)?game.spriteFolder.replace(/\/icons$/,''):gen7Model??(game.id==='crystal'?'generation-ii/crystal/animated':game.spriteFolder+'/animated')):game.spriteFolder
-  return spriteBase+folder+'/'+id+(animated?(webpIds.has(game.id)?'.webp':gifIds.has(game.id)?'.gif':'.png'):'.png')
+  return spriteAsset('versions/'+folder+'/'+id+(animated?(webpIds.has(game.id)?'.webp':gifIds.has(game.id)?'.gif':'.png'):'.png'))
 }
 export function fallbackSprite(image:HTMLImageElement){
  const source=image.parentElement?.querySelector('source')
  if(source){source.remove();return}
+ const actual=image.currentSrc||image.src;const at=actual.indexOf(fastPrefix);if(at>=0&&!image.dataset.remoteRetry){image.dataset.remoteRetry='true';image.src=spriteBase+actual.slice(at+fastPrefix.length);return}
  image.hidden=true
 }
 
 // A full HOME render is an illustration for the cross-edition breeding laboratory,
 // not a claim that this artwork is native to the currently selected game.
-export const homeRenderUrl=(id:number)=>'https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/pokemon/other/home/'+id+'.png'
+export const homeRenderUrl=(id:number)=>spriteAsset('other/home/'+id+'.png')
 export function markSpriteLoaded(image:HTMLImageElement){
  const source=image.currentSrc||image.src
  image.dataset.artKind=/\/icons\//.test(source)?'icon':/\.(webp|gif)$|animated\.png$|\/animated\//.test(source)?'motion':'static'

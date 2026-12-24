@@ -16,12 +16,12 @@ test('Dex global 809, Sun 802, Ultra Sun 807 and LGPE only 153 compatible',async
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();const eligible=new Set(variantOptions(datasetForGame('sun')!).map(x=>x.variant.speciesId));await expect(page.locator('.collection-grid button')).toHaveCount(eligible.size)
  await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).uncheck();await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:'Ultra Sun Geração VII',exact:true}).click();await expect(page.locator('.collection-grid button')).toHaveCount(807)
  await page.getByRole('button',{name:/^Jogo:/}).click();await page.getByRole('option',{name:"Let's Go, Pikachu! Geração VII",exact:true}).click();await expect(page.locator('.collection-grid button')).toHaveCount(153)
- await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Melmetal');await expect(page.getByRole('article',{name:'Melmetal'})).toBeVisible();await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();await expect(page.getByText('Nenhum Pokémon encontrado.')).toBeVisible()
+ await page.getByRole('searchbox',{name:'Buscar Pokémon'}).fill('Melmetal');await page.getByRole('button',{name:'Melmetal',exact:true}).click();await expect(page.getByRole('article',{name:'Melmetal'})).toBeVisible();await page.getByRole('button',{name:'Fechar ficha'}).click();await page.getByRole('checkbox',{name:'Só obtíveis na campanha'}).check();await expect(page.getByText('Nenhum Pokémon encontrado.')).toBeVisible()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
 })
 test('Sun/Moon icons honest; USUM GIF only on intent and reduced movement stays static',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');await page.getByRole('button',{name:'Geração 7',exact:true}).click()
- await expect(page.locator('.game-sun .game-art')).toHaveAttribute('title','Render HOME de referência; modelo específico da edição não verificado');await expect(page.locator('.game-moon .game-art')).toHaveAttribute('title','Render HOME de referência; modelo específico da edição não verificado');await expect(page.locator('.game-sun picture source')).toHaveCount(0)
+ await expect(page.locator('.game-sun .game-art')).toHaveAttribute('data-art-source','home-reference');await expect(page.locator('.game-moon .game-art')).toHaveAttribute('data-art-source','home-reference');await expect(page.locator('.game-sun picture source')).toHaveCount(0)
  const tile=page.locator('.game-ultra-sun');await tile.scrollIntoViewIfNeeded();await expect(tile.locator('picture source')).toHaveCount(0)
  const request=page.waitForRequest(r=>r.url().endsWith('/generation-vii/ultra-sun-ultra-moon/10155.gif'));await tile.hover();await request
  // Actual GIF byte/frame proof is independently audited. Network is blocked in CI;

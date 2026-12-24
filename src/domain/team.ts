@@ -45,7 +45,7 @@ export interface AnalyzedMember {
 
 export interface OffenseRow {
   type: PokemonType
-  members: { memberId: string; variantName: string; moves: string[] }[]
+  members: { memberId: string; variantName: string; moves: string[]; assumedTypes?: PokemonType[] }[]
 }
 
 export interface DefenseRow {
@@ -220,6 +220,8 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
     type,
     members: members.flatMap((member) => {
       if (!member.variantValid) return []
+      const assumedTypes = member.moves.length === 0 ? (dataset.variants.find(v=>v.id===member.variantId)?.types??[]).filter(t=>dataset.typeChart[t][type]>1) : []
+      if (assumedTypes.length) return [{memberId:member.id,variantName:member.variantName,moves:[],assumedTypes}]
       const contributing = member.moves.filter((selected) => selected.status === 'valid').flatMap((selected) => {
         const move = moveOptions(dataset, member.variantId).find((item) => item.move.id === selected.id)?.move
         return move && hasConventionalTypeCoverage(team.gameVersion,move) && move.type && dataset.typeChart[move.type][type] > 1 ? [move.name] : []
@@ -234,14 +236,14 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
       const natural = member.natural[type]
       const selectedAbility = team.members.find((item) => item.id === member.id)?.abilityId
       const effect = member.ability.status === 'valid' ? dataset.abilityEffects.find((item) => item.abilityId === selectedAbility) : undefined
-      let combined: number | null = null
+      let combined: number | null = natural
       let effectText = member.ability.effect
       if(!rules.hasAbilities&&member.ability.status==='not-applicable')combined=natural
       else if (!effect || effect.kind === 'none' || (effect.kind !== 'unknown' && effect.type !== type)) combined = natural
       else if (effect?.kind === 'immune') combined = 0
       else if (effect?.kind === 'reduce' && effect.factor !== undefined) combined = natural * effect.factor
-      if(rules.hasAbilities&&member.ability.status!=='valid')combined=null
-      if (!effect || effect.kind === 'unknown') effectText = member.ability.status === 'valid' ? 'Efeito por tipo desconhecido.' : member.ability.reason
+
+      if (!effect || effect.kind === 'unknown') effectText = member.ability.status === 'valid' ? 'Defesa natural (efeito não determinado)' : 'Defesa natural'
       const immunityOrigin = natural === 0 ? 'natural' as const : combined === 0 ? 'ability' as const : null
       return [{ memberId: member.id, variantName: member.variantName, natural, effect: effectText, combined, immunityOrigin }]
     })
@@ -254,7 +256,7 @@ export function analyzeTeam(team: Team, dataset: AuditDataset): TeamAnalysis {
       combinedResistant: entries.filter((entry) => entry.combined !== null && entry.combined > 0 && entry.combined < 1).length,
       combinedImmune: entries.filter((entry) => entry.combined === 0).length,
       abilityImmune: entries.filter((entry) => entry.immunityOrigin === 'ability').length,
-      partial: entries.length !== team.members.length || entries.some((entry) => entry.combined === null),
+      partial: entries.length !== team.members.length || entries.some((entry) => entry.combined === null || entry.effect.includes('não determinado')),
       members: entries,
     }
   })

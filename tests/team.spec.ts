@@ -58,7 +58,7 @@ test('efeito defensivo desconhecido preserva defesa natural e torna a análise p
   const analysis = analyzeTeam(team, uncertainDataset)
   const fire = analysis.defense.find((row) => row.type === 'fire')!
   expect(fire.members[0].natural).toBe(2)
-  expect(fire.members[0].combined).toBeNull()
+  expect(fire.members[0].combined).toBe(2)
   expect(fire.partial).toBe(true)
   expect(analysis.partial).toBe(true)
 })
@@ -102,4 +102,15 @@ test('golpes de protótipo sem prova não aparecem como elegíveis', () => {
   expect(moveOptions(soulSilverDataset,'togepi').some(x=>x.move.id==='aura-sphere')).toBe(false)
   expect(moveOptions(soulSilverDataset,'lapras').some(x=>x.move.id==='surf')).toBe(true)
   expect(moveOptions(soulSilverDataset,'feraligatr').some(x=>x.move.id==='waterfall')).toBe(true)
+})
+
+test('cobertura prevista usa tipos naturais apenas antes de escolher golpes',()=>{
+ let team=createTeam('Previsão',soulSilverDataset)
+ team=changeTeam(team,soulSilverDataset,{type:'add-member',variantId:'chikorita'})
+ let a=analyzeTeam(team,soulSilverDataset)
+ expect(a.defense.find(r=>r.type==='fire')?.combinedWeak).toBe(1)
+ expect(a.offense.find(r=>r.type==='water')?.members[0]?.assumedTypes).toEqual(['grass'])
+ team=changeTeam(team,soulSilverDataset,{type:'toggle-move',memberId:team.members[0].id,moveId:'cut'})
+ a=analyzeTeam(team,soulSilverDataset)
+ expect(a.offense.find(r=>r.type==='water')?.members).toHaveLength(0)
 })

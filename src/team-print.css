@@ -66,3 +66,11 @@
  .pdf-note b {color:#183044}
  .pdf-catalog-note {font-size:6pt;color:#7b8991;margin-top:.7mm}
 }
+@media print{
+ .print-team.dexu-trainer-sheet .pdf-type-tile .type-badge{inline-size:16mm;flex:0 0 16mm;box-sizing:border-box;justify-content:center}
+ .print-team.dexu-trainer-sheet .pdf-types .type-badge{inline-size:16mm;box-sizing:border-box;justify-content:center}
+}
+@media print{
+ .pdf-key-weak{color:#713706;background:#ffdfae}
+ .pdf-key-severe{color:#fff;background:#c74b4f}
+}
