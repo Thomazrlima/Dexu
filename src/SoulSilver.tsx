@@ -1,3 +1,4 @@
+import {fetchCatalogFile} from './data/catalog-fetch'
 import {PokemonDescription} from './PokemonDescription'
 import {FilterMenu} from './Filters'
 import {TeamPrint} from './TeamPrint'
@@ -32,7 +33,7 @@ function useAuditDataset() {
   useEffect(() => {
     let active = true
     const controller=new AbortController()
-    fetch(`/datasets/${activeGame.id}-sample.json`, { cache: 'no-store',signal:controller.signal }).then(async (response) => {
+    fetchCatalogFile(`/datasets/${activeGame.id}-sample.json`, { cache: 'no-store',signal:controller.signal }).then(async (response) => {
       if (!response.ok) throw new Error(`carregamento HTTP ${response.status}`)
       const raw=await response.json()
       if(controller.signal.aborted)throw new DOMException('Carga cancelada','AbortError')

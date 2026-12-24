@@ -6,6 +6,8 @@
 
 # Planeje um time que faça sentido para a sua jornada
 
+**[Abrir o Dexu](https://dexu-thomaz.admirablepeacock64.chatgpt.site)** · Aplicação pública, seus times ficam no navegador.
+
 Dexu é um planejador de equipes Pokémon para quem prefere construir o próprio time e conferir as possibilidades da campanha antes de jogar. Reúne as **38 versões principais das gerações I–IX**, incluindo Legends: Z-A, e uma **Pokédex Nacional de 1.025 espécies**.
 
 <p align="center">
@@ -135,3 +137,7 @@ Menos conferência espalhada. Mais clareza para montar o time que você quer lev
 <p align="center">
 	<img src="assets/visuals/dexu-icon-cutout.png" alt="Ícone do Dexu" width="72">
 </p>
+
+### Hospedagem
+
+O build convencional mantém os catálogos JSON auditados. Para publicar com arquivos individualmente compactados, use `VITE_DEXU_GZIP_CATALOGS=1 npm run build` em ambientes Linux. Os 38 catálogos são compactados sem perdas e carregados sob demanda; o navegador restaura os bytes antes da validação. O arquivo `public/_redirects` preserva os endereços das rotas da aplicação em hospedagem estática compatível.

@@ -1,3 +1,4 @@
+import {fetchCatalogFile} from './data/catalog-fetch'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {games,isGameId,isSpeciesAllowedByGame,campaignLabel,type GameId} from './domain/games'
 import {auditDataset,type AuditDataset,type PokemonType} from './domain/dataset'
@@ -32,7 +33,7 @@ type Status='all'|'owned'|'missing'|'shiny'
 type Scope='campaign'|'compatible'|'regional'
 type ScopeRows={campaign:Candidate[];compatible:Candidate[];regional:Candidate[]|null}
 async function loadScopes(game:GameId,signal:AbortSignal):Promise<ScopeRows>{
- const json=async(path:string)=>{const r=await fetch(path,{signal});if(!r.ok)throw Error('Catálogo indisponível.');return r.json()}
+ const json=async(path:string)=>{const r=await fetchCatalogFile(path,{signal});if(!r.ok)throw Error('Catálogo indisponível.');return r.json()}
  const generation=games[game].generation
  const [raw,national,version,historical]=await Promise.all([json('/datasets/'+game+'-sample.json'),json('/datasets/national-dex'+(generation<=4?'':'-gen'+generation)+'.json'),generation>4?json('/datasets/version-dex/'+game+'.json'):null,json('/datasets/national-types-historical'+(generation<=4?'':'-gen'+generation)+'.json')])
  const campaign=candidates(auditDataset(raw,game))

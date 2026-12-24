@@ -1,3 +1,4 @@
+import {fetchCatalogFile} from './data/catalog-fetch'
 import {useEffect,useMemo,useState} from 'react'
 import {games,isGameId,type GameId} from './domain/games'
 import {boxLayout,boxPages,planSpecies,type BoxMode,type BoxSort,type BoxSpecies} from './domain/boxes'
@@ -18,7 +19,7 @@ type Row=[number,string,number,string[]]
 type Roster={species:BoxSpecies[];regional:boolean;note:string}
 async function loadRoster(game:GameId,scope:Scope,signal:AbortSignal):Promise<Roster>{
  const gen=games[game].generation
- const get=async(path:string)=>{const r=await fetch(path,{signal});if(!r.ok)throw Error('Catálogo indisponível');return r.json()}
+ const get=async(path:string)=>{const r=await fetchCatalogFile(path,{signal});if(!r.ok)throw Error('Catálogo indisponível');return r.json()}
  const data=await get('/datasets/national-dex-gen9.json')
  const rows=(Array.isArray(data)?data:data.entries) as Row[]
  if(!Array.isArray(rows)||rows.some((r,i)=>!Array.isArray(r)||r[0]!==i+1||typeof r[1]!=='string'||!Number.isInteger(r[2])))throw Error('Índice nacional inválido')
